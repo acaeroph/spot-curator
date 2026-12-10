@@ -28,8 +28,11 @@ cd /Users/minkicho/Desktop/codex/spot-curator
 npm install
 npm run dev        # http://localhost:3000
 npm run typecheck  # tsc --noEmit
-npm run build      # next build
+npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .next/ 와 분리)
 ```
+
+> **빌드 폴더 분리**: `next.config.ts`가 `next dev`는 `.next/`, `next build`·`next start`는 `.next-build/`를 쓰도록 나눠 둡니다. 그래서 개발 서버가 켜져 있어도 `npm run build`를 마음껏 돌려도 됩니다. 이 설정을 되돌리지 마세요. (예전에는 빌드가 `.next/`를 덮어써 실행 중인 개발 서버 화면의 CSS가 깨졌습니다.)
+> 개발 서버 화면이 깨졌다면: 개발 서버 종료 → `rm -rf .next` → `npm run dev` 재시작.
 
 ---
 
@@ -129,6 +132,11 @@ npm run build      # next build
 ## 6. 작업 인수인계 로그 (Handoff Log — 양쪽 에이전트 공용)
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
+
+### [2026-12-10] Claude Code — 빌드 폴더 분리
+- **현재 데이터**: 총 **371개 스팟** / **12개 추천 코스** (변동 없음)
+- **변경 내역**: `npm run build`가 실행 중인 개발 서버의 `.next/`를 덮어써 화면 CSS가 깨지던 문제 수정 → 빌드 결과를 `.next-build/`로 분리 (`next.config.ts`, `.gitignore`, Next가 자동 수정한 `tsconfig.json`). 섹션 2 참고
+- **다음 할 일 (TODO)**: 런던 추가 실수집 (4.3 규칙 적용)
 
 ### [2026-12-10] Claude Code — UI 단순화 & 출처 표기 제거
 - **현재 데이터**: 총 **371개 스팟** / **12개 추천 코스** (변동 없음; 런던 350 · 파리 4 · 에든버러·서울·도쿄·상하이·방콕 각 3 · 뉴욕 2)
