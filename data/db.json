@@ -1,6 +1,546 @@
 {
   "spots": [
     {
+      "id": "spot-uk-ig-eclectic-collection",
+      "title": "디 이클레틱 컬렉션 (The Eclectic Collection)",
+      "subtitle": "인스타 205K 좋아요 초바이럴 · 진짜 과일처럼 만든 트롱프뢰유 페이스트리",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DC1f1RmMNx0/",
+      "authorHandle": "@theeclecticcollectionofficial",
+      "country": "영국",
+      "city": "런던",
+      "district": "투팅 · 얼스필드",
+      "address": "Earlsfield / Tooting, South London",
+      "lat": 51.4418,
+      "lng": -0.1869,
+      "summary": [
+        "인스타 릴스 205K 좋아요를 기록한 사우스 런던 최고의 트롱프뢰유(눈속임) 패티세리",
+        "망고·딸기·레몬·체리·코코넛 모양을 실제 과일과 똑같이 구현한 예술 디저트",
+        "유리 쇼케이스에 가득 진열된 과일 페이스트리 비주얼이 압도적"
+      ],
+      "highlights": [
+        "리얼 망고 & 레몬 무스 페이스트리",
+        "딸기·체리·코코넛 과일 디저트",
+        "유리 쇼케이스 비주얼 인증"
+      ],
+      "tips": "주말에는 인기 과일 디저트가 빠르게 품절되므로 오픈 시간대 방문을 추천합니다.",
+      "priceRange": "£7 ~ £12",
+      "tags": [
+        "런던디저트",
+        "과일페이스트리",
+        "이클레틱컬렉션",
+        "인스타205K"
+      ],
+      "imageUrl": "",
+      "savedCount": 205000,
+      "createdAt": "2026-12-10T13:45:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-cream-dream",
+      "title": "크림 드림 런던 (Cream Dream Covent Garden)",
+      "subtitle": "인스타 160K 좋아요 · 손으로 돌리면 런던 랜드마크가 바뀌는 핑크 커피 컵",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DZXfgzlqFeN/",
+      "authorHandle": "@exploringlondon",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "46 Bedford St, Covent Garden, London WC2E 9HA",
+      "lat": 51.5109,
+      "lng": -0.1249,
+      "summary": [
+        "인스타 160K 좋아요 돌파 · 컵 슬리브를 돌리면 창문 속 런던 명소 그림이 바뀌는 핑크 커피",
+        "얼그레이 밀크 + 에스프레소 + 딸기 퓨레 조합의 'London Summer Coffee' 주문 시 제공",
+        "코벤트가든 베드포드 스트리트 위치로 런던 여행 인생샷 소품 1순위"
+      ],
+      "highlights": [
+        "London Summer Coffee (회전 창문 컵)",
+        "얼그레이 딸기 에스프레소 라떼",
+        "우크라이나 페이스트리 & 크림 디저트"
+      ],
+      "tips": "회전하는 핑크 런던 컵을 받으려면 반드시 'London Summer Coffee'를 주문하세요!",
+      "priceRange": "£6 ~ £12",
+      "tags": [
+        "크림드림",
+        "코벤트가든카페",
+        "런던핑크컵",
+        "인스타160K"
+      ],
+      "imageUrl": "",
+      "savedCount": 160000,
+      "createdAt": "2026-12-10T13:46:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-vu-from-tower",
+      "title": "뷰 프롬 더 타워 (VU from The Tower)",
+      "subtitle": "인스타 33.1K 좋아요 · 꽃 장식 창가 너머 타워 브리지 정면 애프터눈 티",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DNF12p8oeaS/",
+      "authorHandle": "@doinalungu_",
+      "country": "영국",
+      "city": "런던",
+      "district": "타워 힐",
+      "address": "The Tower Hotel, St Katharine's Way, London E1W 1LD",
+      "lat": 51.5065,
+      "lng": -0.0724,
+      "summary": [
+        "타워 호텔 내부, 꽃으로 프레임된 통창 바로 너머로 타워 브리지가 정면으로 보이는 티 라운지",
+        "인스타에서 타워 브리지 뷰 애프터눈 티 인생샷 명당으로 33K+ 좋아요 기록",
+        "세인트 캐서린 독스·타워 브리지 도보 1분 거리"
+      ],
+      "highlights": [
+        "타워 브리지 정면 창가 애프터눈 티",
+        "플라워 프레임 통창 포토존",
+        "샴페인 티 페어링"
+      ],
+      "tips": "예약 시 반드시 타워 브리지 정면 창가석(Window Table)을 요청하세요.",
+      "priceRange": "£45 ~ £65",
+      "tags": [
+        "타워브리지뷰",
+        "애프터눈티",
+        "뷰프롬더타워",
+        "인스타핫플"
+      ],
+      "imageUrl": "",
+      "savedCount": 33100,
+      "createdAt": "2026-12-10T13:47:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-feya-cafe",
+      "title": "페야 카페 (Feya Cafe Bond Street)",
+      "subtitle": "인스타 26.5K 좋아요 · 파스텔 핑크 컵 테디베어 핫초콜릿 & 플라워 카페",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/Dd4dUhwg0Wz/",
+      "authorHandle": "@london.ideas / @kseniia.journey",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본 · 본드스트리트",
+      "address": "23 James St, London W1U 1DT (Marble Arch W1H 7EJ)",
+      "lat": 51.5153,
+      "lng": -0.1503,
+      "summary": [
+        "귀여운 곰돌이 초콜릿이 올라간 테디베어 핫초콜릿으로 인스타 26K+ 좋아요 기록",
+        "파스텔 핑크 컵과 로즈 팬케이크, 화사한 꽃 장식 인테리어로 여성 여행객 최애 카페",
+        "본드 스트리트역·셀프리지스에서 도보 2분 거리라 쇼핑 중 들르기 완벽"
+      ],
+      "highlights": [
+        "테디베어 핫초콜릿 (파스텔 핑크 컵)",
+        "로즈 팬케이크 & 컬러풀 라떼",
+        "플라워 인테리어 포토존"
+      ],
+      "tips": "본드 스트리트 제임스 스트리트점과 마블 아치점 두 곳 모두 인테리어가 화사합니다.",
+      "priceRange": "£8 ~ £22",
+      "tags": [
+        "페야카페",
+        "테디베어핫초코",
+        "본드스트리트카페",
+        "핑크카페"
+      ],
+      "imageUrl": "",
+      "savedCount": 26500,
+      "createdAt": "2026-12-10T13:48:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-horselydown-stairs",
+      "title": "호슬리다운 올드 스테어스 (Horselydown Old Stairs)",
+      "subtitle": "인스타 24.9K 좋아요 · 썰물 때 템즈강 수면 높이에서 찍는 타워 브리지 숨은 계단",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DcdnrYjuLKV/",
+      "authorHandle": "@shweta.wanders",
+      "country": "영국",
+      "city": "런던",
+      "district": "타워 브리지 · 섀드템즈",
+      "address": "48 Shad Thames, London SE1 2LY",
+      "lat": 51.5038,
+      "lng": -0.0729,
+      "summary": [
+        "섀드 템즈 강변에서 템즈강 수면 바로 앞까지 내려가는 숨은 돌계단 출사 명당",
+        "장애물 없이 가장 드라마틱한 로우앵글로 타워 브리지를 담는 인스타 24.9K 좋아요 스팟",
+        "섀드 템즈 벽돌 골목 산책과 함께 묶기 완벽"
+      ],
+      "highlights": [
+        "템즈강 수면 높이 타워 브리지 로우앵글",
+        "사람 없는 비밀 강변 계단",
+        "섀드 템즈 도보 1분"
+      ],
+      "tips": "반드시 런던 템즈강 물때(Low Tide)를 미리 확인하고 썰물 시간에 맞춰 가야 계단이 드러납니다!",
+      "priceRange": "무료",
+      "tags": [
+        "타워브리지명당",
+        "호슬리다운계단",
+        "런던숨은포토존",
+        "로우앵글"
+      ],
+      "imageUrl": "",
+      "savedCount": 24900,
+      "createdAt": "2026-12-10T13:49:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-dolcevyta",
+      "title": "돌체비타 런던 (Dolcevyta)",
+      "subtitle": "인스타 22K 좋아요 · 초콜릿·피스타치오 크림 듬뿍 이탈리아 마리토쪼 전문점",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DfXL_iiIV3q/",
+      "authorHandle": "@rosario_ldn",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호 · 센트럴",
+      "address": "Central London (Dolcevyta LDN)",
+      "lat": 51.5129,
+      "lng": -0.1348,
+      "summary": [
+        "생크림이 넘칠 듯 가득 들어간 로마식 브리오슈 '마리토쪼(Maritozzo)'로 22K 좋아요 돌파",
+        "초콜릿과 피스타치오 크림에 푹 찍어 먹는 미니 마리토쪼와 시즌 한정 에디션이 시그니처",
+        "런던 인스타 디저트 피드를 점령한 이탈리안 베이커리 핫플"
+      ],
+      "highlights": [
+        "클래식 생크림 마리토쪼",
+        "초콜릿·피스타치오 딥 미니 마리토쪼",
+        "시즌 한정 페스티브 마리토쪼"
+      ],
+      "tips": "오후 늦게 가면 피스타치오 맛부터 품절되니 이른 오후 방문을 추천합니다.",
+      "priceRange": "£5 ~ £10",
+      "tags": [
+        "돌체비타",
+        "마리토쪼",
+        "런던디저트",
+        "피스타치오"
+      ],
+      "imageUrl": "",
+      "savedCount": 22000,
+      "createdAt": "2026-12-10T13:50:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-pierre-marcolini",
+      "title": "피에르 마르콜리니 리젠트 (Pierre Marcolini)",
+      "subtitle": "인스타 16.9K 좋아요 · 카카오 농도 커스텀 핫초코 & 마시멜로 무슈 판다 초콜릿",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DfG-MNzOen9/",
+      "authorHandle": "@southbankfoodie",
+      "country": "영국",
+      "city": "런던",
+      "district": "리젠트 스트리트",
+      "address": "Regent St / Marylebone, London",
+      "lat": 51.5114,
+      "lng": -0.1399,
+      "summary": [
+        "벨기에 하이엔드 쇼콜라티에의 커스텀 핫초콜릿 바로 인스타 16.9K 좋아요 기록",
+        "에스프레소 사이즈 진한 핫초코부터 부드러운 밀크 핫초코까지 카카오 농도 직접 선택",
+        "따뜻한 핫초코에 마시멜로가 들어간 '무슈 판다(Monsieur Panda)' 초콜릿을 담가 녹여 먹는 게 핵심"
+      ],
+      "highlights": [
+        "카카오 퍼센트 커스텀 핫초콜릿",
+        "무슈 판다 마시멜로 초콜릿",
+        "벨기에 럭셔리 프랄린 선물"
+      ],
+      "tips": "리젠트 스트리트 뷰티 쇼핑(조 말론·펜할리곤스) 중 달콤한 휴식 스팟으로 딱입니다.",
+      "priceRange": "£6 ~ £15",
+      "tags": [
+        "피에르마르콜리니",
+        "리젠트스트리트",
+        "핫초콜릿",
+        "벨기에초콜릿"
+      ],
+      "imageUrl": "",
+      "savedCount": 16900,
+      "createdAt": "2026-12-10T13:51:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-jovoy-mayfair",
+      "title": "조보이 런던 (Jovoy Mayfair)",
+      "subtitle": "인스타 니치 향수 성지 1위 · 파리 본점의 희귀 아티장 퍼퓸 하우스",
+      "category": "beauty",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/Df-il8mooX-/",
+      "authorHandle": "@jackjuiceig",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "21 Conduit St, Mayfair, London W1S 2XP",
+      "lat": 51.5124,
+      "lng": -0.1424,
+      "summary": [
+        "인스타 향수 전문 크리에이터와 댓글에서 런던 최고 니치 향수 숍으로 꼽는 조보이 런던",
+        "해롯·셀프리지스보다 한적하고 전문적인 응대 속에서 전 세계 초희귀 아티장 향수 시향",
+        "스케치(Sketch) 바로 앞 콘듀잇 스트리트에 위치해 동선 완벽"
+      ],
+      "highlights": [
+        "초희귀 글로벌 니치 퍼퓸 큐레이션",
+        "전문가 1:1 프라이빗 시향",
+        "조보이 파리 자체 시그니처 향수"
+      ],
+      "tips": "스케치 애프터눈 티나 리버티 런던 방문 시 도보 2분 거리라 향수 마니아라면 필수!",
+      "priceRange": "£120 ~ £300",
+      "tags": [
+        "조보이런던",
+        "메이페어향수",
+        "니치향수1위",
+        "런던뷰티"
+      ],
+      "imageUrl": "",
+      "savedCount": 2992,
+      "createdAt": "2026-12-10T13:52:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-avestan-soho",
+      "title": "아베스탄 런던 (Avestan Soho)",
+      "subtitle": "온라인 구매 불가 · 전 세계 런던·뉴욕 단 2곳뿐인 미스터리 내추럴 향수",
+      "category": "beauty",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DZcwSkHnxJ_/",
+      "authorHandle": "@nuda_london",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "28 Beak St, Soho, London W1F 9RJ",
+      "lat": 51.5123,
+      "lng": -0.1375,
+      "summary": [
+        "데시엠(디 오디너리) 창립자가 남긴 유작 향수로 온라인 판매 없이 런던·뉴욕 오직 2매장만 운영",
+        "정확한 향료 노트를 공개하지 않고 젖은 숲·흙·레진의 신비로운 단일 향을 직접 경험하게 함",
+        "런던에서만 살 수 있는 가장 희소성 높은 힙스터 기념품으로 인스타 화제"
+      ],
+      "highlights": [
+        "런던·뉴욕 한정 단일 시그니처 향수",
+        "온라인 구매 불가 오프라인 전용",
+        "미니멀 콘크리트 소호 부티크"
+      ],
+      "tips": "르 라보 소호점·에펀과 같은 비크 스트리트(Beak St)에 나란히 있어 한 번에 투어 가능합니다.",
+      "priceRange": "£45 ~ £65",
+      "tags": [
+        "아베스탄",
+        "소호향수",
+        "런던한정",
+        "니치향수"
+      ],
+      "imageUrl": "",
+      "savedCount": 390,
+      "createdAt": "2026-12-10T13:53:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-granado-london",
+      "title": "그라나도 런던 (Granado Pharmácias)",
+      "subtitle": "150년 브라질 왕실 약국 뷰티 · 컬러풀한 빈티지 향수·비누 부티크",
+      "category": "beauty",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DbxuN_Rl2Ht/",
+      "authorHandle": "@redpants.tour",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "42 King St, Covent Garden, London WC2E 8JY",
+      "lat": 51.512,
+      "lng": -0.1255,
+      "summary": [
+        "1870년 브라질 리우데자네이루에서 시작된 150년 전통 약국 화장품의 런던 컬러풀 부티크",
+        "화려한 빈티지 일러스트 패키지의 트로피컬 향수, 식물성 비누, 바디 오일이 선물용으로 인기",
+        "글로시에·딥티크와 같은 킹 스트리트 라인에 있어 코벤트가든 뷰티 투어 필수 추가"
+      ],
+      "highlights": [
+        "빈티지 일러스트 퍼퓸 & 코롱",
+        "식물성 글리세린 아로마 비누",
+        "컬러풀 브라질 약국 인테리어"
+      ],
+      "tips": "패키지가 예술 작품처럼 예뻐서 £10~£20대 가벼운 선물용 비누·핸드크림이 인기입니다.",
+      "priceRange": "£12 ~ £110",
+      "tags": [
+        "그라나도",
+        "코벤트가든뷰티",
+        "빈티지향수",
+        "런던선물"
+      ],
+      "imageUrl": "",
+      "savedCount": 530,
+      "createdAt": "2026-12-10T13:54:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-jubilee-monday",
+      "title": "주빌리 마켓 월요일 앤틱 마켓 (Jubilee Market)",
+      "subtitle": "인스타 8K 좋아요 · 매주 월요일만 열리는 코벤트가든 보물 앤틱 시장",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DeugIxaqaAm/",
+      "authorHandle": "@miss_betmanova",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "1 Tavistock Ct, Covent Garden, London WC2E 8BD",
+      "lat": 51.5112,
+      "lng": -0.1228,
+      "summary": [
+        "코벤트가든 광장 바로 옆에서 매주 월요일에만 열리는 숨은 빈티지·앤틱 보물 시장",
+        "빈티지 은식기, 무라노 글라스, 클래식 시계, LP 레코드, 자수 소품을 합리적 가격에 득템",
+        "포토벨로 토요일 마켓을 놓친 여행객에게 월요일 최고의 대안"
+      ],
+      "highlights": [
+        "빈티지 실버웨어 & 티스푼",
+        "무라노 글라스 & 앤틱 주얼리",
+        "빈티지 시계 & 바이닐 LP"
+      ],
+      "tips": "앤틱 마켓은 오직 매주 월요일(05:00~17:00)에만 열립니다! 오전 방문 시 보물이 많습니다.",
+      "priceRange": "무료 (소품 £5~)",
+      "tags": [
+        "주빌리마켓",
+        "코벤트가든",
+        "월요일앤틱마켓",
+        "빈티지쇼핑"
+      ],
+      "imageUrl": "",
+      "savedCount": 7995,
+      "createdAt": "2026-12-10T13:55:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-poetry-pharmacy",
+      "title": "포에트리 파머시 (Poetry Pharmacy at Lush)",
+      "subtitle": "러쉬 옥스퍼드 꼭대기 층 숨은 시(詩) 약국 · 감정별 시 처방전 유리병",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DcYAXxpMP2q/",
+      "authorHandle": "@london.andbeyond",
+      "country": "영국",
+      "city": "런던",
+      "district": "옥스퍼드 스트리트",
+      "address": "Top Floor of Lush, 175-179 Oxford St, London W1D 2JS",
+      "lat": 51.5153,
+      "lng": -0.138,
+      "summary": [
+        "러쉬 옥스퍼드 스트리트 플래그십 최상층에 숨어있는 동화 같은 약국 콘셉트 서점",
+        "용기·위로·실연·긴장 완화 등 감정별 시(Poetry) 캡슐이 담긴 'Poemcetamol' 유리병 판매",
+        "런던에서만 살 수 있는 감성적이고 위트 있는 최고의 숨은 기념품 스팟"
+      ],
+      "highlights": [
+        "Poemcetamol 시(詩) 알약 유리병 (£10.95~)",
+        "감정별 시 처방전 & 포이즌 캐비닛",
+        "러쉬 플래그십 꼭대기 숨은 공간"
+      ],
+      "tips": "러쉬 매장 안 계단/엘리베이터로 맨 위층까지 올라가야 나오는 숨은 보석입니다!",
+      "priceRange": "£10.95 ~ £15.95",
+      "tags": [
+        "포에트리파머시",
+        "옥스퍼드스트리트",
+        "런던기념품",
+        "숨은명소"
+      ],
+      "imageUrl": "",
+      "savedCount": 1510,
+      "createdAt": "2026-12-10T13:56:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-nomad-atrium",
+      "title": "더 노매드 런던 아트리움 (The NoMad London)",
+      "subtitle": "인스타 17.1K 좋아요 · 옛 법원 개조 유리 온실 아트리움 다이닝 & 바",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DOLjjW9jQ3a/",
+      "authorHandle": "@a_ontheroad",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "28 Bow St, Covent Garden, London WC2E 7AW",
+      "lat": 51.5133,
+      "lng": -0.1221,
+      "summary": [
+        "19세기 보우 스트리트 치안법원을 럭셔리 부티크 호텔로 개조한 3층 높이 유리 아트리움",
+        "풍성한 열대 식물과 높은 유리 천장 아래 즐기는 브런치·애프터눈 티·칵테일이 인스타 성지",
+        "로열 오페라 하우스 바로 맞은편에 위치"
+      ],
+      "highlights": [
+        "3층 유리 온실 아트리움 다이닝",
+        "라이브러리 칵테일 라운지",
+        "로열 오페라 하우스 맞은편"
+      ],
+      "tips": "자연광이 쏟아지는 점심·애프터눈 티 시간대가 사진이 가장 화사하게 나옵니다.",
+      "priceRange": "£35 ~ £75",
+      "tags": [
+        "노매드런던",
+        "코벤트가든맛집",
+        "유리아트리움",
+        "인스타호텔"
+      ],
+      "imageUrl": "",
+      "savedCount": 17100,
+      "createdAt": "2026-12-10T13:57:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-skuna-igloo",
+      "title": "스쿠나 이글루 보트 (Skuna Boats Canary Wharf)",
+      "subtitle": "인스타 24.2K 좋아요 · 카나리 워프 물 위에서 즐기는 프라이빗 이글루·핫텁 보트",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/Dfxdo8TtjuT/",
+      "authorHandle": "@volga_londonstories",
+      "country": "영국",
+      "city": "런던",
+      "district": "카나리 워프",
+      "address": "Off Quay, West India Quay, Canary Wharf, London E14 4AL",
+      "lat": 51.5076,
+      "lng": -0.0222,
+      "summary": [
+        "카나리 워프 빌딩 숲 사이 수면 위를 직접 운전하며 떠다니는 이색 체험 보트",
+        "겨울엔 투명 이글루 돔 안에서 퐁듀·음료를 즐기는 이글루 보트와 따뜻한 핫텁 보트 운영",
+        "인스타 런던 이색 체험 릴스 24.2K 좋아요를 기록한 독보적 액티비티"
+      ],
+      "highlights": [
+        "투명 이글루 보트 (겨울 시즌)",
+        "물 위 따뜻한 핫텁 & 바비큐 보트",
+        "카나리 워프 야경 수상 뷰"
+      ],
+      "tips": "최대 6~7명까지 함께 탑승 가능해 친구·가족 여행 시 인당 비용이 합리적입니다.",
+      "priceRange": "보트당 £140~ (인원 분담)",
+      "tags": [
+        "스쿠나보트",
+        "카나리워프",
+        "런던이색체험",
+        "이글루보트"
+      ],
+      "imageUrl": "",
+      "savedCount": 24200,
+      "createdAt": "2026-12-10T13:58:00.000Z"
+    },
+    {
+      "id": "spot-uk-ig-mail-rail",
+      "title": "메일 레일 지하 우편 열차 (The Postal Museum)",
+      "subtitle": "인스타 24.2K 좋아요 · 100년 된 런던 비밀 지하 우편 터널을 달리는 미니 열차",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/Dfxdo8TtjuT/",
+      "authorHandle": "@volga_londonstories",
+      "country": "영국",
+      "city": "런던",
+      "district": "클러큰웰",
+      "address": "15-20 Phoenix Pl, London WC1X 0DA",
+      "lat": 51.5245,
+      "lng": -0.1135,
+      "summary": [
+        "1927년부터 런던 지하를 달리며 편지를 나르던 비밀 무인 우편 철도(Mail Rail)를 직접 탑승",
+        "좁고 신비로운 100년 된 지하 터널과 프로젝션 매핑을 미니 열차로 탐험하는 이색 박물관",
+        "인스타 런던 히든 체험 리스트 단골로 남녀노소 만족도가 매우 높음"
+      ],
+      "highlights": [
+        "지하 100년 비밀 우편 미니 열차 탑승",
+        "지하 터널 프로젝션 스토리텔링",
+        "영국 빨간 우체통 역사 전시"
+      ],
+      "tips": "메일 레일 탑승 시간 지정제이므로 온라인으로 미리 예매하고 가세요.",
+      "priceRange": "£18.5",
+      "tags": [
+        "메일레일",
+        "우편박물관",
+        "런던이색체험",
+        "클러큰웰"
+      ],
+      "imageUrl": "",
+      "savedCount": 24200,
+      "createdAt": "2026-12-10T13:59:00.000Z"
+    },
+    {
       "id": "spot-uk-live-jellycat-harrods",
       "title": "젤리캣 브런치 해롯 (Jellycat Brunch at Harrods)",
       "subtitle": "2026 인스타 초바이럴 (9.9K+ 좋아요) · 젤리캣 캐릭터 디저트 & 한정 인형",
@@ -1086,8 +1626,8 @@
       "subtitle": "코벤트가든 18세기 지하 촛불 스파 · 인스타 럭셔리 힐링 성지",
       "category": "beauty",
       "source": "instagram",
-      "sourceUrl": "https://www.instagram.com/explore/tags/%EC%BD%94%EB%B2%A4%ED%8A%B8%EA%B0%80%EB%93%A0/",
-      "authorHandle": "@london.curated.3",
+      "sourceUrl": "https://www.instagram.com/p/CwVd-45KAJ8/",
+      "authorHandle": "@prettylittlelondon",
       "country": "영국",
       "city": "런던",
       "district": "코벤트가든 · 엠뱅크먼트",
@@ -1113,7 +1653,7 @@
         "런던힐링"
       ],
       "imageUrl": "",
-      "savedCount": 1080,
+      "savedCount": 112000,
       "createdAt": "2026-12-10T08:00:20.000Z"
     },
     {
@@ -2202,14 +2742,14 @@
       "subtitle": "런던 MZ세대 줄 서는 영국 최대 K-뷰티 전문 플래그십",
       "category": "beauty",
       "source": "instagram",
-      "sourceUrl": "https://www.instagram.com/explore/tags/%EC%86%8C%ED%98%B8/",
-      "authorHandle": "@london.curated.7",
+      "sourceUrl": "https://www.instagram.com/p/DKuwfNhqLzs/",
+      "authorHandle": "@exploringlondon",
       "country": "영국",
       "city": "런던",
       "district": "소호",
-      "address": "158 Charing Cross Rd, London WC2H 0LA",
-      "lat": 51.5146,
-      "lng": -0.1297,
+      "address": "12 Carnaby St, Soho, London W1F 7PA",
+      "lat": 51.5133,
+      "lng": -0.1392,
       "summary": [
         "런던 소호·차링크로스에서 현지인들이 매일 줄 서는 영국 1위 K-뷰티 스토어",
         "조선미녀·토리든·롬앤·아누아·라네즈 등 글로벌 K-뷰티 인기템이 어떻게 진열되는지 체험",
@@ -2229,7 +2769,7 @@
         "런던트렌드"
       ],
       "imageUrl": "",
-      "savedCount": 3099,
+      "savedCount": 12300,
       "createdAt": "2026-12-10T08:00:51.000Z"
     },
     {
