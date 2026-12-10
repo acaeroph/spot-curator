@@ -46,6 +46,7 @@ export default function SpotExplorer({
   const [categoryFilter, setCategoryFilter] = useState<Category | "all">("all");
   const [sourceFilter, setSourceFilter] = useState<SourcePlatform | "all">("all");
   const [cityFilter, setCityFilter] = useState<string>("전체");
+  const [districtFilter, setDistrictFilter] = useState<string>("전체");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
@@ -74,12 +75,37 @@ export default function SpotExplorer({
     return Array.from(set);
   }, [spots]);
 
+  const cityCounts = useMemo(() => {
+    const counts: Record<string, number> = { 전체: spots.length };
+    for (const s of spots) {
+      counts[s.city] = (counts[s.city] || 0) + 1;
+    }
+    return counts;
+  }, [spots]);
+
+  const districts = useMemo(() => {
+    if (cityFilter === "전체") return [];
+    const counts: Record<string, number> = {};
+    for (const s of spots) {
+      if (s.city !== cityFilter || !s.district) continue;
+      const key = s.district.split("·")[0].trim();
+      counts[key] = (counts[key] || 0) + 1;
+    }
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({ name, count }));
+  }, [spots, cityFilter]);
+
   const filteredSpots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return spots.filter((s) => {
       if (categoryFilter !== "all" && s.category !== categoryFilter) return false;
       if (sourceFilter !== "all" && s.source !== sourceFilter) return false;
       if (cityFilter !== "전체" && s.city !== cityFilter) return false;
+      if (districtFilter !== "전체") {
+        const d = (s.district || "").split("·")[0].trim();
+        if (d !== districtFilter) return false;
+      }
       if (q) {
         const hay = [
           s.title,
@@ -97,7 +123,7 @@ export default function SpotExplorer({
       }
       return true;
     });
-  }, [spots, categoryFilter, sourceFilter, cityFilter, searchQuery]);
+  }, [spots, categoryFilter, sourceFilter, cityFilter, districtFilter, searchQuery]);
 
   const selectedSpot = selectedSpotId ? allSpotsById[selectedSpotId] ?? null : null;
   const activeCourse = activeCourseId
@@ -226,6 +252,7 @@ export default function SpotExplorer({
                 onClick={() => {
                   setActiveCourseId(null);
                   setCityFilter(city);
+                  setDistrictFilter("전체");
                 }}
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
                   isActive
@@ -234,6 +261,9 @@ export default function SpotExplorer({
                 }`}
               >
                 {city}
+                <span className={`ml-1 text-[10px] ${isActive ? "text-slate-300" : "text-slate-400"}`}>
+                  {cityCounts[city] ?? 0}
+                </span>
               </button>
             );
           })}
@@ -343,6 +373,39 @@ export default function SpotExplorer({
                     </button>
                   ))}
                 </div>
+
+                {districts.length >= 2 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setDistrictFilter("전체")}
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                        districtFilter === "전체"
+                          ? "bg-rose-600 text-white"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                      }`}
+                    >
+                      전체 동네
+                    </button>
+                    {districts.map((d) => {
+                      const active = districtFilter === d.name;
+                      return (
+                        <button
+                          key={d.name}
+                          type="button"
+                          onClick={() => setDistrictFilter(active ? "전체" : d.name)}
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                            active
+                              ? "bg-rose-600 text-white"
+                              : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                          }`}
+                        >
+                          {d.name} <span className="opacity-70">{d.count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Spot Cards List */}

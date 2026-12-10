@@ -61,6 +61,7 @@ export default function MapView({
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const pickMarkerRef = useRef<L.Marker | null>(null);
   const [mapStyle, setMapStyle] = useState<MapStyle>("esri");
+  const [mapZoom, setMapZoom] = useState<number>(3);
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -85,7 +86,13 @@ export default function MapView({
     routeLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
+    const handleZoomEnd = () => {
+      setMapZoom(map.getZoom());
+    };
+    map.on("zoomend", handleZoomEnd);
+
     return () => {
+      map.off("zoomend", handleZoomEnd);
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
@@ -186,7 +193,7 @@ export default function MapView({
       map.fitBounds(bounds.pad(0.28), { maxZoom: 15, animate: true });
     }
 
-    displaySpots.forEach((spot) => {
+    const renderSinglePin = (spot: Spot) => {
       const meta = CATEGORY_META[spot.category];
       const isSelected = spot.id === selectedSpotId;
       const orderNum = courseOrderMap.get(spot.id);
@@ -207,7 +214,7 @@ export default function MapView({
       });
 
       marker.bindTooltip(
-        `${orderNum ? `${orderNum}. ` : ""}${spot.title} · ${spot.city}`,
+        `${orderNum ? `${orderNum}. ` : ""}${spot.title} · ${spot.district || spot.city}`,
         {
           direction: "top",
           offset: [0, -18],
@@ -222,8 +229,83 @@ export default function MapView({
       });
 
       marker.addTo(markersLayer);
-    });
-  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode]);
+    };
+
+    const shouldCluster = !activeCourse && !pickMode && mapZoom < 16 && displaySpots.length > 14;
+
+    if (!shouldCluster) {
+      displaySpots.forEach(renderSinglePin);
+    } else {
+      // Pixel-distance clustering for dense cities (e.g. 300+ London spots)
+      const CLUSTER_RADIUS = mapZoom <= 11 ? 46 : 42;
+      const clusters: { x: number; y: number; spots: Spot[] }[] = [];
+
+      for (const spot of displaySpots) {
+        if (spot.id === selectedSpotId) {
+          renderSinglePin(spot);
+          continue;
+        }
+        const pt = map.project([spot.lat, spot.lng], mapZoom);
+        let matched = null;
+        for (const c of clusters) {
+          const dx = c.x - pt.x;
+          const dy = c.y - pt.y;
+          if (dx * dx + dy * dy <= CLUSTER_RADIUS * CLUSTER_RADIUS) {
+            matched = c;
+            break;
+          }
+        }
+        if (matched) {
+          matched.spots.push(spot);
+          const n = matched.spots.length;
+          matched.x = (matched.x * (n - 1) + pt.x) / n;
+          matched.y = (matched.y * (n - 1) + pt.y) / n;
+        } else {
+          clusters.push({ x: pt.x, y: pt.y, spots: [spot] });
+        }
+      }
+
+      for (const cluster of clusters) {
+        if (cluster.spots.length === 1) {
+          renderSinglePin(cluster.spots[0]);
+          continue;
+        }
+        const count = cluster.spots.length;
+        const avgLat = cluster.spots.reduce((sum, s) => sum + s.lat, 0) / count;
+        const avgLng = cluster.spots.reduce((sum, s) => sum + s.lng, 0) / count;
+        const size = count >= 50 ? 48 : count >= 15 ? 42 : 36;
+        const bg = count >= 30 ? "#e11d48" : count >= 10 ? "#0f172a" : "#334155";
+
+        const icon = L.divIcon({
+          className: "custom-pin-wrapper",
+          html: `<div class="pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:13px;box-shadow:0 0 0 5px rgba(15,23,42,0.16),0 6px 16px rgba(15,23,42,0.3);">${count}</div>`,
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+        });
+
+        const marker = L.marker([avgLat, avgLng], { icon, zIndexOffset: 200 });
+        marker.bindTooltip(`${count}개 스팟 (클릭해서 확대)`, {
+          direction: "top",
+          offset: [0, -size / 2],
+          className: "spot-tooltip",
+        });
+        marker.on("click", () => {
+          const bounds = L.latLngBounds(
+            cluster.spots.map((s) => [s.lat, s.lng] as L.LatLngExpression)
+          );
+          if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
+            map.flyTo([avgLat, avgLng], Math.min(mapZoom + 3, 17), { duration: 0.6 });
+          } else {
+            map.fitBounds(bounds.pad(0.25), {
+              maxZoom: Math.max(mapZoom + 2, 16),
+              animate: true,
+            });
+          }
+        });
+        marker.addTo(markersLayer);
+      }
+    }
+  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode, mapZoom]);
 
   // Fly to selected city when focusCity changes
   useEffect(() => {
