@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
+  Camera,
   Check,
   ExternalLink,
+  ImagePlus,
   Lightbulb,
   MapPin,
   Navigation,
@@ -12,7 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { Spot } from "@/types";
+import type { Category, Spot } from "@/types";
 import { CATEGORY_META, SOURCE_META } from "@/lib/constants";
 
 interface SpotDetailModalProps {
@@ -21,7 +24,14 @@ interface SpotDetailModalProps {
   onClose: () => void;
   onToggleDraftCourse: (spotId: string) => void;
   onDeleteSpot: (spotId: string) => void;
+  onUpdateSpotImage?: (spotId: string, imageUrl: string) => Promise<void>;
 }
+
+const EDITORIAL_BG: Record<Category, string> = {
+  beauty: "bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-600",
+  food: "bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500",
+  travel: "bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500",
+};
 
 export default function SpotDetailModal({
   spot,
@@ -29,14 +39,47 @@ export default function SpotDetailModal({
   onClose,
   onToggleDraftCourse,
   onDeleteSpot,
+  onUpdateSpotImage,
 }: SpotDetailModalProps) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const [editingImage, setEditingImage] = useState(false);
+  const [imageDraft, setImageDraft] = useState("");
+  const [savingImage, setSavingImage] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+    setEditingImage(false);
+    setImageDraft(spot?.imageUrl ?? "");
+  }, [spot?.id, spot?.imageUrl]);
+
   if (!spot) return null;
 
   const cat = CATEGORY_META[spot.category];
   const src = SOURCE_META[spot.source];
+  const hasPhoto = Boolean(spot.imageUrl) && !imgFailed;
+
+  const engName = spot.title.match(/\(([^)]+)\)/)?.[1] || spot.title;
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${spot.title} ${spot.address}`
+    `${engName} ${spot.city}`
   )}`;
+  const xhsSearchUrl = `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(
+    `${spot.city} ${engName}`
+  )}`;
+  const igSearchUrl = `https://www.instagram.com/explore/tags/${encodeURIComponent(
+    (spot.tags[0] || spot.city).replace(/\s+/g, "")
+  )}/`;
+
+  async function handleSaveImage() {
+    if (!spot || !onUpdateSpotImage) return;
+    setSavingImage(true);
+    try {
+      await onUpdateSpotImage(spot.id, imageDraft.trim());
+      setEditingImage(false);
+      setImgFailed(false);
+    } finally {
+      setSavingImage(false);
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-end justify-end bg-slate-950/35 backdrop-blur-[2px] sm:items-stretch">
@@ -46,14 +89,24 @@ export default function SpotDetailModal({
         aria-hidden="true"
       />
       <aside className="relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-full sm:max-w-[440px] sm:rounded-none sm:rounded-l-3xl">
-        {/* Hero Image */}
-        <div className="relative h-56 w-full shrink-0 bg-slate-100">
-          <img
-            src={spot.imageUrl}
-            alt={spot.title}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
+        {/* Hero Image or Copyright-free Editorial Card */}
+        <div className={`relative h-56 w-full shrink-0 ${hasPhoto ? "bg-slate-900" : EDITORIAL_BG[spot.category]}`}>
+          {hasPhoto ? (
+            <img
+              src={spot.imageUrl}
+              alt={spot.title}
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-8 text-center text-white/90">
+              <span className="text-4xl drop-shadow-sm">{cat.emoji}</span>
+              <span className="mt-2 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-bold backdrop-blur-xs">
+                저작권 보호 · 실제 사진은 아래 링크에서 확인
+              </span>
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
 
           <button
             type="button"
@@ -68,7 +121,7 @@ export default function SpotDetailModal({
             <span className={`rounded-full px-2.5 py-1 text-xs font-bold shadow ${src.badgeClass}`}>
               {src.label}
             </span>
-            <span className={`rounded-full border px-2.5 py-1 text-xs font-bold bg-white/95 text-slate-800`}>
+            <span className="rounded-full border bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800">
               {cat.emoji} {cat.label}
             </span>
           </div>
@@ -83,7 +136,7 @@ export default function SpotDetailModal({
             </div>
             <h2 className="mt-1 text-xl font-bold leading-snug">{spot.title}</h2>
             {spot.subtitle && (
-              <p className="mt-0.5 text-xs text-white/85 line-clamp-2">{spot.subtitle}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs text-white/85">{spot.subtitle}</p>
             )}
           </div>
         </div>
@@ -113,18 +166,73 @@ export default function SpotDetailModal({
               <Navigation className="h-4 w-4" />
               길찾기
             </a>
-            {spot.sourceUrl && (
+          </div>
+
+          {/* Real Photos Quick Links (Copyright-safe external links) */}
+          <section className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                <Camera className="h-3.5 w-3.5 text-rose-500" />
+                실제 매장 · 후기 사진 바로 보기
+              </span>
+              {onUpdateSpotImage && (
+                <button
+                  type="button"
+                  onClick={() => setEditingImage((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900"
+                >
+                  <ImagePlus className="h-3.5 w-3.5" />
+                  사진 등록
+                </button>
+              )}
+            </div>
+            <div className="mt-2.5 grid grid-cols-3 gap-1.5">
               <a
-                href={spot.sourceUrl}
+                href={googleMapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-                title="원문 출처 보기"
+                className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
               >
-                <ExternalLink className="h-4 w-4" />
+                구글 지도 <ExternalLink className="h-3 w-3 opacity-60" />
               </a>
+              <a
+                href={xhsSearchUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#ff2442]/10 py-2 text-xs font-bold text-[#ff2442] transition hover:bg-[#ff2442]/15"
+              >
+                샤오홍슈 <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+              <a
+                href={igSearchUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-fuchsia-50 py-2 text-xs font-bold text-fuchsia-700 transition hover:bg-fuchsia-100"
+              >
+                인스타그램 <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+            </div>
+
+            {editingImage && (
+              <div className="mt-2.5 flex gap-1.5">
+                <input
+                  type="url"
+                  value={imageDraft}
+                  onChange={(e) => setImageDraft(e.target.value)}
+                  placeholder="직접 촬영/저작권 프리 이미지 URL (비우면 기본 카드)"
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-slate-900"
+                />
+                <button
+                  type="button"
+                  disabled={savingImage}
+                  onClick={handleSaveImage}
+                  className="shrink-0 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40"
+                >
+                  저장
+                </button>
+              </div>
             )}
-          </div>
+          </section>
 
           {/* 3-line Summary */}
           <section>

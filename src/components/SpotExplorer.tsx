@@ -181,6 +181,20 @@ export default function SpotExplorer({
     }
   }
 
+  async function handleUpdateSpotImage(spotId: string, imageUrl: string) {
+    const res = await fetch("/api/spots", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: spotId, imageUrl }),
+    });
+    if (res.ok) {
+      setSpots((prev) =>
+        prev.map((s) => (s.id === spotId ? { ...s, imageUrl } : s))
+      );
+      showToast(imageUrl ? "사진이 업데이트되었습니다." : "기본 에디토리얼 카드로 변경되었습니다.");
+    }
+  }
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
       {/* Top Header */}
@@ -442,11 +456,29 @@ export default function SpotExplorer({
                       >
                         <div className="flex gap-3 p-3">
                           <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                            <img
-                              src={spot.imageUrl}
-                              alt={spot.title}
-                              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                            />
+                            {spot.imageUrl ? (
+                              <img
+                                src={spot.imageUrl}
+                                alt={spot.title}
+                                loading="lazy"
+                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div
+                                className={`flex h-full w-full flex-col items-center justify-center p-2 text-center text-white ${
+                                  spot.category === "beauty"
+                                    ? "bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-600"
+                                    : spot.category === "food"
+                                      ? "bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500"
+                                      : "bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500"
+                                }`}
+                              >
+                                <span className="text-2xl">{cat.emoji}</span>
+                                <span className="mt-1 line-clamp-1 text-[10px] font-bold text-white/95">
+                                  {(spot.district || spot.city).split("·")[0].trim()}
+                                </span>
+                              </div>
+                            )}
                             <span
                               className={`absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold shadow-xs ${src.badgeClass}`}
                             >
@@ -707,6 +739,7 @@ export default function SpotExplorer({
         onClose={() => setSelectedSpotId(null)}
         onToggleDraftCourse={toggleDraftCourseSpot}
         onDeleteSpot={handleDeleteSpot}
+        onUpdateSpotImage={handleUpdateSpotImage}
       />
 
       {/* Curated Info Upload & Batch Import Modal */}

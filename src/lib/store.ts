@@ -80,6 +80,21 @@ export async function addSpotsBatch(newSpots: Spot[]): Promise<Spot[]> {
   return uniqueNew;
 }
 
+export async function updateSpotImage(id: string, imageUrl: string): Promise<Spot | null> {
+  const db = await getDb();
+  let updated: Spot | null = null;
+  const nextSpots = db.spots.map((s) => {
+    if (s.id === id) {
+      updated = { ...s, imageUrl };
+      return updated;
+    }
+    return s;
+  });
+  if (!updated) return null;
+  await writeDbToDisk({ ...db, spots: nextSpots });
+  return updated;
+}
+
 export async function deleteSpot(id: string): Promise<boolean> {
   const db = await getDb();
   const filtered = db.spots.filter((s) => s.id !== id);

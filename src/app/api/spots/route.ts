@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addSpot, addSpotsBatch, deleteSpot, getSpots } from "@/lib/store";
+import { addSpot, addSpotsBatch, deleteSpot, getSpots, updateSpotImage } from "@/lib/store";
 import type { Spot } from "@/types";
 
 export async function GET(request: NextRequest) {
@@ -115,6 +115,24 @@ export async function POST(request: NextRequest) {
 
     const created = await addSpot(spot);
     return NextResponse.json({ spot: created }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "요청 형식이 올바르지 않습니다." }, { status: 400 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const id = typeof body.id === "string" ? body.id.trim() : "";
+    const imageUrl = typeof body.imageUrl === "string" ? body.imageUrl.trim() : "";
+    if (!id) {
+      return NextResponse.json({ error: "id가 필요합니다." }, { status: 400 });
+    }
+    const updated = await updateSpotImage(id, imageUrl);
+    if (!updated) {
+      return NextResponse.json({ error: "해당 스팟을 찾을 수 없습니다." }, { status: 404 });
+    }
+    return NextResponse.json({ spot: updated });
   } catch {
     return NextResponse.json({ error: "요청 형식이 올바르지 않습니다." }, { status: 400 });
   }
