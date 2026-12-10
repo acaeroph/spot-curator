@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Check,
@@ -14,8 +14,9 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import type { Category, Course, SourcePlatform, Spot } from "@/types";
-import { CATEGORY_META, SOURCE_META } from "@/lib/constants";
+import type { LatLngBounds } from "leaflet";
+import type { Category, Course, Spot } from "@/types";
+import { CATEGORY_META } from "@/lib/constants";
 import SpotDetailModal from "@/components/SpotDetailModal";
 import IngestModal from "@/components/IngestModal";
 
@@ -44,10 +45,17 @@ export default function SpotExplorer({
   const [mobileView, setMobileView] = useState<"map" | "list">("map");
 
   const [categoryFilter, setCategoryFilter] = useState<Category | "all">("all");
-  const [sourceFilter, setSourceFilter] = useState<SourcePlatform | "all">("all");
-  const [cityFilter, setCityFilter] = useState<string>("전체");
-  const [districtFilter, setDistrictFilter] = useState<string>("전체");
+  const [cityFilter, setCityFilter] = useState<string>(() =>
+    initialSpots.some((s) => s.city === "런던") ? "런던" : "전체"
+  );
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [mapBounds, setMapBounds] = useState<LatLngBounds | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Admin tools (upload / photo / delete) only via ?admin in the URL
+  useEffect(() => {
+    setIsAdmin(new URLSearchParams(window.location.search).has("admin"));
+  }, []);
 
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
@@ -69,43 +77,24 @@ export default function SpotExplorer({
     return map;
   }, [spots]);
 
-  const cities = useMemo(() => {
-    const set = new Set<string>(["전체"]);
-    for (const s of spots) set.add(s.city);
-    return Array.from(set);
-  }, [spots]);
-
   const cityCounts = useMemo(() => {
-    const counts: Record<string, number> = { 전체: spots.length };
+    const counts: Record<string, number> = {};
     for (const s of spots) {
       counts[s.city] = (counts[s.city] || 0) + 1;
     }
     return counts;
   }, [spots]);
 
-  const districts = useMemo(() => {
-    if (cityFilter === "전체") return [];
-    const counts: Record<string, number> = {};
-    for (const s of spots) {
-      if (s.city !== cityFilter || !s.district) continue;
-      const key = s.district.split("·")[0].trim();
-      counts[key] = (counts[key] || 0) + 1;
-    }
-    return Object.entries(counts)
-      .sort((a, b) => b[1] - a[1])
-      .map(([name, count]) => ({ name, count }));
-  }, [spots, cityFilter]);
+  const cities = useMemo(
+    () => Object.keys(cityCounts).sort((a, b) => cityCounts[b] - cityCounts[a]),
+    [cityCounts]
+  );
+
 
   const filteredSpots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return spots.filter((s) => {
       if (categoryFilter !== "all" && s.category !== categoryFilter) return false;
-      if (sourceFilter !== "all" && s.source !== sourceFilter) return false;
-      if (cityFilter !== "전체" && s.city !== cityFilter) return false;
-      if (districtFilter !== "전체") {
-        const d = (s.district || "").split("·")[0].trim();
-        if (d !== districtFilter) return false;
-      }
       if (q) {
         const hay = [
           s.title,
@@ -123,7 +112,18 @@ export default function SpotExplorer({
       }
       return true;
     });
-  }, [spots, categoryFilter, sourceFilter, cityFilter, districtFilter, searchQuery]);
+  }, [spots, categoryFilter, searchQuery]);
+
+  // List follows the map: only spots inside the visible area (search ignores the area)
+  const isSearching = searchQuery.trim().length > 0;
+  const listSpots = useMemo(() => {
+    if (isSearching || !mapBounds) return filteredSpots;
+    return filteredSpots.filter((s) => mapBounds.contains([s.lat, s.lng]));
+  }, [filteredSpots, mapBounds, isSearching]);
+
+  const handleSelectSpotOnMap = useCallback((spot: Spot) => {
+    setSelectedSpotId(spot.id);
+  }, []);
 
   const selectedSpot = selectedSpotId ? allSpotsById[selectedSpotId] ?? null : null;
   const activeCourse = activeCourseId
@@ -208,25 +208,38 @@ export default function SpotExplorer({
               <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
                 PinNote
               </h1>
-              <span className="hidden rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-600 sm:inline-block">
-                RED · IG 큐레이션 지도
-              </span>
             </div>
             <p className="hidden text-[11px] text-slate-500 md:block">
-              샤오홍슈·인스타그램 뷰티 · 맛집 · 세계 여행 스팟 & 코스 아카이브
+              뷰티 · 맛집 · 여행 스팟 & 코스 지도
             </p>
           </div>
         </div>
 
         {/* Search */}
-        <div className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:min-w-[260px] md:min-w-[320px]">
+        <div className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:min-w-[320px] md:min-w-[400px]">
+          <select
+            value={cityFilter}
+            onChange={(e) => {
+              setActiveCourseId(null);
+              setCityFilter(e.target.value);
+            }}
+            aria-label="도시 이동"
+            className="shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-slate-900"
+          >
+            {cities.map((city) => (
+              <option key={city} value={city}>
+                {city} ({cityCounts[city]})
+              </option>
+            ))}
+            <option value="전체">전 세계</option>
+          </select>
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="도시, 장소, #태그, 메뉴 검색..."
+              placeholder="장소, 동네, #태그, 메뉴 검색"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm outline-none transition focus:border-slate-900 focus:bg-white"
             />
             {searchQuery && (
@@ -242,6 +255,7 @@ export default function SpotExplorer({
         </div>
 
         {/* CTA */}
+        {isAdmin && (
         <div className="order-2 flex items-center gap-2 sm:order-3">
           <button
             type="button"
@@ -252,43 +266,8 @@ export default function SpotExplorer({
             <span>정보 올리기</span>
           </button>
         </div>
+        )}
       </header>
-
-      {/* City Quick-Jump Bar */}
-      <div className="z-10 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/70 bg-white/95 px-4 py-2 backdrop-blur sm:px-6">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          {cities.map((city) => {
-            const isActive = cityFilter === city && !activeCourseId;
-            return (
-              <button
-                key={city}
-                type="button"
-                onClick={() => {
-                  setActiveCourseId(null);
-                  setCityFilter(city);
-                  setDistrictFilter("전체");
-                }}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  isActive
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
-                }`}
-              >
-                {city}
-                <span className={`ml-1 text-[10px] ${isActive ? "text-slate-300" : "text-slate-400"}`}>
-                  {cityCounts[city] ?? 0}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="hidden shrink-0 items-center gap-2 text-xs font-medium text-slate-500 lg:flex">
-          <span>
-            표시 스팟 <strong className="text-slate-900">{filteredSpots.length}</strong> / {spots.length}
-          </span>
-        </div>
-      </div>
 
       {/* Main Split Workspace */}
       <div className="relative flex flex-1 overflow-hidden">
@@ -313,7 +292,7 @@ export default function SpotExplorer({
               }`}
             >
               <MapPin className="h-3.5 w-3.5" />
-              스팟 탐색 ({filteredSpots.length})
+              스팟 ({listSpots.length})
             </button>
             <button
               type="button"
@@ -331,7 +310,7 @@ export default function SpotExplorer({
 
           {sidebarTab === "spots" ? (
             <>
-              {/* Category & Source Filter Pills */}
+              {/* Category Filter Pills */}
               <div className="space-y-2 border-b border-slate-100 px-3 py-2.5">
                 <div className="flex flex-wrap gap-1.5">
                   <button
@@ -343,7 +322,7 @@ export default function SpotExplorer({
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                   >
-                    전체 카테고리
+                    전체
                   </button>
                   {(["beauty", "food", "travel"] as Category[]).map((cat) => {
                     const meta = CATEGORY_META[cat];
@@ -365,79 +344,30 @@ export default function SpotExplorer({
                   })}
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  {(
-                    [
-                      { key: "all", label: "전체 출처" },
-                      { key: "xiaohongshu", label: "샤오홍슈" },
-                      { key: "instagram", label: "인스타그램" },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => setSourceFilter(item.key)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        sourceFilter === item.key
-                          ? "bg-slate-800 text-white"
-                          : "bg-slate-100 text-slate-500 hover:bg-slate-200/70"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-
-                {districts.length >= 2 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setDistrictFilter("전체")}
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                        districtFilter === "전체"
-                          ? "bg-rose-600 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                      }`}
-                    >
-                      전체 동네
-                    </button>
-                    {districts.map((d) => {
-                      const active = districtFilter === d.name;
-                      return (
-                        <button
-                          key={d.name}
-                          type="button"
-                          onClick={() => setDistrictFilter(active ? "전체" : d.name)}
-                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                            active
-                              ? "bg-rose-600 text-white"
-                              : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                          }`}
-                        >
-                          {d.name} <span className="opacity-70">{d.count}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                <p className="text-[11px] font-medium text-slate-500">
+                  {isSearching
+                    ? `검색 결과 ${listSpots.length}개`
+                    : `지도에 보이는 스팟 ${listSpots.length}개 · 지도를 움직이면 목록이 바뀝니다`}
+                </p>
               </div>
 
               {/* Spot Cards List */}
               <div className="flex-1 space-y-3 overflow-y-auto p-3">
-                {filteredSpots.length === 0 ? (
+                {listSpots.length === 0 ? (
                   <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-12 text-center">
                     <Sparkles className="h-8 w-8 text-slate-300" />
                     <p className="mt-2 text-sm font-semibold text-slate-700">
-                      조건에 맞는 스팟이 없습니다
+                      {isSearching ? "검색 결과가 없습니다" : "이 지도 영역에는 스팟이 없습니다"}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      필터를 변경하거나 새 큐레이션 스팟을 업로드해 보세요.
+                      {isSearching
+                        ? "다른 검색어를 입력해 보세요."
+                        : "지도를 이동하거나 축소해 보세요."}
                     </p>
                   </div>
                 ) : (
-                  filteredSpots.map((spot) => {
+                  listSpots.map((spot) => {
                     const cat = CATEGORY_META[spot.category];
-                    const src = SOURCE_META[spot.source];
                     const isSelected = selectedSpotId === spot.id;
                     const inDraft = draftCourseSpotIds.includes(spot.id);
 
@@ -479,11 +409,6 @@ export default function SpotExplorer({
                                 </span>
                               </div>
                             )}
-                            <span
-                              className={`absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold shadow-xs ${src.badgeClass}`}
-                            >
-                              {src.shortLabel}
-                            </span>
                           </div>
 
                           <div className="flex min-w-0 flex-1 flex-col justify-between">
@@ -689,7 +614,8 @@ export default function SpotExplorer({
             activeCourse={activeCourse}
             allSpotsById={allSpotsById}
             focusCity={cityFilter}
-            onSelectSpot={(spot) => setSelectedSpotId(spot.id)}
+            onSelectSpot={handleSelectSpotOnMap}
+            onBoundsChange={setMapBounds}
           />
 
           {/* Active Course Banner on Map */}
@@ -738,8 +664,8 @@ export default function SpotExplorer({
         isInDraftCourse={selectedSpot ? draftCourseSpotIds.includes(selectedSpot.id) : false}
         onClose={() => setSelectedSpotId(null)}
         onToggleDraftCourse={toggleDraftCourseSpot}
-        onDeleteSpot={handleDeleteSpot}
-        onUpdateSpotImage={handleUpdateSpotImage}
+        onDeleteSpot={isAdmin ? handleDeleteSpot : undefined}
+        onUpdateSpotImage={isAdmin ? handleUpdateSpotImage : undefined}
       />
 
       {/* Curated Info Upload & Batch Import Modal */}

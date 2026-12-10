@@ -38,6 +38,7 @@ interface MapViewProps {
   allSpotsById: Record<string, Spot>;
   focusCity: string;
   onSelectSpot: (spot: Spot) => void;
+  onBoundsChange?: (bounds: L.LatLngBounds) => void;
   pickMode?: boolean;
   pickedCoords?: { lat: number; lng: number } | null;
   onPickCoords?: (lat: number, lng: number) => void;
@@ -50,6 +51,7 @@ export default function MapView({
   allSpotsById,
   focusCity,
   onSelectSpot,
+  onBoundsChange,
   pickMode = false,
   pickedCoords = null,
   onPickCoords,
@@ -62,6 +64,10 @@ export default function MapView({
   const pickMarkerRef = useRef<L.Marker | null>(null);
   const [mapStyle, setMapStyle] = useState<MapStyle>("esri");
   const [mapZoom, setMapZoom] = useState<number>(3);
+  const spotsRef = useRef<Spot[]>(spots);
+  spotsRef.current = spots;
+  const onBoundsChangeRef = useRef(onBoundsChange);
+  onBoundsChangeRef.current = onBoundsChange;
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -91,8 +97,15 @@ export default function MapView({
     };
     map.on("zoomend", handleZoomEnd);
 
+    // Report visible area so the list can follow the map viewport
+    const handleMoveEnd = () => {
+      onBoundsChangeRef.current?.(map.getBounds());
+    };
+    map.on("moveend", handleMoveEnd);
+
     return () => {
       map.off("zoomend", handleZoomEnd);
+      map.off("moveend", handleMoveEnd);
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
@@ -318,12 +331,12 @@ export default function MapView({
       return;
     }
 
-    const citySpots = spots.filter((s) => s.city === focusCity);
+    const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
     if (citySpots.length > 0) {
       const bounds = L.latLngBounds(citySpots.map((s) => [s.lat, s.lng] as L.LatLngExpression));
       map.fitBounds(bounds.pad(0.3), { maxZoom: 14, animate: true });
     }
-  }, [focusCity, activeCourse, pickMode, spots]);
+  }, [focusCity, activeCourse, pickMode]);
 
   // Fly gently to selected spot
   useEffect(() => {

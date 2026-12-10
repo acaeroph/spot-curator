@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  Camera,
   Check,
-  ExternalLink,
   ImagePlus,
   Lightbulb,
   MapPin,
@@ -16,14 +14,14 @@ import {
   X,
 } from "lucide-react";
 import type { Category, Spot } from "@/types";
-import { CATEGORY_META, SOURCE_META } from "@/lib/constants";
+import { CATEGORY_META } from "@/lib/constants";
 
 interface SpotDetailModalProps {
   spot: Spot | null;
   isInDraftCourse: boolean;
   onClose: () => void;
   onToggleDraftCourse: (spotId: string) => void;
-  onDeleteSpot: (spotId: string) => void;
+  onDeleteSpot?: (spotId: string) => void;
   onUpdateSpotImage?: (spotId: string, imageUrl: string) => Promise<void>;
 }
 
@@ -55,19 +53,12 @@ export default function SpotDetailModal({
   if (!spot) return null;
 
   const cat = CATEGORY_META[spot.category];
-  const src = SOURCE_META[spot.source];
   const hasPhoto = Boolean(spot.imageUrl) && !imgFailed;
 
   const engName = spot.title.match(/\(([^)]+)\)/)?.[1] || spot.title;
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${engName} ${spot.city}`
   )}`;
-  const xhsSearchUrl = `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(
-    `${spot.city} ${engName}`
-  )}`;
-  const igSearchUrl = `https://www.instagram.com/explore/tags/${encodeURIComponent(
-    (spot.tags[0] || spot.city).replace(/\s+/g, "")
-  )}/`;
 
   async function handleSaveImage() {
     if (!spot || !onUpdateSpotImage) return;
@@ -101,9 +92,6 @@ export default function SpotDetailModal({
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-8 text-center text-white/90">
               <span className="text-4xl drop-shadow-sm">{cat.emoji}</span>
-              <span className="mt-2 rounded-full bg-white/20 px-3 py-0.5 text-[11px] font-bold backdrop-blur-xs">
-                저작권 보호 · 실제 사진은 아래 링크에서 확인
-              </span>
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
@@ -118,9 +106,6 @@ export default function SpotDetailModal({
           </button>
 
           <div className="absolute left-4 top-4 flex items-center gap-2">
-            <span className={`rounded-full px-2.5 py-1 text-xs font-bold shadow ${src.badgeClass}`}>
-              {src.label}
-            </span>
             <span className="rounded-full border bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800">
               {cat.emoji} {cat.label}
             </span>
@@ -164,75 +149,9 @@ export default function SpotDetailModal({
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               <Navigation className="h-4 w-4" />
-              길찾기
+              구글 지도
             </a>
           </div>
-
-          {/* Real Photos Quick Links (Copyright-safe external links) */}
-          <section className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                <Camera className="h-3.5 w-3.5 text-rose-500" />
-                실제 매장 · 후기 사진 바로 보기
-              </span>
-              {onUpdateSpotImage && (
-                <button
-                  type="button"
-                  onClick={() => setEditingImage((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-slate-900"
-                >
-                  <ImagePlus className="h-3.5 w-3.5" />
-                  사진 등록
-                </button>
-              )}
-            </div>
-            <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-              <a
-                href={googleMapsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
-              >
-                구글 지도 <ExternalLink className="h-3 w-3 opacity-60" />
-              </a>
-              <a
-                href={xhsSearchUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#ff2442]/10 py-2 text-xs font-bold text-[#ff2442] transition hover:bg-[#ff2442]/15"
-              >
-                샤오홍슈 <ExternalLink className="h-3 w-3 opacity-70" />
-              </a>
-              <a
-                href={igSearchUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center gap-1 rounded-xl bg-fuchsia-50 py-2 text-xs font-bold text-fuchsia-700 transition hover:bg-fuchsia-100"
-              >
-                인스타그램 <ExternalLink className="h-3 w-3 opacity-70" />
-              </a>
-            </div>
-
-            {editingImage && (
-              <div className="mt-2.5 flex gap-1.5">
-                <input
-                  type="url"
-                  value={imageDraft}
-                  onChange={(e) => setImageDraft(e.target.value)}
-                  placeholder="직접 촬영/저작권 프리 이미지 URL (비우면 기본 카드)"
-                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-slate-900"
-                />
-                <button
-                  type="button"
-                  disabled={savingImage}
-                  onClick={handleSaveImage}
-                  className="shrink-0 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40"
-                >
-                  저장
-                </button>
-              </div>
-            )}
-          </section>
 
           {/* 3-line Summary */}
           <section>
@@ -295,16 +214,6 @@ export default function SpotDetailModal({
                 <span className="font-medium text-slate-800">{spot.priceRange}</span>
               </div>
             )}
-            <div className="flex justify-between gap-3">
-              <span className="font-semibold text-slate-500">큐레이터</span>
-              <span className="font-medium text-slate-800">{spot.authorHandle}</span>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span className="font-semibold text-slate-500">좌표</span>
-              <span className="font-mono text-slate-700">
-                {spot.lat.toFixed(4)}, {spot.lng.toFixed(4)}
-              </span>
-            </div>
           </section>
 
           {/* Tags */}
@@ -322,17 +231,52 @@ export default function SpotDetailModal({
             </div>
           )}
 
-          {/* Delete */}
-          <div className="border-t border-slate-100 pt-3">
-            <button
-              type="button"
-              onClick={() => onDeleteSpot(spot.id)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-rose-600"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              이 스팟 삭제하기
-            </button>
-          </div>
+          {/* Admin tools (only with ?admin) */}
+          {(onUpdateSpotImage || onDeleteSpot) && (
+            <div className="space-y-2.5 border-t border-slate-100 pt-3">
+              <div className="flex items-center gap-4">
+                {onUpdateSpotImage && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingImage((v) => !v)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-slate-900"
+                  >
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    사진 등록
+                  </button>
+                )}
+                {onDeleteSpot && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteSpot(spot.id)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-rose-600"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    이 스팟 삭제하기
+                  </button>
+                )}
+              </div>
+              {editingImage && onUpdateSpotImage && (
+                <div className="flex gap-1.5">
+                  <input
+                    type="url"
+                    value={imageDraft}
+                    onChange={(e) => setImageDraft(e.target.value)}
+                    placeholder="직접 촬영/저작권 프리 이미지 URL (비우면 기본 카드)"
+                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-slate-900"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingImage}
+                    onClick={handleSaveImage}
+                    className="shrink-0 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-40"
+                  >
+                    저장
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </aside>
     </div>

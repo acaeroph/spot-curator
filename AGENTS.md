@@ -43,9 +43,9 @@ npm run build      # next build
 | `src/lib/store.ts` | JSON 파일 기반 저장소 (`getSpots`, `addSpot`, `addSpotsBatch`, `updateSpotImage`, `deleteSpot`, `getCourses`, `addCourse`) |
 | `src/lib/constants.ts` | 카테고리/출처 메타데이터 및 도시별 지도 줌/좌표 프리셋 (`CITY_COORDS`) |
 | `src/lib/parser.ts` | API 키 없는 샤오홍슈/인스타 원문·링크 자동 정리 파서 및 도시 프리셋 (`CITY_PRESETS`) |
-| `src/components/MapView.tsx` | Leaflet 지도, Esri/OSM/위성 전환, 픽셀 기반 핀 클러스터링, 코스 번호 핀 & 경로선(Polyline), 좌표 클릭 피커 |
-| `src/components/SpotExplorer.tsx` | 메인 Split View, 도시 퀵 점프(개수 표시), 카테고리·출처·**동네별(`district`) 세부 필터**, 코스 생성 바 |
-| `src/components/SpotDetailModal.tsx` | 스팟 상세 드로어, 에디토리얼 폴백 카드, **구글 지도/샤오홍슈/인스타 실제 사진 바로가기**, 직접 사진 URL 등록(`PATCH /api/spots`) |
+| `src/components/MapView.tsx` | Leaflet 지도, Esri/OSM/위성 전환, 픽셀 기반 핀 클러스터링, 코스 번호 핀 & 경로선(Polyline), 좌표 클릭 피커, 화면 영역 콜백(`onBoundsChange`) |
+| `src/components/SpotExplorer.tsx` | 메인 Split View, 헤더의 **도시 드롭다운(기본 런던)** + 검색, 카테고리 필터, **목록 = 지도에 보이는 영역의 스팟**(검색 중에는 영역 무시), 코스 생성 바, `?admin` 관리 모드 |
+| `src/components/SpotDetailModal.tsx` | 스팟 상세 드로어, 에디토리얼 폴백 카드, 구글 지도 버튼, (관리 모드에서만) 사진 URL 등록(`PATCH /api/spots`)·삭제 |
 | `src/components/IngestModal.tsx` | 단건 원문/링크 자동 정리 업로드 + 사전 정리 JSON 일괄 업로드 모달 |
 | `src/app/api/spots/route.ts` | `GET`, `POST`(단건/배치), `PATCH`(사진 URL 수정), `DELETE` |
 | `src/app/api/courses/route.ts` | `GET`, `POST`, `DELETE` |
@@ -62,19 +62,25 @@ npm run build      # next build
   2. 사용자가 직접 제공한 저작권 프리/본인 촬영 이미지 URL
 - **실제 CC 사진이 없는 개별 카페·맛집·뷰티 매장**:
   - `imageUrl`을 반드시 빈 문자열 `""`로 두세요.
-  - UI가 자동으로 저작권 0% **에디토리얼 컬러 카드**를 표시하고, 상세 화면에서 `구글 지도 / 샤오홍슈 / 인스타그램` 실제 사진 바로가기 버튼을 제공합니다.
+  - UI가 자동으로 저작권 0% **에디토리얼 컬러 카드**를 표시하고, 상세 화면의 `구글 지도` 버튼으로 실제 사진·길찾기를 볼 수 있습니다.
 
 ### 4.2 데이터 수집 & 언어 규칙
 - **샤오홍슈(小红书 / Rednote)**: 반드시 **중국어 키워드**로 검색 (예: `巴黎 美食 探店`, `东京 美妆 购物`). 단, 웹에서 연속 클릭 시 계정 보호 제한(`300011`)이 걸릴 수 있으므로 무리한 대량 자동 클릭을 피하세요.
 - **인스타그램(Instagram)**: 반드시 **영어 키워드**로 검색 (예: `paris food`, `tokyo beauty shopping`, `london photo spots`).
 - **원본 출처 기록**: 실제 게시물에서 수집한 경우 `sourceUrl`에 정확한 게시물 URL, `authorHandle`에 실제 작성자 핸들, `savedCount`에 실제 좋아요/저장 수를 기록하세요.
 
-### 4.3 신규 도시 확장 시 체크리스트
+### 4.3 화면에 출처 플랫폼 이름 노출 금지 (2026-12-10 오너 요청)
+- 사용자에게 보이는 텍스트(`title`, `subtitle`, `summary`, `highlights`, `tips`, `tags`, 코스 `title`/`description`)와 UI에 **샤오홍슈 / 小红书 / 레드북 / 인스타(그램) / RED / IG 같은 플랫폼 이름을 쓰지 마세요.** 필요하면 일반 단어 **"SNS"**를 씁니다 (예: `SNS 12K 좋아요`).
+- 플랫폼 이름이 들어간 태그(`#인스타핫플` 등)는 만들지 마세요.
+- 수집 기록용 필드 `source`, `sourceUrl`, `authorHandle`, `savedCount`는 계속 정확히 기록하되 화면에는 표시하지 않습니다.
+- 관리 기능(정보 올리기·사진 등록·삭제)은 `http://localhost:3000/?admin` 으로 접속했을 때만 보입니다.
+
+### 4.4 신규 도시 확장 시 체크리스트
 1. `data/db.json`에 스팟(`id` 중복 금지, 정확한 `lat`/`lng`, `district`, `summary` 2~3줄, `highlights`, `tips`, `tags`) 및 추천 코스 추가
 2. `src/lib/constants.ts`의 `CITY_COORDS`에 새 도시 중심 좌표와 줌 레벨 추가
 3. `src/lib/parser.ts`의 `CITY_PRESETS`에 새 도시와 다국어 별칭(한국어/영어/중국어) 추가
 
-### 4.4 `Spot` 스키마 예시
+### 4.5 `Spot` 스키마 예시
 ```json
 {
   "id": "spot-uk-ig-example",
@@ -123,6 +129,19 @@ npm run build      # next build
 ## 6. 작업 인수인계 로그 (Handoff Log — 양쪽 에이전트 공용)
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
+
+### [2026-12-10] Claude Code — UI 단순화 & 출처 표기 제거
+- **현재 데이터**: 총 **371개 스팟** / **12개 추천 코스** (변동 없음; 런던 350 · 파리 4 · 에든버러·서울·도쿄·상하이·방콕 각 3 · 뉴욕 2)
+- **변경 내역**:
+  - 목록이 **지도에 보이는 영역의 스팟만** 표시 (지도 이동 = 필터). 검색어가 있으면 영역 무시하고 전체 검색 결과 표시. 동네(`district`) 필터 제거
+  - 필터를 **카테고리 + 검색**만 남김. 출처 필터 제거, 도시 퀵 점프 바 → 헤더 **도시 드롭다운(기본 런던)**
+  - 카테고리를 바꿔도 지도가 도시 중심으로 되돌아가던 문제 수정 (`MapView` focusCity effect)
+  - 관리 기능(정보 올리기·사진 등록·삭제)은 `/?admin` 에서만 표시
+  - 상세 화면: 출처 배지·샤오홍슈/인스타 버튼·"저작권 보호" 문구·큐레이터 핸들·좌표 제거, `구글 지도` 버튼만 유지
+  - 화면 문구에서 플랫폼 이름 제거: 헤더/페이지 제목, 스팟 문구 166곳(플랫폼명 → "SNS"), 플랫폼명 태그 삭제, 코스 2개 제목 수정 → 규칙은 **4.3** 참고
+- **다음 할 일 (TODO)**:
+  - 런던 추가 실수집 (새 스팟 문구에도 4.3 규칙 적용)
+  - 필요 시: 모바일에서 지도 위 끌어올리는 목록 시트, 상세 화면 추가 정리, 북마크/방문 체크, Vercel 배포
 
 ### [2026-12-10] Gemini (Antigravity)
 - **현재 데이터**: 총 **371개 스팟** / **12개 추천 코스**
