@@ -1,6 +1,366 @@
 {
   "spots": [
     {
+      "id": "spot-uk-live-jellycat-harrods",
+      "title": "젤리캣 브런치 해롯 (Jellycat Brunch at Harrods)",
+      "subtitle": "2026 인스타 초바이럴 (9.9K+ 좋아요) · 젤리캣 캐릭터 디저트 & 한정 인형",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DgYPk3Yoh2r/",
+      "authorHandle": "@with.edith / @londoncoffeeshops",
+      "country": "영국",
+      "city": "런던",
+      "district": "나이츠브리지",
+      "address": "87-135 Brompton Rd, Knightsbridge, London SW1X 7XL",
+      "lat": 51.4996,
+      "lng": -0.1631,
+      "summary": [
+        "2026년 런던 인스타 최고 화제 · 해롯 백화점 내 젤리캣 공식 브런치 다이닝",
+        "체리 케이크(£38), 크루아상·레몬·피치 등 캐릭터 디저트(£21), 젤리캣 로고 카푸치노(£8)",
+        "브런치 예약자만 구매 가능한 한정판 인형(에그&아보 토스트, 프렌치 토스트) 제공"
+      ],
+      "highlights": [
+        "크루아상·레몬 캐릭터 디저트 (£21)",
+        "젤리캣 로고 카푸치노 (£8)",
+        "브런치 예약자 한정 젤리캣 인형"
+      ],
+      "tips": "워크인 불가! 최대 3개월 전 온라인 사전 예약이 필수이며, 일반 젤리캣 숍은 워크인 입장 가능합니다.",
+      "priceRange": "£21 ~ £45",
+      "tags": [
+        "젤리캣브런치",
+        "해롯",
+        "런던최신핫플",
+        "인스타바이럴"
+      ],
+      "imageUrl": "",
+      "savedCount": 9902,
+      "createdAt": "2026-12-10T13:10:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-panadera",
+      "title": "파나데라 베이커리 소호 (Panadera Bakery)",
+      "subtitle": "2026 인스타 17.5K 좋아요 · 런던 최애 필리핀식 플랑 & 페이스트리",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DX_nm4AITD7/",
+      "authorHandle": "@evieeatsout",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "83 Kentish Town Rd / Soho Pop-up, London",
+      "lat": 51.5139,
+      "lng": -0.1338,
+      "summary": [
+        "인스타 크리에이터들이 런던 1위 베이커리로 꼽는 필리핀 스타일 페이스트리 숍",
+        "부드러운 필리핀식 플랑(Flan) 페이스트리와 판데살 산도·우베 크림 빵이 극찬",
+        "2026년 기준 17.5K 이상 좋아요를 기록한 런던 빵지순례 최신 핫플"
+      ],
+      "highlights": [
+        "시그니처 플랑 페이스트리",
+        "판데살 에그 산도",
+        "우베(Ube) 크림 빵"
+      ],
+      "tips": "인기 페이스트리는 오후 일찍 품절되니 오전~점심 시간대 방문을 추천합니다.",
+      "priceRange": "£5 ~ £12",
+      "tags": [
+        "파나데라베이커리",
+        "소호맛집",
+        "런던베이커리",
+        "인스타핫플"
+      ],
+      "imageUrl": "",
+      "savedCount": 17500,
+      "createdAt": "2026-12-10T13:11:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-cajp",
+      "title": "CAJP 런던 (CAJP London Victoria)",
+      "subtitle": "2026 인스타 10.7K 좋아요 · 구운 마시멜로 할로 핫초코 & 수플레 팬케이크",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/Dfwc_UhoqDO/",
+      "authorHandle": "@cajp.london",
+      "country": "영국",
+      "city": "런던",
+      "district": "빅토리아",
+      "address": "Victoria, London SW1B 1AA (Chiswick W4 2DR)",
+      "lat": 51.4966,
+      "lng": -0.1439,
+      "summary": [
+        "일본식 코코아 위에 토치로 구운 마시멜로 링과 바닐라 크림을 올린 후와 할로 핫초코(£6.90)",
+        "폭신한 일본식 수플레 팬케이크로도 유명한 빅토리아·치즈윅 디저트 카페",
+        "2026년 겨울 시즌 인스타 10.7K 좋아요를 돌파한 런던 핫초코 신흥 강자"
+      ],
+      "highlights": [
+        "Fuwa Halo 핫초콜릿 (£6.90)",
+        "일본식 수플레 팬케이크",
+        "비건 바닐라 휘핑크림"
+      ],
+      "tips": "빅토리아 지점과 치즈윅 지점 두 곳이 있으며, 겨울철 오후 시간대 웨이팅이 있습니다.",
+      "priceRange": "£7 ~ £16",
+      "tags": [
+        "CAJP런던",
+        "핫초콜릿",
+        "수플레팬케이크",
+        "빅토리아카페"
+      ],
+      "imageUrl": "",
+      "savedCount": 10700,
+      "createdAt": "2026-12-10T13:12:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-opso",
+      "title": "옵소 메릴본 (OPSO Marylebone)",
+      "subtitle": "샤오홍슈 실제 추천 (저장 1,894) · 블랙 트러플 양다리 오븐밥 모던 그리스 맛집",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.rednote.com/discovery/item/6a47a762000000000f01d2c0",
+      "authorHandle": "@Lilreve",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "10 Paddington St, Marylebone, London W1U 5QL",
+      "lat": 51.5208,
+      "lng": -0.1538,
+      "summary": [
+        "샤오홍슈 실후기에서 극찬받은 메릴본 모던 그리스 레스토랑",
+        "진한 풍미의 블랙 트러플 양다리 오븐밥(黑松露羊腿焗饭)이 무조건 시켜야 할 시그니처",
+        "친절한 서비스와 세련된 분위기로 메릴본 쇼핑 동선과 완벽 연계"
+      ],
+      "highlights": [
+        "블랙 트러플 양다리 오븐밥",
+        "£35 평일 런치 세트 메뉴",
+        "모던 그리스 타파스"
+      ],
+      "tips": "디너는 인당 약 £60이지만, £35 런치 세트 메뉴가 가성비가 매우 뛰어납니다.",
+      "priceRange": "£35 ~ £60",
+      "tags": [
+        "메릴본맛집",
+        "옵소",
+        "그리스요리",
+        "샤오홍슈실후기"
+      ],
+      "imageUrl": "",
+      "savedCount": 1894,
+      "createdAt": "2026-12-10T13:13:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-taka",
+      "title": "타카 메릴본 (TAKA Marylebone)",
+      "subtitle": "샤오홍슈 실제 추천 · A5 와규 산도 & 모찌 아이스크림 모던 일식",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.rednote.com/discovery/item/6a47a762000000000f01d2c0",
+      "authorHandle": "@Lilreve",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "109 Marylebone High St, London W1U 4RX",
+      "lat": 51.5193,
+      "lng": -0.1518,
+      "summary": [
+        "메릴본 하이 스트리트에 위치한 수준 높은 모던 일식 레스토랑",
+        "입에서 녹는 A5 와규 산도(A5和牛三明治)와 모찌 아이스크림이 샤오홍슈 인기 메뉴",
+        "참치 덮밥도 맛이 깔끔하지만 양은 다소 아담한 편"
+      ],
+      "highlights": [
+        "A5 와규 카츠 산도",
+        "수제 모찌 아이스크림",
+        "참치 사시미 돈부리"
+      ],
+      "tips": "메릴본 쇼핑(다운트 북스·딥티크) 후 점심이나 저녁 코스로 사전 예약 추천.",
+      "priceRange": "£50 ~ £80",
+      "tags": [
+        "메릴본맛집",
+        "타카",
+        "와규산도",
+        "런던일식"
+      ],
+      "imageUrl": "",
+      "savedCount": 1388,
+      "createdAt": "2026-12-10T13:14:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-lescargot",
+      "title": "레스카르고 소호 (L'Escargot Soho)",
+      "subtitle": "샤오홍슈 실제 추천 · 100년 전통 레드 벨벳 프렌치 & 에스카르고",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.rednote.com/discovery/item/6a47a762000000000f01d2c0",
+      "authorHandle": "@Lilreve",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "48 Greek St, Soho, London W1D 4EF",
+      "lat": 51.5141,
+      "lng": -0.1312,
+      "summary": [
+        "1927년 개업한 100년 전통 소호의 빈티지 레드 벨벳 프렌치 레스토랑",
+        "마늘 허브 버터에 구운 에스카르고(焗蜗牛)와 푸아그라 젤리가 샤오홍슈 강력 추천",
+        "클래식한 파리지앵 살롱 분위기로 사진과 식사 모두 만족도 최상"
+      ],
+      "highlights": [
+        "갈릭 버터 에스카르고",
+        "푸아그라 젤리 에피타이저",
+        "100년 전통 레드 벨벳 홀"
+      ],
+      "tips": "실후기 기준 오리 콩피(Duck Confit)는 아시아 입맛에 다소 짤 수 있어 에스카르고 위주 추천.",
+      "priceRange": "£45 ~ £70",
+      "tags": [
+        "소호맛집",
+        "레스카르고",
+        "프렌치맛집",
+        "샤오홍슈실후기"
+      ],
+      "imageUrl": "",
+      "savedCount": 1388,
+      "createdAt": "2026-12-10T13:15:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-abuelo",
+      "title": "아부엘로 코벤트가든 (Abuelo)",
+      "subtitle": "샤오홍슈 실제 추천 · 무화과 꿀 토스트 & 말차 지중해 브런치",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.rednote.com/discovery/item/6a47a762000000000f01d2c0",
+      "authorHandle": "@Lilreve",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "26 Southampton St, Covent Garden, London WC2E 7RS",
+      "lat": 51.5108,
+      "lng": -0.1223,
+      "summary": [
+        "호주·남미·지중해 감성이 어우러진 코벤트가든의 따뜻한 브런치 카페",
+        "무화과 꿀 토스트(无花果蜂蜜吐司)와 스페셜티 커피·말차 라떼가 대표 인기 메뉴",
+        "코벤트가든 중심에서 여유롭게 오전 브런치를 즐기기 좋은 스팟"
+      ],
+      "highlights": [
+        "무화과 & 허니 리코타 토스트",
+        "스페셜티 커피 & 말차 라떼",
+        "지중해 브런치 플레이트"
+      ],
+      "tips": "오후 5시까지만 영업(저녁 미운영)하므로 브런치나 이른 오후 티 타임에 방문하세요!",
+      "priceRange": "£18 ~ £28",
+      "tags": [
+        "코벤트가든브런치",
+        "아부엘로",
+        "무화과토스트",
+        "런던카페"
+      ],
+      "imageUrl": "",
+      "savedCount": 1388,
+      "createdAt": "2026-12-10T13:16:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-maine-mayfair",
+      "title": "더 메인 메이페어 (The Maine Mayfair)",
+      "subtitle": "인스타 런던 겨울 디저트 추천 · 쿠키도우 & 럭셔리 뉴잉글랜드 브라세리",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DQ4wdGjDsM2/",
+      "authorHandle": "@leahzland",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "6 Medici Ct, Mayfair, London W1S 1JY",
+      "lat": 51.5138,
+      "lng": -0.1427,
+      "summary": [
+        "메이페어 하노버 스퀘어 인근 18세기 타운하우스의 화려한 브라세리",
+        "인스타 디저트 리스트에서 극찬받은 따뜻한 쿠키 도우 & 페인 페르뒤(프렌치 토스트)",
+        "재즈·카바레 무드의 지하 다이닝 룸과 고급스러운 바 분위기가 매력적"
+      ],
+      "highlights": [
+        "시그니처 웜 쿠키 도우 & 디저트",
+        "뉴잉글랜드 해산물 브라세리",
+        "메이페어 타운하우스 인테리어"
+      ],
+      "tips": "저녁 디너나 디저트+칵테일 코스로 사전 예약을 추천합니다.",
+      "priceRange": "£45 ~ £85",
+      "tags": [
+        "메이페어맛집",
+        "더메인메이페어",
+        "런던디저트",
+        "인스타추천"
+      ],
+      "imageUrl": "",
+      "savedCount": 236,
+      "createdAt": "2026-12-10T13:17:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-lavo",
+      "title": "라보 런던 (LAVO London)",
+      "subtitle": "인스타 런던 디저트 추천 · 20레이어 초콜릿 케이크 & 모던 이탈리안",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DQ4wdGjDsM2/",
+      "authorHandle": "@leahzland",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "30 Old Marylebone Rd, London NW1 5RA",
+      "lat": 51.5197,
+      "lng": -0.1636,
+      "summary": [
+        "더 보트리(The BoTree) 호텔 내 화려한 캘리포니아-이탈리안 레스토랑",
+        "시그니처 20레이어 피넛버터 초콜릿 케이크와 와규 미트볼이 인스타 단골 메뉴",
+        "세련된 조명과 활기찬 디너 분위기로 런던 데이트 코스로 인기"
+      ],
+      "highlights": [
+        "20-레이어 초콜릿 케이크",
+        "와규 미트볼 & 생면 파스타",
+        "더 보트리 호텔 다이닝"
+      ],
+      "tips": "초콜릿 케이크는 1조각이 매우 크므로 2~3명이 나눠 먹기 좋습니다.",
+      "priceRange": "£45 ~ £80",
+      "tags": [
+        "메릴본맛집",
+        "라보런던",
+        "초콜릿케이크",
+        "이탈리안"
+      ],
+      "imageUrl": "",
+      "savedCount": 236,
+      "createdAt": "2026-12-10T13:18:00.000Z"
+    },
+    {
+      "id": "spot-uk-live-swiss-butter",
+      "title": "스위스 버터 런던 (Swiss Butter Holborn)",
+      "subtitle": "인스타 런던 디저트 & 스테이크 추천 · 비법 버터 스테이크 & 페인 페르뒤",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/p/DQ4wdGjDsM2/",
+      "authorHandle": "@leahzland",
+      "country": "영국",
+      "city": "런던",
+      "district": "홀본",
+      "address": "114-118 Southampton Row, London WC1B 5AA",
+      "lat": 51.5199,
+      "lng": -0.1213,
+      "summary": [
+        "비법 허브 버터 소스에 적셔 먹는 스테이크(소고기/치킨/연어) 단일 메뉴 맛집",
+        "식사 후 시키는 따뜻한 페인 페르뒤(프렌치 토스트)와 몰튼 초콜릿 퐁당이 인스타 필수 디저트",
+        "대영박물관 도보 5분 거리라 관람 후 가성비 좋게 식사·디저트까지 해결"
+      ],
+      "highlights": [
+        "스위스 버터 소스 스테이크",
+        "시그니처 페인 페르뒤 (프렌치 토스트)",
+        "몰튼 초콜릿 퐁당"
+      ],
+      "tips": "대영박물관에서 가까우며, 식사 시 반드시 페인 페르뒤 디저트 배를 남겨두세요!",
+      "priceRange": "£22 ~ £35",
+      "tags": [
+        "홀본맛집",
+        "스위스버터",
+        "페인페르뒤",
+        "대영박물관맛집"
+      ],
+      "imageUrl": "",
+      "savedCount": 236,
+      "createdAt": "2026-12-10T13:19:00.000Z"
+    },
+    {
       "id": "spot-uk-300-lush-soho-studio",
       "title": "러쉬 스파 소호 (Lush Spa Soho)",
       "subtitle": "오감 몰입 사운드 테라피 & 영국 본고장 러쉬 스파",
