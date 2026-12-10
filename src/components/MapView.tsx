@@ -1,0 +1,229 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import type { Course, Spot } from "@/types";
+import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
+
+interface MapViewProps {
+  spots: Spot[];
+  selectedSpotId: string | null;
+  activeCourse: Course | null;
+  allSpotsById: Record<string, Spot>;
+  focusCity: string;
+  onSelectSpot: (spot: Spot) => void;
+  pickMode?: boolean;
+  pickedCoords?: { lat: number; lng: number } | null;
+  onPickCoords?: (lat: number, lng: number) => void;
+}
+
+export default function MapView({
+  spots,
+  selectedSpotId,
+  activeCourse,
+  allSpotsById,
+  focusCity,
+  onSelectSpot,
+  pickMode = false,
+  pickedCoords = null,
+  onPickCoords,
+}: MapViewProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const routeLayerRef = useRef<L.LayerGroup | null>(null);
+  const pickMarkerRef = useRef<L.Marker | null>(null);
+
+  // Initialize Leaflet map once
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [34.5, 118.0],
+      zoom: 3,
+      zoomControl: false,
+      worldCopyJump: true,
+    });
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
+      maxZoom: 19,
+    }).addTo(map);
+
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+
+    markersLayerRef.current = L.layerGroup().addTo(map);
+    routeLayerRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Handle click-to-pick coordinates when in pickMode
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const handleClick = (e: L.LeafletMouseEvent) => {
+      if (pickMode && onPickCoords) {
+        onPickCoords(Number(e.latlng.lat.toFixed(5)), Number(e.latlng.lng.toFixed(5)));
+      }
+    };
+
+    map.on("click", handleClick);
+    return () => {
+      map.off("click", handleClick);
+    };
+  }, [pickMode, onPickCoords]);
+
+  // Render picked marker in pickMode
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (pickMarkerRef.current) {
+      pickMarkerRef.current.remove();
+      pickMarkerRef.current = null;
+    }
+
+    if (pickMode && pickedCoords) {
+      const icon = L.divIcon({
+        className: "custom-pin-wrapper",
+        html: `<div class="pin-marker active" style="width:34px;height:34px;background:#0f172a;font-size:15px;">📍</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+      });
+      pickMarkerRef.current = L.marker([pickedCoords.lat, pickedCoords.lng], { icon }).addTo(map);
+      map.flyTo([pickedCoords.lat, pickedCoords.lng], Math.max(map.getZoom(), 13), {
+        duration: 0.6,
+      });
+    }
+  }, [pickMode, pickedCoords]);
+
+  // Render spot pins and active course route
+  useEffect(() => {
+    const map = mapRef.current;
+    const markersLayer = markersLayerRef.current;
+    const routeLayer = routeLayerRef.current;
+    if (!map || !markersLayer || !routeLayer) return;
+
+    markersLayer.clearLayers();
+    routeLayer.clearLayers();
+
+    const courseOrderMap = new Map<string, number>();
+    const courseSpots: Spot[] = [];
+    if (activeCourse) {
+      activeCourse.spotIds.forEach((id, idx) => {
+        const s = allSpotsById[id];
+        if (s) {
+          courseOrderMap.set(id, idx + 1);
+          courseSpots.push(s);
+        }
+      });
+    }
+
+    const displaySpots = activeCourse ? courseSpots : spots;
+
+    // Draw polyline if course is active
+    if (activeCourse && courseSpots.length >= 2) {
+      const latlngs: L.LatLngExpression[] = courseSpots.map((s) => [s.lat, s.lng]);
+      L.polyline(latlngs, {
+        color: "#0f172a",
+        weight: 3.5,
+        opacity: 0.78,
+        dashArray: "8, 8",
+      }).addTo(routeLayer);
+
+      const bounds = L.latLngBounds(latlngs);
+      map.fitBounds(bounds.pad(0.28), { maxZoom: 15, animate: true });
+    }
+
+    displaySpots.forEach((spot) => {
+      const meta = CATEGORY_META[spot.category];
+      const isSelected = spot.id === selectedSpotId;
+      const orderNum = courseOrderMap.get(spot.id);
+      const size = isSelected ? 40 : orderNum ? 36 : 32;
+      const inner = orderNum ? `${orderNum}` : meta.emoji;
+      const bg = orderNum ? "#0f172a" : meta.color;
+
+      const icon = L.divIcon({
+        className: "custom-pin-wrapper",
+        html: `<div class="pin-marker ${isSelected ? "active" : ""}" style="width:${size}px;height:${size}px;background:${bg};font-size:${orderNum ? "14px" : "15px"};">${inner}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+      });
+
+      const marker = L.marker([spot.lat, spot.lng], {
+        icon,
+        zIndexOffset: isSelected ? 1000 : orderNum ? 500 : 0,
+      });
+
+      marker.bindTooltip(
+        `${orderNum ? `${orderNum}. ` : ""}${spot.title} · ${spot.city}`,
+        {
+          direction: "top",
+          offset: [0, -18],
+          className: "spot-tooltip",
+        }
+      );
+
+      marker.on("click", () => {
+        if (!pickMode) {
+          onSelectSpot(spot);
+        }
+      });
+
+      marker.addTo(markersLayer);
+    });
+  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode]);
+
+  // Fly to selected city when focusCity changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || activeCourse || pickMode) return;
+
+    const preset = CITY_COORDS[focusCity];
+    if (preset) {
+      map.flyTo([preset.lat, preset.lng], preset.zoom, { duration: 0.9 });
+      return;
+    }
+
+    const citySpots = spots.filter((s) => s.city === focusCity);
+    if (citySpots.length > 0) {
+      const bounds = L.latLngBounds(citySpots.map((s) => [s.lat, s.lng] as L.LatLngExpression));
+      map.fitBounds(bounds.pad(0.3), { maxZoom: 14, animate: true });
+    }
+  }, [focusCity, activeCourse, pickMode, spots]);
+
+  // Fly gently to selected spot
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedSpotId || pickMode) return;
+    const spot = allSpotsById[selectedSpotId];
+    if (spot) {
+      map.flyTo([spot.lat, spot.lng], Math.max(map.getZoom(), 14), { duration: 0.7 });
+    }
+  }, [selectedSpotId, allSpotsById, pickMode]);
+
+  return (
+    <div className="relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full" />
+      {!pickMode && (
+        <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap gap-1.5">
+          <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> 뷰티
+          </span>
+          <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
+            <span className="h-2.5 w-2.5 rounded-full bg-orange-600" /> 맛집
+          </span>
+          <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
+            <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" /> 여행
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}

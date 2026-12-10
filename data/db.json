@@ -1,0 +1,621 @@
+{
+  "spots": [
+    {
+      "id": "spot-seoul-tamburins",
+      "title": "탬버린즈 성수 플래그십",
+      "subtitle": "샤오홍슈 서울 뷰티 필수 코스 · 감각적인 공간 & 퍼퓸 밤",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@seoul_rednote",
+      "country": "대한민국",
+      "city": "서울",
+      "district": "성수동",
+      "address": "서울 성동구 연무장5길 8",
+      "lat": 37.5439,
+      "lng": 127.0537,
+      "summary": [
+        "샤오홍슈에서 '성수동 필수 뷰티 성지'로 가장 많이 저장되는 플래그십 스토어",
+        "지하 콘크리트 골조 인테리어와 대형 오브제가 포토존으로 인기",
+        "에그 퍼퓸·쉘 퍼퓸 핸드크림 시향 후 면세(택스리펀) 바로 가능"
+      ],
+      "highlights": [
+        "CHAMO(카모) 퍼퓸 밤 & 핸드크림",
+        "에그 립밤(로즈 우디)",
+        "지하 아트리움 포토존"
+      ],
+      "tips": "주말 오후에는 입장 대기가 20분 이상 생기므로 오전 11시 오픈 직후 방문을 추천합니다.",
+      "priceRange": "₩30,000 ~ ₩60,000",
+      "tags": ["뷰티", "향수", "성수동", "플래그십", "포토존"],
+      "imageUrl": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1420,
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "spot-seoul-onion",
+      "title": "카페 어니언 성수",
+      "subtitle": "인스타·레드북 공통 성수동 브런치 & 팡도르 성지",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@seoul.coffee.log",
+      "country": "대한민국",
+      "city": "서울",
+      "district": "성수동",
+      "address": "서울 성동구 아차산로9길 8",
+      "lat": 37.5447,
+      "lng": 127.0582,
+      "summary": [
+        "오래된 공장을 개조한 인더스트리얼 감성 베이커리 카페",
+        "슈가파우더가 듬뿍 올라간 시그니처 팡도르가 대표 메뉴",
+        "루프탑 좌석에서 성수동 골목 뷰와 함께 브런치 즐기기 좋음"
+      ],
+      "highlights": [
+        "시그니처 팡도르",
+        "아보카도 명란 바게트",
+        "2층 루프탑 테라스 좌석"
+      ],
+      "tips": "오전 9시~10시 사이가 갓 구운 빵 종류가 가장 많고 자리 잡기 편합니다.",
+      "priceRange": "₩12,000 ~ ₩25,000",
+      "tags": ["성수맛집", "베이커리", "팡도르", "브런치", "루프탑"],
+      "imageUrl": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 980,
+      "createdAt": "2026-12-01T10:00:00.000Z"
+    },
+    {
+      "id": "spot-seoul-seoulforest",
+      "title": "서울숲 & 아틀리에길 산책",
+      "subtitle": "도심 속 자연과 편집숍을 한 번에 즐기는 산책 코스",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@walk.in.seoul",
+      "country": "대한민국",
+      "city": "서울",
+      "district": "성수동",
+      "address": "서울 성동구 뚝섬로 273",
+      "lat": 37.5444,
+      "lng": 127.0374,
+      "summary": [
+        "성수동 쇼핑 후 도보로 이동해 여유롭게 쉬기 좋은 도심 공원",
+        "계절별 튤립·은행나무길과 인근 서울숲길 소품숍·디저트 카페 밀집",
+        "해 질 무렵 피크닉 매트를 깔고 노을 감상하는 코스로 인기"
+      ],
+      "highlights": [
+        "은행나무 숲길 포토 스팟",
+        "서울숲길 편집숍 투어",
+        "거울연못 일몰 뷰"
+      ],
+      "tips": "인근 카페에서 테이크아웃 커피를 사서 오후 4시쯤 산책하면 빛이 가장 예쁩니다.",
+      "priceRange": "무료",
+      "tags": ["서울여행", "산책", "피크닉", "포토스팟", "서울숲"],
+      "imageUrl": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 760,
+      "createdAt": "2026-12-01T11:00:00.000Z"
+    },
+    {
+      "id": "spot-tokyo-cosme",
+      "title": "@cosme TOKYO 하라주쿠",
+      "subtitle": "샤오홍슈 도쿄 뷰티 쇼핑 1순위 · 3층 규모 코스메틱 백화점",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@tokyo_beauty_note",
+      "country": "일본",
+      "city": "도쿄",
+      "district": "하라주쿠",
+      "address": "1-14-27 Jingumae, Shibuya City, Tokyo",
+      "lat": 35.6702,
+      "lng": 139.7031,
+      "summary": [
+        "일본 현지 랭킹 1위 뷰티 제품부터 데파코스·드럭스토어 브랜드까지 한곳에 집결",
+        "샤오홍슈 유저들이 꼽는 도쿄 최고의 테스트 & 면세 쇼핑 스팟",
+        "2층 마스크팩 월과 1층 베스트 코스메 랭킹 존이 핵심"
+      ],
+      "highlights": [
+        "아넷사·시세이도·데코르테 베스트셀러",
+        "2층 시트마스크 전용 섹션",
+        "여권 지참 시 즉시 면세 카운터"
+      ],
+      "tips": "주말 오후에는 계산대 줄이 매우 깁니다. 평일 오전 11시 방문 및 3층 면세 카운터 이용 추천.",
+      "priceRange": "¥2,000 ~ ¥15,000",
+      "tags": ["도쿄뷰티", "하라주쿠", "면세쇼핑", "코스메", "일본화장품"],
+      "imageUrl": "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2150,
+      "createdAt": "2026-12-02T08:00:00.000Z"
+    },
+    {
+      "id": "spot-tokyo-koffee-mameya",
+      "title": "KOFFEE MAMEYA 오모테산도",
+      "subtitle": "인스타 커피 러버 필수 성지 · 1:1 맞춤형 원두 큐레이션 바",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@tokyo.espresso.club",
+      "country": "일본",
+      "city": "도쿄",
+      "district": "오모테산도",
+      "address": "4-15-3 Jingumae, Shibuya City, Tokyo",
+      "lat": 35.6673,
+      "lng": 139.7107,
+      "summary": [
+        "미니멀한 목재 바에서 바리스타가 취향에 맞는 세계 로스터리 원두를 추천",
+        "전 세계 스페셜티 커피 팬들이 인스타에 인증하는 오모테산도 숨은 명소",
+        "시음 후 레시피 카드와 함께 원두를 구매할 수 있어 선물용으로도 인기"
+      ],
+      "highlights": [
+        "게이샤 핸드드립 시음",
+        "바리스타 1:1 취향 매칭",
+        "오모테산도 골목 미니멀 외관"
+      ],
+      "tips": "좌석이 없는 스탠딩 바 형태이며, 오픈 15분 전 도착하면 대기 시간을 크게 줄일 수 있습니다.",
+      "priceRange": "¥1,000 ~ ¥3,500",
+      "tags": ["도쿄카페", "오모테산도", "스페셜티커피", "핸드드립"],
+      "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1640,
+      "createdAt": "2026-12-02T09:30:00.000Z"
+    },
+    {
+      "id": "spot-tokyo-shibuya-sky",
+      "title": "시부야 스카이 (SHIBUYA SKY)",
+      "subtitle": "도쿄 일몰·야경 인생샷 1위 · 229m 오픈에어 전망대",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@japan_sky_trip",
+      "country": "일본",
+      "city": "도쿄",
+      "district": "시부야",
+      "address": "2-24-12 Shibuya, Shibuya City, Tokyo",
+      "lat": 35.6585,
+      "lng": 139.7022,
+      "summary": [
+        "스크램블 교차로와 도쿄타워, 맑은 날 후지산까지 360도로 조망하는 루프탑",
+        "샤오홍슈·인스타 모두에서 도쿄 여행 1순위 일몰 타임 스팟으로 추천",
+        "에스컬레이터 올라가는 구간과 유리 모서리 'SKY EDGE'가 대표 포토존"
+      ],
+      "highlights": [
+        "SKY EDGE 유리 코너 포토존",
+        "일몰 1시간 전 골든아워 입장",
+        "시부야 스크램블 항공 뷰"
+      ],
+      "tips": "일몰 시간대(16:00~17:30) 티켓은 최소 3~4주 전 온라인 사전 예매가 필수입니다.",
+      "priceRange": "¥2,500",
+      "tags": ["도쿄여행", "야경", "시부야스카이", "일몰", "전망대"],
+      "imageUrl": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2890,
+      "createdAt": "2026-12-02T11:00:00.000Z"
+    },
+    {
+      "id": "spot-shanghai-harmay",
+      "title": "HARMAY 안푸루 (话梅 安福路)",
+      "subtitle": "샤오홍슈 본고장 뷰티 창고형 편집숍 · 미니어처 천국",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@shanghai_chic",
+      "country": "중국",
+      "city": "상하이",
+      "district": "쉬후이구 안푸루",
+      "address": "308 Anfu Rd, Xuhui District, Shanghai",
+      "lat": 31.2135,
+      "lng": 121.4418,
+      "summary": [
+        "상하이 안푸루를 대표하는 감각적인 창고형 럭셔리 뷰티 편집숍",
+        "하이엔드 스킨케어·향수 미니어처와 니치 브랜드를 한눈에 비교 구매 가능",
+        "안푸루 거리 전체가 패션·카페·뷰티 플래그십으로 이어져 반나절 코스로 완벽"
+      ],
+      "highlights": [
+        "하이엔드 스킨케어 트래블 미니어처",
+        "니치 퍼퓸 큐레이션 월",
+        "인더스트리얼 메탈 인테리어 포토존"
+      ],
+      "tips": "안푸루 거리는 주말 오후 인파가 많으니 평일 낮 방문 후 인근 카페와 묶어 둘러보세요.",
+      "priceRange": "¥100 ~ ¥800",
+      "tags": ["상하이뷰티", "안푸루", "하메이", "편집숍", "니치향수"],
+      "imageUrl": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1930,
+      "createdAt": "2026-12-03T07:00:00.000Z"
+    },
+    {
+      "id": "spot-shanghai-jiajia",
+      "title": "지아지아탕바오 (佳家汤包)",
+      "subtitle": "상하이 로컬·샤오홍슈 극찬 게살 샤오롱바오 맛집",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@sh_foodie_daily",
+      "country": "중국",
+      "city": "상하이",
+      "district": "황푸구 인민광장",
+      "address": "90 Huanghe Rd, Huangpu District, Shanghai",
+      "lat": 31.2356,
+      "lng": 121.4712,
+      "summary": [
+        "주문 즉시 빚어 쪄내는 얇은 피와 진한 육즙의 상하이 대표 탕바오 맛집",
+        "순수 게살 탕바오와 돼지고기+게살 반반 메뉴가 샤오홍슈 추천 1위",
+        "생강채를 넣은 흑식초에 찍어 먹으면 느끼함 없이 깔끔"
+      ],
+      "highlights": [
+        "게살+돼지고기 탕바오 (蟹粉鲜肉)",
+        "계란피 완탕 수프",
+        "현지식 흑식초+생강채 조합"
+      ],
+      "tips": "인기 게살 메뉴는 오후 3시 전후로 품절되는 경우가 많아 점심 피크 전 11시 방문 추천.",
+      "priceRange": "¥40 ~ ¥100",
+      "tags": ["상하이맛집", "샤오롱바오", "탕바오", "로컬맛집"],
+      "imageUrl": "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1540,
+      "createdAt": "2026-12-03T09:00:00.000Z"
+    },
+    {
+      "id": "spot-shanghai-wukang",
+      "title": "우캉맨션 & 우캉루 플라타너스 길",
+      "subtitle": "상하이 유럽풍 건축과 감성 카페가 어우러진 대표 산책로",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@shanghai_walk",
+      "country": "중국",
+      "city": "상하이",
+      "district": "프랑스 조계지",
+      "address": "1850 Huaihai Middle Rd, Xuhui District, Shanghai",
+      "lat": 31.2044,
+      "lng": 121.4368,
+      "summary": [
+        "1924년 지어진 삼각형 르네상스 양식 건축물 '우캉맨션'이 랜드마크",
+        "안푸루에서 우캉루로 이어지는 플라타너스 가로수길 산책 코스가 핵심",
+        "인스타·샤오홍슈 모두에서 상하이 감성 스냅 촬영지 1위로 꼽힘"
+      ],
+      "highlights": [
+        "우캉맨션 대각선 횡단보도 포토 스팟",
+        "프랑스 조계지 빈티지 저택 거리",
+        "우캉루 젤라또 & 베이커리 투어"
+      ],
+      "tips": "오전 8시~9시 사이에 가면 인파 없이 우캉맨션 정면 샷을 깔끔하게 담을 수 있습니다.",
+      "priceRange": "무료",
+      "tags": ["상하이여행", "우캉루", "프랑스조계지", "건축", "산책"],
+      "imageUrl": "https://images.unsplash.com/photo-1548919973-5cef591cdbc9?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2210,
+      "createdAt": "2026-12-03T11:30:00.000Z"
+    },
+    {
+      "id": "spot-paris-citypharma",
+      "title": "시티파르마 (Citypharma) 생제르맹",
+      "subtitle": "전 세계 뷰티 인플루언서 필수 파리 약국 화장품 성지",
+      "category": "beauty",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@paris.skincare.edit",
+      "country": "프랑스",
+      "city": "파리",
+      "district": "생제르맹데프레",
+      "address": "26 Rue du Four, 75006 Paris, France",
+      "lat": 48.8531,
+      "lng": 2.3338,
+      "summary": [
+        "라로슈포제·꼬달리·눅스·바이오더마 등 프랑스 더모코스메틱을 파리 최저가 수준으로 구매",
+        "샤오홍슈와 인스타그램에 '파리 약국 쇼핑 리스트'가 매일 올라오는 대표 스팟",
+        "100유로 이상 구매 시 현장에서 택스리펀 서류 발급 가능"
+      ],
+      "highlights": [
+        "꼬달리 비노퍼펙트 세럼 & 미스트",
+        "라로슈포제 시카플라스트 밤 B5",
+        "비올로직 호쉐쉬 & 달팡 스킨케어"
+      ],
+      "tips": "평일 오전 9시 이전 오픈런이 가장 쾌적하며, 구매 리스트 사진을 미리 준비하면 직원에게 찾기 쉽습니다.",
+      "priceRange": "€15 ~ €80",
+      "tags": ["파리뷰티", "약국화장품", "시티파르마", "더모코스메틱", "면세"],
+      "imageUrl": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2670,
+      "createdAt": "2026-12-04T08:00:00.000Z"
+    },
+    {
+      "id": "spot-paris-buly",
+      "title": "오피신 유니버셀 불리 (Buly 1803) 마레",
+      "subtitle": "캘리그래피 각인 서비스로 유명한 파리 감성 뷰티 부티크",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@paris_red_diary",
+      "country": "프랑스",
+      "city": "파리",
+      "district": "마레지구",
+      "address": "45 Rue de Saintonge, 75003 Paris, France",
+      "lat": 48.8625,
+      "lng": 2.3627,
+      "summary": [
+        "19세기 파리 약국을 재현한 클래식 목재 인테리어와 워터 베이스 향수로 유명",
+        "립밤 케이스 이니셜 각인과 손글씨 캘리그래피 라벨링으로 선물 만족도 최상",
+        "바로 옆 불리 카페(Grand Café Tortoni)에서 디저트까지 함께 즐길 수 있음"
+      ],
+      "highlights": [
+        "봄 데 뮤즈 커스텀 각인 립밤",
+        "오 트리쁠 워터 베이스 향수",
+        "불리 카페 에클레어 & 커피"
+      ],
+      "tips": "각인 및 포장 대기 시간이 15~20분 소요되므로 여유 있게 방문하세요.",
+      "priceRange": "€40 ~ €160",
+      "tags": ["파리뷰티", "불리1803", "마레지구", "각인선물", "니치향수"],
+      "imageUrl": "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1820,
+      "createdAt": "2026-12-04T09:15:00.000Z"
+    },
+    {
+      "id": "spot-paris-du-pain",
+      "title": "뒤 팽 에 데 지데 (Du Pain et des Idées)",
+      "subtitle": "파리 현지인·인스타 극찬 피스타치오 에스카르고 베이커리",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@bonjour.croissant",
+      "country": "프랑스",
+      "city": "파리",
+      "district": "생마르탱 운하",
+      "address": "34 Rue Yves Toudic, 75010 Paris, France",
+      "lat": 48.8712,
+      "lng": 2.3629,
+      "summary": [
+        "1875년 천장화가 그대로 남아있는 파리 최고의 아티장 블랑제리",
+        "바삭한 페이스트리 결에 진한 피스타치오 초콜릿이 들어간 에스카르고가 시그니처",
+        "인근 생마르탱 운하 벤치에 앉아 먹는 아침 코스가 인스타 감성 정석"
+      ],
+      "highlights": [
+        "피스타치오 초콜릿 에스카르고",
+        "오렌지 블라썸 브리오슈",
+        "팡 데 자미(Pain des Amis)"
+      ],
+      "tips": "토요일·일요일은 휴무입니다! 평일 오전에 방문해야 원하는 페이스트리를 놓치지 않습니다.",
+      "priceRange": "€5 ~ €15",
+      "tags": ["파리맛집", "베이커리", "크루아상", "피스타치오", "마레근교"],
+      "imageUrl": "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1490,
+      "createdAt": "2026-12-04T10:30:00.000Z"
+    },
+    {
+      "id": "spot-paris-vosges",
+      "title": "보주 광장 (Place des Vosges)",
+      "subtitle": "마레지구 중심에서 즐기는 파리 가장 우아한 피크닉 광장",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@paris.frames",
+      "country": "프랑스",
+      "city": "파리",
+      "district": "마레지구",
+      "address": "Place des Vosges, 75004 Paris, France",
+      "lat": 48.8556,
+      "lng": 2.3655,
+      "summary": [
+        "파리에서 가장 오래된 대칭형 붉은 벽돌 아케이드 광장",
+        "마레지구 쇼핑과 카페 투어 중간에 잔디밭에서 휴식하기 완벽한 스팟",
+        "빅토르 위고 생가 박물관과 갤러리 아케이드가 광장을 둘러싸고 있음"
+      ],
+      "highlights": [
+        "아케이드 회랑 대칭 포토존",
+        "잔디밭 바게트 피크닉",
+        "빅토르 위고 하우스 무료 관람"
+      ],
+      "tips": "마레지구 빵집에서 디저트를 포장해 오후 햇살 아래 잔디에 앉는 코스를 추천합니다.",
+      "priceRange": "무료",
+      "tags": ["파리여행", "마레지구", "보주광장", "피크닉", "유럽감성"],
+      "imageUrl": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1310,
+      "createdAt": "2026-12-04T12:00:00.000Z"
+    },
+    {
+      "id": "spot-bangkok-eveandboy",
+      "title": "EVEANDBOY 시암 스퀘어 원",
+      "subtitle": "샤오홍슈 방콕 뷰티 하울 성지 · 태국 로컬 색조·스파 브랜드 총집합",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@bkk_beauty_hunter",
+      "country": "태국",
+      "city": "방콕",
+      "district": "시암",
+      "address": "Siam Square One, Pathum Wan, Bangkok",
+      "lat": 13.7449,
+      "lng": 100.5341,
+      "summary": [
+        "태국 MZ세대와 샤오홍슈 여행객들이 꼽는 방콕 최대 뷰티 멀티숍",
+        "4U2, Srichand, Mistine 등 가성비 뛰어난 태국 로컬 색조·파우더 제품이 가득",
+        "시암역 직결로 접근성이 뛰어나 방콕 쇼핑 첫날 들르기 좋음"
+      ],
+      "highlights": [
+        "Srichand 반투명 오일 컨트롤 파우더",
+        "4U2 블러셔 & 립 틴트",
+        "태국 아로마 바디 미스트 섹션"
+      ],
+      "tips": "2,000바트 이상 구매 시 여권 지참해 VAT 리펀드 신청이 가능합니다.",
+      "priceRange": "฿200 ~ ฿1,500",
+      "tags": ["방콕뷰티", "시암스퀘어", "태국화장품", "쇼핑하울"],
+      "imageUrl": "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1120,
+      "createdAt": "2026-12-05T08:00:00.000Z"
+    },
+    {
+      "id": "spot-bangkok-jeh-o",
+      "title": "제오 쭐라 (Jeh O Chula)",
+      "subtitle": "미슐랭 빕구르망 · 방콕 인스타·레드북 야식 똠얌 마마 누들 1위",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@bkk_night_eats",
+      "country": "태국",
+      "city": "방콕",
+      "district": "반탓텅",
+      "address": "113 Soi Charat Mueang, Rong Mueang, Pathum Wan, Bangkok",
+      "lat": 13.7422,
+      "lng": 100.5225,
+      "summary": [
+        "해산물·크리스피 포크·계란 노른자가 푸짐하게 올라간 똠얌 마마 누들 원조",
+        "연어 샐러드(얌 샐먼)와 바삭한 삼겹살 튀김(무끄럽)을 꼭 함께 주문",
+        "밤늦게까지 활기찬 반탓텅 먹자골목 중심에 위치"
+      ],
+      "highlights": [
+        "마마 오호(크리미 똠얌 해산물 누들)",
+        "매콤새콤 연어 샐러드",
+        "크리스피 포크 벨리(무끄럽)"
+      ],
+      "tips": "현장 대기는 1시간 이상 걸리므로 Klook 등 패스트트랙 바우처를 미리 예약하면 바로 입장 가능합니다.",
+      "priceRange": "฿300 ~ ฿600",
+      "tags": ["방콕맛집", "미슐랭", "똠얌누들", "반탓텅", "야식"],
+      "imageUrl": "https://images.unsplash.com/photo-1559314809-0d155014e29e?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1880,
+      "createdAt": "2026-12-05T10:00:00.000Z"
+    },
+    {
+      "id": "spot-bangkok-wat-arun",
+      "title": "왓 아룬 일몰 리버사이드 뷰",
+      "subtitle": "짜오프라야 강 건너편 루프탑에서 보는 방콕 최고의 황금빛 야경",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@sunset.chaser.asia",
+      "country": "태국",
+      "city": "방콕",
+      "district": "타 티안",
+      "address": "Tha Tien Pier, Phra Nakhon, Bangkok",
+      "lat": 13.7437,
+      "lng": 100.4889,
+      "summary": [
+        "강 건너편 타 티안(Tha Tien) 일대 루프탑 바에서 정면으로 감상하는 새벽 사원",
+        "오후 5시 30분부터 6시 30분 사이 보랏빛 노을과 사원 조명이 켜지는 순간이 하이라이트",
+        "낮에는 사원 내부 태국 전통의상 스냅 촬영으로도 샤오홍슈에서 초인기"
+      ],
+      "highlights": [
+        "타 티안 루프탑 바 일몰 타임",
+        "짜오프라야 수상버스 야경",
+        "왓 아룬 도자기 탑 클로즈업 스냅"
+      ],
+      "tips": "강변 루프탑 레스토랑 창가석은 2주 전 이메일·인스타 DM 예약이 필수입니다.",
+      "priceRange": "입장료 ฿200 / 루프탑 음료 ฿350~",
+      "tags": ["방콕여행", "왓아룬", "일몰명소", "루프탑", "야경"],
+      "imageUrl": "https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2430,
+      "createdAt": "2026-12-05T12:00:00.000Z"
+    },
+    {
+      "id": "spot-ny-glossier",
+      "title": "Glossier 소호 플래그십",
+      "subtitle": "인스타그램 뷰티 브랜드의 정석 · 핑크 무드 체험형 스토어",
+      "category": "beauty",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@nyc.beauty.map",
+      "country": "미국",
+      "city": "뉴욕",
+      "district": "소호",
+      "address": "72 Spring St, New York, NY 10012",
+      "lat": 40.7224,
+      "lng": -73.9977,
+      "summary": [
+        "뉴욕 소호 쇼핑 시 뷰티 팬이라면 반드시 들르는 글로시에 플래그십",
+        "전 제품을 자유롭게 테스트하고 핑크 파우치에 담아주는 시그니처 경험",
+        "소호 매장 한정 굿즈와 You 퍼퓸 라인업이 가장 인기"
+      ],
+      "highlights": [
+        "Glossier You 오 드 퍼퓸",
+        "Cloud Paint 크림 블러셔",
+        "소호 한정판 핑크 토트백"
+      ],
+      "tips": "주말에는 매장 앞 줄이 길어지니 평일 오전 11시 오픈 직후 방문을 추천합니다.",
+      "priceRange": "$20 ~ $80",
+      "tags": ["뉴욕뷰티", "소호", "글로시에", "클린뷰티", "향수"],
+      "imageUrl": "https://images.unsplash.com/photo-1522338242992-e1a54906a8da?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1350,
+      "createdAt": "2026-12-06T08:00:00.000Z"
+    },
+    {
+      "id": "spot-ny-levain",
+      "title": "르뱅 베이커리 (Levain Bakery) 노호",
+      "subtitle": "뉴욕 인스타 디저트 부동의 1위 · 겉바속촉 초콜릿 칩 월넛 쿠키",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@ny.sweet.spot",
+      "country": "미국",
+      "city": "뉴욕",
+      "district": "노호",
+      "address": "340 Lafayette St, New York, NY 10012",
+      "lat": 40.7259,
+      "lng": -73.9949,
+      "summary": [
+        "손바닥만 한 두께와 반으로 갈랐을 때 녹아내리는 초콜릿이 압도적인 뉴욕 쿠키",
+        "소호 쇼핑 후 걸어서 5분 거리에 노호 지점이 있어 동선 연결이 완벽",
+        "따뜻할 때 바로 먹어야 진가를 느낄 수 있는 시그니처 디저트"
+      ],
+      "highlights": [
+        "Chocolate Chip Walnut 쿠키",
+        "Dark Chocolate Peanut Butter Chip",
+        "따뜻한 갓 구운 쿠키 반갈샷"
+      ],
+      "tips": "쿠키 1개 크기가 매우 커서 2명이 2가지 맛을 반씩 나눠 먹는 것을 추천합니다.",
+      "priceRange": "$5 ~ $12",
+      "tags": ["뉴욕맛집", "르뱅쿠키", "디저트", "소호근교"],
+      "imageUrl": "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1720,
+      "createdAt": "2026-12-06T09:30:00.000Z"
+    }
+  ],
+  "courses": [
+    {
+      "id": "course-tokyo-shibuya",
+      "title": "도쿄 하라주쿠·시부야 뷰티 & 야경 풀코스",
+      "city": "도쿄",
+      "country": "일본",
+      "description": "오전 @cosme TOKYO 뷰티 쇼핑 → 오모테산도 스페셜티 커피 휴식 → 일몰 타임 시부야 스카이 야경으로 이어지는 검증된 도쿄 1일 코스",
+      "duration": "약 6시간",
+      "spotIds": [
+        "spot-tokyo-cosme",
+        "spot-tokyo-koffee-mameya",
+        "spot-tokyo-shibuya-sky"
+      ],
+      "createdAt": "2026-12-02T12:00:00.000Z"
+    },
+    {
+      "id": "course-shanghai-xhs",
+      "title": "상하이 샤오홍슈 감성 산책 & 미식 코스",
+      "city": "상하이",
+      "country": "중국",
+      "description": "우캉맨션 아침 스냅 → 안푸루 HARMAY 뷰티 편집숍 쇼핑 → 인민광장 지아지아탕바오 게살 샤오롱바오로 마무리하는 상하이 핵심 루트",
+      "duration": "약 5시간",
+      "spotIds": [
+        "spot-shanghai-wukang",
+        "spot-shanghai-harmay",
+        "spot-shanghai-jiajia"
+      ],
+      "createdAt": "2026-12-03T13:00:00.000Z"
+    },
+    {
+      "id": "course-paris-marais",
+      "title": "파리 마레지구 · 생제르맹 뷰티 & 베이커리 코스",
+      "city": "파리",
+      "country": "프랑스",
+      "description": "생제르맹 시티파르마 약국 화장품 오픈런 → 보주 광장 피크닉 → 마레 불리 1803 각인 선물 → 뒤 팽 에 데 지데 에스카르고까지!",
+      "duration": "약 7시간",
+      "spotIds": [
+        "spot-paris-citypharma",
+        "spot-paris-vosges",
+        "spot-paris-buly",
+        "spot-paris-du-pain"
+      ],
+      "createdAt": "2026-12-04T14:00:00.000Z"
+    },
+    {
+      "id": "course-seoul-seongsu",
+      "title": "서울 성수동 레드북·인스타 핫플 반나절 코스",
+      "city": "서울",
+      "country": "대한민국",
+      "description": "카페 어니언 성수 브런치 → 탬버린즈 플래그십 시향 & 쇼핑 → 서울숲 일몰 산책으로 이어지는 성수동 베스트 동선",
+      "duration": "약 4시간",
+      "spotIds": [
+        "spot-seoul-onion",
+        "spot-seoul-tamburins",
+        "spot-seoul-seoulforest"
+      ],
+      "createdAt": "2026-12-01T14:00:00.000Z"
+    }
+  ]
+}
