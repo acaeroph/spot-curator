@@ -1,6 +1,906 @@
 {
   "spots": [
     {
+      "id": "spot-uk-photo-parliament-phonebox",
+      "title": "파를리아먼트 스트리트 빨간 공중전화 부스",
+      "subtitle": "샤오홍슈·인스타 런던 인생샷 1위 · 빨간 전화부스 + 빅벤 투샷 명당",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%ED%8C%8C%EB%A5%BC%EB%A6%AC%EC%95%84%EB%A8%BC%ED%8A%B8%20%EC%8A%A4%ED%8A%B8%EB%A6%AC%ED%8A%B8%20%EB%B9%A8%EA%B0%84%20%EA%B3%B5%EC%A4%91%EC%A0%84%ED%99%94%20%EB%B6%80%EC%8A%A4",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "Parliament St, Westminster, London SW1A 2JX",
+      "lat": 51.5009,
+      "lng": -0.1261,
+      "summary": [
+        "빨간 공중전화 부스와 빅벤 시계탑을 한 프레임에 담는 전 세계 최다 인증 명당",
+        "전화부스 문을 반쯤 열고 나오거나 살짝 기대어 찍는 포즈가 샤오홍슈 정석",
+        "망원(2x~3x)으로 당겨 찍으면 빅벤이 배경에 웅장하게 압축되어 압도적 완성도"
+      ],
+      "highlights": [
+        "빨간 전화부스 + 빅벤 투샷",
+        "2x~3x 망원 압축 구도",
+        "트렌치코트·베레모 클래식 스냅"
+      ],
+      "tips": "오전 10시 이후엔 촬영 대기 줄이 30분 이상 생깁니다. 오전 7시 30분~8시 30분 방문 강력 추천!",
+      "priceRange": "무료",
+      "tags": [
+        "런던인생샷",
+        "빨간전화부스",
+        "빅벤명당",
+        "포토스팟"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1400,
+      "createdAt": "2026-12-10T03:55:00.000Z"
+    },
+    {
+      "id": "spot-uk-photo-great-scotland-yard",
+      "title": "그레이트 스코틀랜드 야드 전화부스",
+      "subtitle": "사람 없는 한적한 런던 레트로 빨간 공중전화 부스 출사 명당",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%EA%B7%B8%EB%A0%88%EC%9D%B4%ED%8A%B8%20%EC%8A%A4%EC%BD%94%ED%8B%80%EB%9E%9C%EB%93%9C%20%EC%95%BC%EB%93%9C%20%EC%A0%84%ED%99%94%EB%B6%80%EC%8A%A4",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "Great Scotland Yard, London SW1A 2HJ",
+      "lat": 51.5064,
+      "lng": -0.1255,
+      "summary": [
+        "파를리아먼트 스트리트 대기 줄을 피해 여유롭게 찍는 클래식 석조 골목 전화부스",
+        "고풍스러운 런던 벽돌 건물과 가로등이 어우러져 필름 카메라 감성 화보에 최적",
+        "트라팔가 광장에서 도보 3분 거리라 동선 부담 제로"
+      ],
+      "highlights": [
+        "줄 없는 빨간 전화부스 단독 샷",
+        "클래식 영국 석조 거리 배경",
+        "레트로 필름 감성 인물 스냅"
+      ],
+      "tips": "비 온 직후 젖은 돌바닥 반영과 함께 찍으면 영국 영화 스틸컷 같은 분위기가 살아납니다.",
+      "priceRange": "무료",
+      "tags": [
+        "런던포토존",
+        "빨간전화부스",
+        "레트로스냅",
+        "런던출사"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1520986606214-8b456906c813?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1573,
+      "createdAt": "2026-12-10T03:55:01.000Z"
+    },
+    {
+      "id": "spot-uk-photo-watling-street-stpauls",
+      "title": "와틀링 스트리트 (Watling Street) 세인트폴 프레임",
+      "subtitle": "샤오홍슈 극찬 · 좁은 고전 골목 사이로 솟은 세인트폴 대성당 구도",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%EC%99%80%ED%8B%80%EB%A7%81%20%EC%8A%A4%ED%8A%B8%EB%A6%AC%ED%8A%B8",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "Watling St, London EC4M 9BR",
+      "lat": 51.5127,
+      "lng": -0.0942,
+      "summary": [
+        "옛 런던 골목 양쪽 건물들이 자연스러운 액자가 되어 세인트폴 돔을 정중앙에 담아내는 명당",
+        "원 뉴 체인지 바로 남쪽 골목으로, 망원 렌즈로 찍으면 대성당이 코앞처럼 거대하게 보임",
+        "샤오홍슈 런던 포토그래퍼들이 비밀처럼 공유하는 시티 오브 런던 최고 앵글"
+      ],
+      "highlights": [
+        "골목 프레임 + 세인트폴 대성당 돔",
+        "망원 3x~5x 원근 압축 샷",
+        "원 뉴 체인지 도보 1분"
+      ],
+      "tips": "주말 오전에는 금융가 차량과 행인이 거의 없어 도로 중앙 안전지대에서 깔끔하게 촬영 가능합니다.",
+      "priceRange": "무료",
+      "tags": [
+        "세인트폴명당",
+        "와틀링스트리트",
+        "런던포토존",
+        "건축스냅"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1746,
+      "createdAt": "2026-12-10T03:55:02.000Z"
+    },
+    {
+      "id": "spot-uk-photo-host-cafe-church",
+      "title": "호스트 카페 (Host Café — 중세 고딕 성당 카페)",
+      "subtitle": "17세기 고딕 성당 부채꼴 천장 아래에서 마시는 커피 · 인스타 숨은 보석",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%9F%B0%EB%8D%98%EC%9D%B4%EC%83%89%EC%B9%B4%ED%8E%98/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "St Mary Aldermary, Watling St, London EC4M 9BW",
+      "lat": 51.5127,
+      "lng": -0.0933,
+      "summary": [
+        "실제 예배가 열리는 중세 고딕 양식 성당(St Mary Aldermary) 내부에 자리한 카페",
+        "화려한 팬 볼트(부채꼴) 석조 천장과 스테인드글라스 아래 커피 한 잔의 경이로운 사진",
+        "와틀링 스트리트 포토스팟 바로 옆이라 촬영 후 커피 타임으로 완벽한 조합"
+      ],
+      "highlights": [
+        "고딕 성당 부채꼴 천장 로우앵글",
+        "스테인드글라스 햇살 커피 샷",
+        "조용하고 신비로운 성당 내부"
+      ],
+      "tips": "주말에는 닫는 경우가 많으니 평일 오전~오후(07:30~16:00) 방문을 추천합니다.",
+      "priceRange": "£4 ~ £8",
+      "tags": [
+        "런던이색카페",
+        "성당카페",
+        "호스트카페",
+        "인스타포토존"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1919,
+      "createdAt": "2026-12-10T03:55:03.000Z"
+    },
+    {
+      "id": "spot-uk-photo-albert-bridge-night",
+      "title": "앨버트 브리지 (Albert Bridge) 블루아워 야경",
+      "subtitle": "파스텔 핑크·민트 다리와 4,000개 전구가 빛나는 런던 가장 로맨틱한 다리",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EC%95%A8%EB%B2%84%ED%8A%B8%EB%B8%8C%EB%A6%AC%EC%A7%80/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "첼시",
+      "address": "Albert Bridge, Chelsea, London SW3 5UB",
+      "lat": 51.4823,
+      "lng": -0.1667,
+      "summary": [
+        "낮에는 파스텔 핑크·블루·화이트 색감, 밤에는 4,000개 따뜻한 전구가 켜지는 동화 같은 다리",
+        "첼시 강변(Chelsea Embankment)에서 블루아워(일몰 직후 20분)에 찍는 야경이 압권",
+        "인스타 런던 야경·커플 스냅 명소로 현지 포토그래퍼 1순위 추천"
+      ],
+      "highlights": [
+        "블루아워 4,000개 전구 점등 야경",
+        "파스텔 컬러 현수교 대칭 샷",
+        "배터시 파크 & 첼시 강변 산책"
+      ],
+      "tips": "해 진 직후 하늘이 짙은 코발트블루로 물들 때(블루아워)가 가장 로맨틱합니다.",
+      "priceRange": "무료",
+      "tags": [
+        "앨버트브리지",
+        "런던야경",
+        "블루아워",
+        "첼시스냅"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1526129318478-62ed807ebdf9?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2092,
+      "createdAt": "2026-12-10T03:55:04.000Z"
+    },
+    {
+      "id": "spot-uk-photo-regent-street-curve",
+      "title": "리젠트 스트리트 곡선 & 빨간 2층버스 명당",
+      "subtitle": "우아한 곡선형 빅토리아 건축 사이를 달리는 빨간 2층버스 스냅",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%EB%A6%AC%EC%A0%A0%ED%8A%B8%20%EC%8A%A4%ED%8A%B8%EB%A6%AC%ED%8A%B8%20%EA%B3%A1%EC%84%A0%20%26%20%EB%B9%A8%EA%B0%84%202%EC%B8%B5%EB%B2%84%EC%8A%A4%20%EB%AA%85%EB%8B%B9",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "리젠트 스트리트",
+      "address": "Regent St, Piccadilly Circus, London W1B 5AH",
+      "lat": 51.5105,
+      "lng": -0.1368,
+      "summary": [
+        "피카딜리 서커스 쪽에서 올려다보는 리젠트 스트리트의 완벽한 S자 곡선 건축미",
+        "빨간 런던 2층버스(Routemaster)가 곡선을 돌아 나올 때 찍는 역동적인 화보 구도",
+        "11~12월에는 거대한 천사 날개 크리스마스 조명이 켜져 전 세계 인스타 1위 명소"
+      ],
+      "highlights": [
+        "피카딜리 중앙 안전섬 2층버스 샷",
+        "곡선형 석조 빌딩 파노라마",
+        "겨울 천사 날개 크리스마스 조명"
+      ],
+      "tips": "횡단보도 중앙 안전섬에서 2층버스가 다가오는 타이밍에 연사로 찍으면 인생샷 성공률 100%!",
+      "priceRange": "무료",
+      "tags": [
+        "리젠트스트리트",
+        "빨간2층버스",
+        "런던스트리트",
+        "크리스마스조명"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2265,
+      "createdAt": "2026-12-10T03:55:05.000Z"
+    },
+    {
+      "id": "spot-uk-photo-westminster-abbey-deans",
+      "title": "웨스트민스터 사원 & 딘스 야드 (Dean's Yard)",
+      "subtitle": "중세 영국 드라마 속으로 걸어 들어간 듯한 고딕 석조 회랑 스냅",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%EC%9B%A8%EC%8A%A4%ED%8A%B8%EB%AF%BC%EC%8A%A4%ED%84%B0%20%EC%82%AC%EC%9B%90%20%26%20%EB%94%98%EC%8A%A4%20%EC%95%BC%EB%93%9C",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "Dean's Yard, Westminster, London SW1P 3PA",
+      "lat": 51.4993,
+      "lng": -0.1273,
+      "summary": [
+        "화려한 고딕 조각 외벽을 자랑하는 웨스트민스터 사원과 바로 옆 숨은 안뜰 '딘스 야드'",
+        "사원 앞 관광객 인파에서 한 걸음만 안쪽으로 들어오면 조용한 중세 석조 아치와 잔디광장",
+        "어두운 코트나 베이지 트렌치코트를 입고 찍으면 영국 드라마 주인공 같은 분위기"
+      ],
+      "highlights": [
+        "딘스 야드 석조 아치 프레임",
+        "웨스트민스터 사원 고딕 외벽",
+        "빅벤 도보 3분 연계"
+      ],
+      "tips": "딘스 야드 아치 통로에서 사원 첨탑을 올려다보는 로우앵글이 특히 멋집니다.",
+      "priceRange": "외부 무료",
+      "tags": [
+        "웨스트민스터사원",
+        "딘스야드",
+        "영국드라마감성",
+        "런던포토존"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2438,
+      "createdAt": "2026-12-10T03:55:06.000Z"
+    },
+    {
+      "id": "spot-uk-photo-burlington-arcade",
+      "title": "벌링턴 아케이드 (Burlington Arcade) 메이페어",
+      "subtitle": "1819년 개장 런던에서 가장 우아한 빅토리아 유리 천장 쇼핑 회랑",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%B2%8C%EB%A7%81%ED%84%B4%EC%95%84%EC%BC%80%EC%9D%B4%EB%93%9C/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "51 Piccadilly, Mayfair, London W1J 0QJ",
+      "lat": 51.5089,
+      "lng": -0.1404,
+      "summary": [
+        "유리 아치 천장과 금빛 샹들리에, 클래식 제복을 입은 경비원(Beadles)이 지키는 명품 회랑",
+        "포트넘 앤 메이슨 바로 맞은편에 위치해 고급스러운 런던 클래식 화보 배경으로 완벽",
+        "빈티지 시계·캐시미어·라뒤레 마카롱 숍이 늘어선 우아한 산책 코스"
+      ],
+      "highlights": [
+        "유리 아치 천장 대칭 회랑 샷",
+        "클래식 럭셔리 쇼윈도 배경",
+        "포트넘 앤 메이슨 도보 1분"
+      ],
+      "tips": "아케이드 내부는 뛰거나 휘파람 부는 것이 금지된 전통 매너가 있으며, 오전 9시대 가장 한적합니다.",
+      "priceRange": "무료",
+      "tags": [
+        "벌링턴아케이드",
+        "메이페어",
+        "런던건축",
+        "올드머니감성"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1520986606214-8b456906c813?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2611,
+      "createdAt": "2026-12-10T03:55:07.000Z"
+    },
+    {
+      "id": "spot-uk-photo-somerset-house",
+      "title": "소머셋 하우스 중정 (Somerset House)",
+      "subtitle": "네오클래식 대칭 광장 & 55개 분수대 · 겨울엔 런던 최고 아이스링크",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EC%86%8C%EB%A8%B8%EC%85%8B%ED%95%98%EC%9A%B0%EC%8A%A4/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "스트랜드",
+      "address": "Strand, London WC2R 1LA",
+      "lat": 51.511,
+      "lng": -0.1172,
+      "summary": [
+        "신고전주의 석조 건물로 둘러싸인 웅장한 대칭형 중정과 55개의 바닥 분수대",
+        "여름엔 분수대 반영 샷, 겨울엔 거대한 트리와 아이스링크가 펼쳐지는 사계절 포토존",
+        "내부 코톨드 갤러리(마네·반 고흐 명화)와 워치하우스 카페까지 예술 감성 가득"
+      ],
+      "highlights": [
+        "네오클래식 회랑 아치 인물 샷",
+        "분수대 물웅덩이 대칭 반영 샷",
+        "겨울 아이스링크 & 대형 트리"
+      ],
+      "tips": "건물 아치 통로(Nelson Staircase)의 나선형 계단도 숨겨진 건축 포토 명당입니다.",
+      "priceRange": "중정 무료",
+      "tags": [
+        "소머셋하우스",
+        "런던포토존",
+        "아이스링크",
+        "네오클래식"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2784,
+      "createdAt": "2026-12-10T03:55:08.000Z"
+    },
+    {
+      "id": "spot-uk-photo-little-venice",
+      "title": "리틀 베니스 (Little Venice)",
+      "subtitle": "알록달록 수십 척의 운하 하우스보트와 수양버들이 드리워진 런던 속 베네치아",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%A6%AC%ED%8B%80%EB%B2%A0%EB%8B%88%EC%8A%A4/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "패딩턴 · 마이다 베일",
+      "address": "Blomfield Rd, Little Venice, London W9 2PF",
+      "lat": 51.5214,
+      "lng": -0.1818,
+      "summary": [
+        "리젠트 운하와 그랜드 유니온 운하가 만나는 지점에 컬러풀한 보트들이 정박한 낭만 명소",
+        "물 위 보트 카페(Waterside Café)에서 커피를 마시며 찍는 평화로운 유럽 감성 스냅",
+        "여기서 운하 보트를 타고 캠든 록 마켓까지 이동하는 코스도 인스타 인기"
+      ],
+      "highlights": [
+        "컬러풀 하우스보트 & 수양버들 뷰",
+        "수상 보트 카페 테라스",
+        "캠든 마켓행 운하 보트 크루즈"
+      ],
+      "tips": "워릭 애비뉴(Warwick Avenue)역에서 도보 3분이며, 봄·여름 맑은 날 오전이 가장 예쁩니다.",
+      "priceRange": "무료",
+      "tags": [
+        "리틀베니스",
+        "런던운하",
+        "하우스보트",
+        "런던스냅"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2957,
+      "createdAt": "2026-12-10T03:55:09.000Z"
+    },
+    {
+      "id": "spot-uk-photo-barbican-conservatory",
+      "title": "바비칸 컨서바토리 (Barbican Conservatory)",
+      "subtitle": "거친 콘크리트 건축 속 2,000종 열대 식물이 자라는 몽환적 실내 정원",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%B0%94%EB%B9%84%EC%B9%B8/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "바비칸 · 시티",
+      "address": "Silk St, Barbican, London EC2Y 8DS",
+      "lat": 51.5202,
+      "lng": -0.0938,
+      "summary": [
+        "런던 브루탈리즘 건축의 상징 바비칸 센터 내부에 숨겨진 런던 2위 규모 실내 온실",
+        "회색 콘크리트 발코니와 초록 야자수·선인장·잉어 연못의 극적인 대비가 인스타 예술 샷",
+        "비 오는 런던 날 무료로 즐기는 가장 감각적인 실내 식물원"
+      ],
+      "highlights": [
+        "콘크리트 발코니 + 야자수 대비 샷",
+        "선인장 유리 온실(Arid House)",
+        "잉어 연못 & 실내 다리"
+      ],
+      "tips": "일요일 등 특정 요일에만 개방하며, 매주 금요일 오전 무료 티켓 사전 예약이 필요합니다.",
+      "priceRange": "무료 (사전 예약)",
+      "tags": [
+        "바비칸",
+        "실내온실",
+        "브루탈리즘",
+        "런던감성"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1526129318478-62ed807ebdf9?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 3130,
+      "createdAt": "2026-12-10T03:55:10.000Z"
+    },
+    {
+      "id": "spot-uk-photo-kew-gardens-palm",
+      "title": "키우 가든 팜 하우스 (Kew Gardens Palm House)",
+      "subtitle": "유네스코 세계유산 · 1848년 빅토리아 철제 유리 온실 인생샷",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%ED%82%A4%EC%9A%B0%EA%B0%80%EB%93%A0/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "리치몬드 · 키우",
+      "address": "Kew, Richmond, London TW9 3AE",
+      "lat": 51.4787,
+      "lng": -0.2927,
+      "summary": [
+        "하얀 곡선형 철제와 유리로 지어진 19세기 빅토리아 시대 최고 걸작 팜 하우스",
+        "온실 내부 나선형 철제 계단과 열대 야자수 잎 사이로 떨어지는 햇살이 압도적 화보 배경",
+        "사계절 꽃 정원과 트리탑 워크웨이(공중 산책로)까지 하루 종일 힐링"
+      ],
+      "highlights": [
+        "팜 하우스 화이트 유리 돔 외관",
+        "내부 나선형 철제 계단 위 샷",
+        "템퍼레이트 하우스 대칭 정원"
+      ],
+      "tips": "오전 10시 오픈 직후 팜 하우스로 바로 가면 유리창 습기 적고 사람 없는 사진을 건질 수 있습니다.",
+      "priceRange": "£20 ~ £24",
+      "tags": [
+        "키우가든",
+        "유리온실",
+        "식물원스냅",
+        "런던근교"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 3303,
+      "createdAt": "2026-12-10T03:55:11.000Z"
+    },
+    {
+      "id": "spot-uk-photo-lancaster-road",
+      "title": "랭커스터 로드 (Lancaster Road) 무지개 주택가",
+      "subtitle": "노팅힐에서 가장 선명한 원색 무지개빛 타운하우스 포토 라인",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%85%B8%ED%8C%85%ED%9E%90/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "노팅힐",
+      "address": "Lancaster Rd, Notting Hill, London W11 1QP",
+      "lat": 51.5174,
+      "lng": -0.2054,
+      "summary": [
+        "노팅힐 특유의 파스텔을 넘어 쨍한 레드·옐로·그린·블루·핑크가 연속으로 이어지는 거리",
+        "도로 반대편 인도에서 대각선으로 담으면 무지개색 집들이 겹겹이 들어오는 완벽한 구도",
+        "포토벨로 마켓 중심부와 바로 교차해 이동이 매우 편리"
+      ],
+      "highlights": [
+        "무지개빛 타운하우스 연속 대각선 샷",
+        "컬러 도어 앞 데일리룩(OOTD)",
+        "포토벨로 로드 1분 거리"
+      ],
+      "tips": "화이트·블랙·데님 등 무채색 코디로 가면 알록달록한 배경과 대비되어 인물이 돋보입니다.",
+      "priceRange": "무료",
+      "tags": [
+        "노팅힐",
+        "랭커스터로드",
+        "무지개하우스",
+        "OOTD"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 3476,
+      "createdAt": "2026-12-10T03:55:12.000Z"
+    },
+    {
+      "id": "spot-uk-photo-warren-mews",
+      "title": "워렌 뮤즈 (Warren Mews) 피츠로비아",
+      "subtitle": "인스타 런던 뮤즈 스냅 단골 · 담쟁이 벽돌집 & 빈티지 자동차 골목",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%ED%94%BC%EC%B8%A0%EB%A1%9C%EB%B9%84%EC%95%84/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "피츠로비아",
+      "address": "Warren Mews, Fitzrovia, London W1T 6AZ",
+      "lat": 51.5236,
+      "lng": -0.1402,
+      "summary": [
+        "피츠로비아 조용한 골목 끝에 자리한 아담하고 세련된 조약돌 마구간 거리",
+        "검은 문과 푸른 담쟁이덩굴, 그리고 골목에 세워진 빈티지 자동차가 그림 같은 구도 완성",
+        "인근 리젠트 파크·카페인(Kaffeine)·치르콜로 포폴라레와 동선이 완벽"
+      ],
+      "highlights": [
+        "담쟁이 덮인 검은 대문 포토존",
+        "조약돌 골목 원근 샷",
+        "피츠로비아 카페 투어 연계"
+      ],
+      "tips": "실제 거주지이므로 소음을 줄이고 5분 내외로 매너 촬영을 권장합니다.",
+      "priceRange": "무료",
+      "tags": [
+        "피츠로비아",
+        "워렌뮤즈",
+        "런던골목",
+        "인스타포토존"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1520986606214-8b456906c813?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1549,
+      "createdAt": "2026-12-10T03:55:13.000Z"
+    },
+    {
+      "id": "spot-uk-photo-bathurst-mews",
+      "title": "배서스트 뮤즈 (Bathurst Mews) 패딩턴",
+      "subtitle": "런던에 남은 마지막 실제 승마 마구간 · 꽃 화분 가득한 동화 골목",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%ED%8C%A8%EB%94%A9%ED%84%B4/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "패딩턴 · 하이드파크",
+      "address": "Bathurst Mews, London W2 2SB",
+      "lat": 51.5136,
+      "lng": -0.1753,
+      "summary": [
+        "하이드 파크 북쪽 끝, 지금도 실제 말과 마구간이 남아있는 살아있는 역사적 뮤즈",
+        "문마다 꽃 화분이 가득하고 파스텔 대문이 이어져 런던에서 가장 평화로운 골목 중 하나",
+        "켄싱턴 가든 산책 전후로 들러 조용히 인생샷을 남기기 좋은 숨은 스팟"
+      ],
+      "highlights": [
+        "하이드 파크 승마 마구간 풍경",
+        "꽃 화분 가득한 파스텔 대문",
+        "조약돌 아치 입구"
+      ],
+      "tips": "운이 좋으면 오전 시간 하이드 파크로 산책 나가는 말들을 마주칠 수도 있습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "패딩턴",
+        "배서스트뮤즈",
+        "런던숨은골목",
+        "하이드파크"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1722,
+      "createdAt": "2026-12-10T03:55:14.000Z"
+    },
+    {
+      "id": "spot-uk-photo-cheval-three-quays",
+      "title": "체발 쓰리 키즈 (Cheval Three Quays) 타워브리지 뷰",
+      "subtitle": "타워 브리지를 가장 가깝고 웅장하게 담는 북쪽 강변 로우앵글 명당",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%ED%83%80%EC%9B%8C%EB%B8%8C%EB%A6%AC%EC%A7%80%EB%AA%85%EB%8B%B9/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "타워 힐",
+      "address": "40 Lower Thames St, London EC3R 6AG",
+      "lat": 51.5078,
+      "lng": -0.0793,
+      "summary": [
+        "런던 탑 바로 옆 템즈강 산책로로 타워 브리지가 정면 대각선으로 완벽하게 펼쳐지는 포인트",
+        "강변 난간과 클래식 가로등을 전경에 두고 찍으면 엽서 그대로의 타워 브리지 완성",
+        "타워 브리지 위보다 훨씬 덜 붐비며 일출·야경 모두 최상급 퀄리티"
+      ],
+      "highlights": [
+        "타워 브리지 정면 대각선 풀샷",
+        "클래식 가로등 + 강변 야경",
+        "런던 탑 & 스카이 가든 도보 5분"
+      ],
+      "tips": "비 온 뒤 산책로 돌바닥 물웅덩이에 비친 타워 브리지 반영 샷이 포토그래퍼 인기 기법입니다.",
+      "priceRange": "무료",
+      "tags": [
+        "타워브리지명당",
+        "런던야경",
+        "템즈강",
+        "포토스팟"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1895,
+      "createdAt": "2026-12-10T03:55:15.000Z"
+    },
+    {
+      "id": "spot-uk-photo-greenwich-foot-tunnel",
+      "title": "그리니치 풋 터널 (Greenwich Foot Tunnel)",
+      "subtitle": "템즈강 바닥 아래를 걷는 1902년 대칭 화이트 타일 지하 터널",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%EA%B7%B8%EB%A6%AC%EB%8B%88%EC%B9%98%20%ED%92%8B%20%ED%84%B0%EB%84%90",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "그리니치",
+      "address": "Cutty Sark Gardens, London SE10 9HT",
+      "lat": 51.4832,
+      "lng": -0.0098,
+      "summary": [
+        "템즈강 강바닥 아래 15m 깊이로 뚫린 370m 길이의 빅토리아 시대 보행자 해저 터널",
+        "끝없이 이어지는 하얀 유광 타일 아치가 만드는 강렬한 소실점 대칭 사진으로 인기",
+        "그리니치 커티 삭 광장에서 엘리베이터를 타고 내려가 강 북쪽 아일랜드 가든까지 연결"
+      ],
+      "highlights": [
+        "끝없는 화이트 타일 대칭 소실점 샷",
+        "1902년 빅토리아 돔 입구",
+        "건너편 아일랜드 가든에서 보는 그리니치 뷰"
+      ],
+      "tips": "터널을 건너 아일랜드 가든(Island Gardens)으로 나오면 그리니치 궁전 전체를 강 건너에서 담을 수 있습니다!",
+      "priceRange": "무료",
+      "tags": [
+        "그리니치",
+        "풋터널",
+        "대칭스냅",
+        "런던숨은명소"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1526129318478-62ed807ebdf9?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2068,
+      "createdAt": "2026-12-10T03:55:16.000Z"
+    },
+    {
+      "id": "spot-uk-photo-bywater-street-chelsea",
+      "title": "바이워터 스트리트 (Bywater Street) 첼시 파스텔 골목",
+      "subtitle": "노팅힐보다 10배 한적한 첼시 킹스로드의 파스텔 타운하우스 막다른 골목",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EC%B2%BC%EC%8B%9C/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "첼시",
+      "address": "Bywater St, Chelsea, London SW3 4XD",
+      "lat": 51.4888,
+      "lng": -0.1631,
+      "summary": [
+        "노팅힐 인파 없이 파스텔 핑크·옐로·블루 영국식 주택을 여유롭게 담는 첼시 숨은 골목",
+        "영화 <팅커 테일러 솔저 스파이> 속 주인공 집으로도 유명한 클래식 런던 풍경",
+        "킹스로드 쇼핑(스페이스 NK·바이레도) 바로 옆이라 도보 1분 만에 들를 수 있음"
+      ],
+      "highlights": [
+        "한적한 파스텔 타운하우스 대칭 샷",
+        "첼시 올드머니 감성 화이트 대문",
+        "킹스로드 쇼핑 도보 1분"
+      ],
+      "tips": "막다른 골목이라 차량 통행이 거의 없어 안전하고 차분하게 촬영할 수 있습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "첼시",
+        "바이워터스트리트",
+        "파스텔골목",
+        "올드머니"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2241,
+      "createdAt": "2026-12-10T03:55:17.000Z"
+    },
+    {
+      "id": "spot-uk-photo-stpancras-staircase",
+      "title": "세인트 판크라스 르네상스 호텔 그랜드 계단",
+      "subtitle": "영화·뮤직비디오 단골 · 붉은 카펫과 황금빛 빅토리아 고딕 대계단",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%ED%82%B9%EC%8A%A4%ED%81%AC%EB%A1%9C%EC%8A%A4/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "킹스크로스",
+      "address": "Euston Rd, London NW1 2AR",
+      "lat": 51.53,
+      "lng": -0.1258,
+      "summary": [
+        "해리포터·스파이스걸스 뮤비에 등장한 런던에서 가장 화려한 빅토리아 고딕 양식 대계단",
+        "붉은 카펫과 정교한 금빛 철제 난간, 높은 천장 아치가 왕궁 같은 압도적 스케일 선사",
+        "킹스크로스 역 바로 옆이라 유로스타 이용객이나 콜 드롭스 야드 방문 시 들르기 좋음"
+      ],
+      "highlights": [
+        "그랜드 스테어케이스(Grand Staircase) 정면",
+        "빅토리아 고딕 붉은 벽돌 외관",
+        "Booking Office 1869 바 & 카페"
+      ],
+      "tips": "호텔 투숙객이 아니어도 1층 바/카페를 이용하거나 조용히 로비 대계단 구경이 가능합니다.",
+      "priceRange": "입장 무료 (카페 이용 권장)",
+      "tags": [
+        "킹스크로스",
+        "세인트판크라스",
+        "그랜드계단",
+        "런던건축"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2414,
+      "createdAt": "2026-12-10T03:55:18.000Z"
+    },
+    {
+      "id": "spot-uk-photo-petersham-nurseries",
+      "title": "피터샴 너서리스 (Petersham Nurseries) 리치몬드",
+      "subtitle": "유리 온실 속 꽃과 샹들리에 아래 즐기는 런던 가장 몽환적인 티 하우스",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%A6%AC%EC%B9%98%EB%AA%AC%EB%93%9C/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "리치몬드",
+      "address": "Church Ln, Off Petersham Rd, Richmond TW10 7AB",
+      "lat": 51.4488,
+      "lng": -0.3016,
+      "summary": [
+        "부겐빌레아 꽃과 넝쿨이 드리워진 유리 온실 안에서 티와 케이크를 즐기는 동화 같은 공간",
+        "엔틱 가구, 도자기, 희귀 식물 마켓까지 함께 운영해 인스타 라이프스타일 끝판왕",
+        "리치몬드 파크 사슴 공원 산책 후 들르면 런던 근교 최고의 힐링 반나절 완성"
+      ],
+      "highlights": [
+        "유리 온실 플라워 티 하우스",
+        "부겐빌레아 & 빈티지 샹들리에",
+        "리치몬드 파크 연계 산책"
+      ],
+      "tips": "레스토랑은 사전 예약 필수이며, 티 하우스(The Teahouse)는 워크인으로 가볍게 케이크·차를 즐길 수 있습니다.",
+      "priceRange": "£10 ~ £45",
+      "tags": [
+        "리치몬드",
+        "피터샴너서리스",
+        "온실카페",
+        "런던감성카페"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2587,
+      "createdAt": "2026-12-10T03:55:19.000Z"
+    },
+    {
+      "id": "spot-uk-photo-cecil-court",
+      "title": "세실 코트 (Cecil Court) 고서점 골목",
+      "subtitle": "해리포터 다이애건 앨리 또 다른 영감지 · 빅토리아 시대 고서점 보행자 거리",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%EC%84%B8%EC%8B%A4%20%EC%BD%94%ED%8A%B8",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "레스터 스퀘어",
+      "address": "Cecil Ct, London WC2N 4EZ",
+      "lat": 51.5105,
+      "lng": -0.1276,
+      "summary": [
+        "19세기 빅토리아풍 목재 쇼윈도를 그대로 간직한 고서점·고지도·골동품 전문 보행자 골목",
+        "해 질 녘 따뜻한 노란 쇼윈도 조명이 켜지면 해리포터 마법 거리에 들어온 듯한 사진 완성",
+        "내셔널 갤러리·코벤트가든 사이 도보 2분 거리에 숨어있는 보석 같은 골목"
+      ],
+      "highlights": [
+        "빅토리아 목재 고서점 쇼윈도",
+        "초판본·고지도·마법 소품 숍",
+        "황혼 타임 노란 가로등 스냅"
+      ],
+      "tips": "어둑해지기 시작하는 오후 4시 30분~6시 사이 쇼윈도 불빛이 켜질 때 가장 마법 같습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "세실코트",
+        "고서점골목",
+        "해리포터감성",
+        "런던포토존"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2760,
+      "createdAt": "2026-12-10T03:55:20.000Z"
+    },
+    {
+      "id": "spot-uk-photo-gods-own-junkyard",
+      "title": "갓스 오운 정크야드 (God's Own Junkyard)",
+      "subtitle": "수천 개 빈티지 네온사인이 빛나는 런던 최대 사이버펑크 출사 성지",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%84%A4%EC%98%A8%EC%82%AC%EC%9D%B8/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "월섬스토우",
+      "address": "Unit 12, Ravenswood Industrial Estate, London E17 9HQ",
+      "lat": 51.5844,
+      "lng": -0.0085,
+      "summary": [
+        "영화 소품 제작자가 40년간 모은 수천 개의 화려한 네온사인이 창고를 가득 채운 갤러리",
+        "인스타·틱톡에서 가장 강렬한 네온 컬러 인물 스냅을 남길 수 있는 독보적 공간",
+        "내부 롤링 스콘스 카페와 인근 수제 맥주 브루어리 타운까지 주말 나들이로 완벽"
+      ],
+      "highlights": [
+        "수천 개 네온사인 벽면 인물 샷",
+        "영화 소품 빈티지 라이트",
+        "주말 브루어리 투어"
+      ],
+      "tips": "금·토·일요일에만 개방합니다! 평일에는 휴무이니 반드시 주말 일정에 넣으세요.",
+      "priceRange": "무료",
+      "tags": [
+        "네온사인",
+        "갓스오운정크야드",
+        "런던출사",
+        "이색명소"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1486299267070-83823f5448dd?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2933,
+      "createdAt": "2026-12-10T03:55:21.000Z"
+    },
+    {
+      "id": "spot-uk-photo-the-lookout-8bishopsgate",
+      "title": "더 룩아웃 (The Lookout at 8 Bishopsgate)",
+      "subtitle": "50층 무료 전망대 · 스카이 가든·호라이즌 22 대안 최신 인생샷 명소",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%EB%8D%94%EB%A3%A9%EC%95%84%EC%9B%83/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "8 Bishopsgate, London EC2N 4BQ",
+      "lat": 51.5137,
+      "lng": -0.0837,
+      "summary": [
+        "50층 전면 통유리창으로 템즈강, 타워 브리지, 세인트폴, 거킨 빌딩을 한눈에 담는 무료 전망대",
+        "스카이 가든보다 예약 경쟁이 덜하고 유리 반사가 적어 깔끔한 야경·인물 실루엣 샷 가능",
+        "계단식 우드 벤치에 앉아 런던 스카이라인을 배경으로 찍는 구도가 인스타 인기"
+      ],
+      "highlights": [
+        "50층 통유리 스카이라인 실루엣",
+        "계단식 라운지 벤치 뷰",
+        "호라이즌 22 바로 맞은편"
+      ],
+      "tips": "스카이 가든이나 호라이즌 22 티켓이 매진되었을 때 가장 먼저 확인해야 할 무료 전망대입니다.",
+      "priceRange": "무료 (사전 예약)",
+      "tags": [
+        "더룩아웃",
+        "무료전망대",
+        "런던스카이라인",
+        "시티오브런던"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1526129318478-62ed807ebdf9?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 3106,
+      "createdAt": "2026-12-10T03:55:22.000Z"
+    },
+    {
+      "id": "spot-uk-photo-kyoto-garden-holland",
+      "title": "교토 가든 홀랜드 파크 (Kyoto Garden)",
+      "subtitle": "도심 속 폭포·잉어 연못·공작새가 노니는 고요한 비밀 정원",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20%E6%8B%8D%E7%85%A7%20%EA%B5%90%ED%86%A0%20%EA%B0%80%EB%93%A0%20%ED%99%80%EB%9E%9C%EB%93%9C%20%ED%8C%8C%ED%81%AC",
+      "authorHandle": "@london_photo_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "홀랜드 파크 · 노팅힐",
+      "address": "Holland Park Ave, London W11 4UA",
+      "lat": 51.5028,
+      "lng": -0.2039,
+      "summary": [
+        "노팅힐 바로 남쪽 홀랜드 파크 안에 조성된 단풍나무·석등·폭포의 고요한 정원",
+        "정원 안을 자유롭게 걸어 다니는 화려한 공작새와 잉어 연못이 독특한 사진 포인트",
+        "봄철 벚꽃과 가을철 붉은 단풍 시즌에 샤오홍슈에서 가장 많이 찾는 런던 공원"
+      ],
+      "highlights": [
+        "폭포 & 돌다리 단풍 스냅",
+        "정원을 산책하는 야생 공작새",
+        "노팅힐 도보 10분 연계"
+      ],
+      "tips": "노팅힐 투어 후 오후에 천천히 걸어 내려와 쉬어가기 좋은 조용한 힐링 스팟입니다.",
+      "priceRange": "무료",
+      "tags": [
+        "홀랜드파크",
+        "교토가든",
+        "런던단풍",
+        "런던공원"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 3279,
+      "createdAt": "2026-12-10T03:55:23.000Z"
+    },
+    {
+      "id": "spot-uk-photo-potters-fields-park",
+      "title": "포터스 필즈 파크 (Potters Fields Park)",
+      "subtitle": "타워 브리지와 런던 스카이라인이 한눈에 펼쳐지는 강변 잔디 피크닉 명당",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/%ED%8F%AC%ED%84%B0%EC%8A%A4%ED%95%84%EC%A6%88%ED%8C%8C%ED%81%AC/",
+      "authorHandle": "@london.photo.angles",
+      "country": "영국",
+      "city": "런던",
+      "district": "타워 브리지",
+      "address": "183 Tooley St, London SE1 2AA",
+      "lat": 51.5048,
+      "lng": -0.0785,
+      "summary": [
+        "타워 브리지 남단 바로 옆에 펼쳐진 초록 잔디밭으로 런던 엽서 뷰를 정면으로 감상",
+        "버로우 마켓에서 산 음식이나 커피를 들고 잔디에 앉아 타워 브리지 배경 피크닉 스냅",
+        "해 질 무렵 분홍빛 하늘과 타워 브리지 조명이 어우러지는 골든아워 최고 명소"
+      ],
+      "highlights": [
+        "잔디밭 피크닉 + 타워 브리지 풀샷",
+        "골든아워 노을 & 야경",
+        "버로우 마켓 도보 8분"
+      ],
+      "tips": "피크닉 매트나 테이크아웃 커피컵을 소품으로 활용하면 자연스러운 런던 여행 화보가 완성됩니다.",
+      "priceRange": "무료",
+      "tags": [
+        "포터스필즈파크",
+        "타워브리지",
+        "런던피크닉",
+        "골든아워"
+      ],
+      "imageUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 3452,
+      "createdAt": "2026-12-10T03:55:24.000Z"
+    },
+    {
       "id": "spot-uk-harrods-beauty",
       "title": "해롯 백화점 뷰티 홀 (Harrods Beauty Hall)",
       "subtitle": "샤오홍슈 런던 럭셔리 뷰티 성지 · 궁전 같은 뷰티 홀 & 살롱 드 파르펭",
@@ -4779,6 +5679,24 @@
     }
   ],
   "courses": [
+    {
+      "id": "course-uk-london-photowalk",
+      "title": "런던 인생샷 출사 베스트 코스 (아침~야경)",
+      "city": "런던",
+      "country": "영국",
+      "description": "파를리아먼트 빨간 전화부스(아침 오픈런) → 빅벤 시크릿 아치 → 리젠트 스트리트 2층버스 → 와틀링 스트리트 & 호스트 성당 카페 → 포터스 필즈 타워브리지 노을 → 앨버트 브리지 야경까지!",
+      "duration": "약 7시간",
+      "spotIds": [
+        "spot-uk-photo-parliament-phonebox",
+        "spot-uk-bigben-secret-arch",
+        "spot-uk-photo-regent-street-curve",
+        "spot-uk-photo-watling-street-stpauls",
+        "spot-uk-photo-host-cafe-church",
+        "spot-uk-photo-potters-fields-park",
+        "spot-uk-photo-albert-bridge-night"
+      ],
+      "createdAt": "2026-12-10T04:00:00.000Z"
+    },
     {
       "id": "course-uk-london-nottinghill",
       "title": "런던 노팅힐 · 켄싱턴 파스텔 스냅 & 브런치 코스",
