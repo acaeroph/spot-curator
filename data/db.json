@@ -13349,6 +13349,3502 @@
       "imageUrl": "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=80",
       "savedCount": 1720,
       "createdAt": "2026-12-06T09:30:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-westminster-abbey",
+      "title": "웨스트민스터 사원 (Westminster Abbey)",
+      "subtitle": "대관식과 왕실 결혼식이 열리는 1,000년 역사의 고딕 사원",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/westminsterabbey/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "20 Deans Yard, London SW1P 3PA",
+      "lat": 51.4994,
+      "lng": -0.12739,
+      "summary": [
+        "1066년 이후 거의 모든 영국 군주의 대관식이 열린 왕실 사원",
+        "뉴턴·다윈 등 3,000명 이상이 잠든 시인의 코너와 헨리 7세 예배당",
+        "국회의사당·빅벤과 같은 광장에 있어 웨스트민스터 산책 코스의 중심"
+      ],
+      "highlights": [
+        "헨리 7세 레이디 채플 부채꼴 천장",
+        "시인의 코너",
+        "퀸스 다이아몬드 주빌리 갤러리"
+      ],
+      "tips": "일요일은 예배만 가능해 관광 입장이 안 됩니다. 온라인 예매 시 줄이 짧습니다.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "웨스트민스터",
+        "왕실명소",
+        "고딕건축"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Westminster_Abbey%2C_Westminster.jpg/960px-Westminster_Abbey%2C_Westminster.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:00:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-elizabeth-tower",
+      "title": "빅벤 엘리자베스 타워 (Elizabeth Tower)",
+      "subtitle": "런던을 상징하는 국회의사당 시계탑",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/elizabethtower/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "Palace of Westminster, London SW1A 0AA",
+      "lat": 51.50069,
+      "lng": -0.12457,
+      "summary": [
+        "2017~2022년 대규모 복원을 마치고 금빛 시계판이 다시 빛나는 런던의 상징",
+        "웨스트민스터 브리지 남단·사우스뱅크에서 탑 전체가 한 컷에 담기는 포토 스폿",
+        "해 질 녘과 야간 조명이 켜질 때 특히 아름다움"
+      ],
+      "highlights": [
+        "웨스트민스터 브리지 뷰",
+        "야경",
+        "국회의사당 투어"
+      ],
+      "tips": "탑 내부 투어는 인원이 매우 제한적이라 공식 사이트 예약이 필요합니다. 사진은 웨스트민스터 브리지 건너편이 명당입니다.",
+      "priceRange": "외관 무료",
+      "tags": [
+        "빅벤",
+        "런던야경",
+        "포토스팟"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/960px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:01:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-london-eye",
+      "title": "런던 아이 (London Eye)",
+      "subtitle": "템스강 위 135m 대관람차",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/londoneye/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "사우스뱅크",
+      "address": "Riverside Building, County Hall, London SE1 7PB",
+      "lat": 51.50334,
+      "lng": -0.11968,
+      "summary": [
+        "한 바퀴 약 30분 동안 국회의사당·빅벤·세인트폴까지 런던 중심부를 내려다보는 대관람차",
+        "맑은 날 해 질 무렵 탑승하면 템스강 노을과 야경을 함께 볼 수 있음",
+        "사우스뱅크 산책로와 바로 이어져 동선이 편리"
+      ],
+      "highlights": [
+        "캡슐 안 360도 전망",
+        "선셋 타임 탑승"
+      ],
+      "tips": "현장 구매보다 온라인 시간 지정 예매가 저렴하고 대기도 짧습니다.",
+      "priceRange": "유료 (온라인 예매 할인)",
+      "tags": [
+        "런던아이",
+        "전망명소",
+        "사우스뱅크"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/London-Eye-2009.JPG/960px-London-Eye-2009.JPG",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:02:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-trafalgar-square",
+      "title": "트라팔가 광장 (Trafalgar Square)",
+      "subtitle": "넬슨 기념탑과 사자상이 있는 런던 중심 광장",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/trafalgarsquare/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "Trafalgar Square, London WC2N 5DN",
+      "lat": 51.50845,
+      "lng": -0.12845,
+      "summary": [
+        "넬슨 제독 기념탑과 네 마리 청동 사자상이 지키는 런던의 대표 광장",
+        "내셔널 갤러리 계단에서 광장과 빅벤 방향 화이트홀이 한눈에 보임",
+        "현대미술 작품이 교체 전시되는 '네 번째 좌대(Fourth Plinth)'도 볼거리"
+      ],
+      "highlights": [
+        "넬슨 기념탑",
+        "네 번째 좌대 작품",
+        "내셔널 갤러리 계단 뷰"
+      ],
+      "tips": "광장 북쪽 내셔널 갤러리(무료)와 세인트 마틴 인 더 필즈 교회를 함께 묶어 보세요.",
+      "priceRange": "무료",
+      "tags": [
+        "트라팔가광장",
+        "런던광장",
+        "무료명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Trafalgar_Square%2C_London_2_-_Jun_2009.jpg/960px-Trafalgar_Square%2C_London_2_-_Jun_2009.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:03:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-tate-modern",
+      "title": "테이트 모던 (Tate Modern)",
+      "subtitle": "옛 화력발전소를 개조한 세계적인 현대미술관",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/tatemodern/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "사우스뱅크",
+      "address": "Bankside, London SE1 9TG",
+      "lat": 51.50743,
+      "lng": -0.09934,
+      "summary": [
+        "뱅크사이드 화력발전소를 개조한 거대한 터빈 홀이 상징인 현대미술관",
+        "피카소·로스코·워홀 등 상설 컬렉션이 무료",
+        "블라바트닉 빌딩 10층 전망대에서 세인트폴과 템스강 파노라마"
+      ],
+      "highlights": [
+        "터빈 홀 대형 설치작품",
+        "10층 무료 전망대",
+        "로스코 룸"
+      ],
+      "tips": "상설전은 무료, 특별전만 유료입니다. 밀레니엄 브리지를 건너 세인트폴로 이어지는 동선이 좋습니다.",
+      "priceRange": "무료 (특별전 유료)",
+      "tags": [
+        "테이트모던",
+        "현대미술",
+        "무료미술관"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Tate_Modern_-_Bankside_Power_Station.jpg/960px-Tate_Modern_-_Bankside_Power_Station.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:04:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-science-museum",
+      "title": "과학 박물관 (Science Museum)",
+      "subtitle": "아폴로 10호와 증기기관을 만나는 무료 과학관",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/sciencemuseum/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "사우스 켄싱턴",
+      "address": "Exhibition Road, London SW7 2DD",
+      "lat": 51.4974,
+      "lng": -0.17467,
+      "summary": [
+        "증기기관부터 아폴로 10호 사령선까지 산업·과학사를 한 번에 보는 대형 박물관",
+        "아이와 함께라면 체험형 갤러리 '원더랩'이 인기(유료)",
+        "자연사 박물관·V&A와 같은 거리에 있어 하루 박물관 코스로 좋음"
+      ],
+      "highlights": [
+        "아폴로 10호 사령선",
+        "에너지 홀 증기기관",
+        "원더랩"
+      ],
+      "tips": "입장은 무료지만 시간 지정 무료 예약을 권장합니다. 주말 오전은 가족 단위로 붐빕니다.",
+      "priceRange": "무료",
+      "tags": [
+        "과학박물관",
+        "사우스켄싱턴",
+        "아이와함께"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Science_Museum%2C_Exhibition_Road_%28cropped%29.jpg/960px-Science_Museum%2C_Exhibition_Road_%28cropped%29.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:05:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-royal-albert-hall",
+      "title": "로열 앨버트 홀 (Royal Albert Hall)",
+      "subtitle": "BBC 프롬스가 열리는 붉은 원형 공연장",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/royalalberthall/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "사우스 켄싱턴",
+      "address": "Kensington Gore, London SW7 2AP",
+      "lat": 51.50101,
+      "lng": -0.17741,
+      "summary": [
+        "1871년 개관한 붉은 벽돌 원형 공연장으로 매년 여름 BBC 프롬스의 무대",
+        "외관 테라코타 프리즈와 거대한 유리 돔이 사진 포인트",
+        "맞은편 켄싱턴 가든의 앨버트 메모리얼과 함께 둘러보기 좋음"
+      ],
+      "highlights": [
+        "BBC 프롬스",
+        "건물 투어",
+        "앨버트 메모리얼 맞은편 뷰"
+      ],
+      "tips": "공연이 없어도 가이드 건물 투어로 내부를 볼 수 있습니다. 프롬스 기간엔 당일 저렴한 입석표가 나옵니다.",
+      "priceRange": "투어·공연 유료",
+      "tags": [
+        "로열앨버트홀",
+        "공연장",
+        "사우스켄싱턴"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Royal_Albert_Hall%2C_London_-_Nov_2012.jpg/960px-Royal_Albert_Hall%2C_London_-_Nov_2012.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:06:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-albert-memorial",
+      "title": "앨버트 메모리얼 (Albert Memorial)",
+      "subtitle": "켄싱턴 가든의 황금빛 고딕 기념비",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/albertmemorial/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "켄싱턴",
+      "address": "Kensington Gardens, London W2 2UH",
+      "lat": 51.5025,
+      "lng": -0.1777,
+      "summary": [
+        "빅토리아 여왕이 남편 앨버트 공을 기리며 세운 화려한 고딕 리바이벌 기념비",
+        "금박을 입힌 앨버트 공 좌상과 네 대륙을 상징하는 조각군이 압권",
+        "로열 앨버트 홀을 정면으로 마주 보는 구도가 대표 포토 스폿"
+      ],
+      "highlights": [
+        "금빛 앨버트 공 좌상",
+        "네 대륙 조각군",
+        "로열 앨버트 홀 대칭 뷰"
+      ],
+      "tips": "맑은 날 오후에 금박이 가장 빛납니다. 켄싱턴 궁전까지 공원 산책으로 이어집니다.",
+      "priceRange": "무료",
+      "tags": [
+        "앨버트메모리얼",
+        "켄싱턴가든",
+        "포토스팟"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Albert_Memorial%2C_London_-_May_2008.jpg/960px-Albert_Memorial%2C_London_-_May_2008.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:07:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-leighton-house",
+      "title": "레이턴 하우스 (Leighton House)",
+      "subtitle": "황금 모자이크 아랍 홀이 숨은 화가의 저택",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/leightonhouse/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "홀랜드 파크",
+      "address": "12 Holland Park Road, London W14 8LZ",
+      "lat": 51.49861,
+      "lng": -0.20316,
+      "summary": [
+        "빅토리아 시대 화가 프레더릭 레이턴의 집을 박물관으로 공개한 곳",
+        "이슬람 타일과 금빛 모자이크, 분수로 꾸민 '아랍 홀'이 하이라이트",
+        "홀랜드 파크·교토 가든과 가까워 켄싱턴 서쪽 산책 코스로 좋음"
+      ],
+      "highlights": [
+        "아랍 홀",
+        "레이턴의 작업실",
+        "정원"
+      ],
+      "tips": "규모가 작아 1시간이면 충분합니다. 관람일과 시간은 공식 사이트에서 확인하세요.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "레이턴하우스",
+        "숨은명소",
+        "홀랜드파크"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Casa_de_Leighton%2C_Londres%2C_Inglaterra%2C_2022-11-26%2C_DD_40.jpg/960px-Casa_de_Leighton%2C_Londres%2C_Inglaterra%2C_2022-11-26%2C_DD_40.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:08:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-parliament-hill",
+      "title": "팔러먼트 힐 (Parliament Hill)",
+      "subtitle": "햄스테드 히스에서 런던 스카이라인을 내려다보는 언덕",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/parliamenthill/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "햄스테드",
+      "address": "Parliament Hill, Hampstead Heath, London",
+      "lat": 51.55965,
+      "lng": -0.15976,
+      "summary": [
+        "햄스테드 히스 남동쪽 언덕에서 더 샤드·세인트폴·시티 고층빌딩이 한눈에",
+        "스카이라인 전망이 법으로 보호되는 몇 안 되는 뷰포인트",
+        "현지인들이 피크닉과 일몰을 즐기는 진짜 런던 풍경"
+      ],
+      "highlights": [
+        "시티 스카이라인 전망",
+        "선셋 피크닉",
+        "햄스테드 히스 산책"
+      ],
+      "tips": "언덕까지 오르막이 있어 편한 신발을 추천합니다. 가스펠 오크역에서 걸어가는 길이 가깝습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "햄스테드히스",
+        "런던전망",
+        "선셋명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Parliament_Hill.jpg/960px-Parliament_Hill.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:09:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-guildhall",
+      "title": "길드홀 (Guildhall)",
+      "subtitle": "시티 오브 런던의 600년 된 중세 시청",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/guildhall/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "Gresham Street, London EC2V 7HH",
+      "lat": 51.51591,
+      "lng": -0.09202,
+      "summary": [
+        "15세기에 지어진 시티 오브 런던 자치정부의 중심 건물",
+        "광장 지하에서 발견된 로마 시대 원형극장 유적을 길드홀 아트 갤러리에서 볼 수 있음",
+        "고딕 파사드와 넓은 광장이 조용한 시티 산책 포인트"
+      ],
+      "highlights": [
+        "로마 원형극장 유적",
+        "길드홀 아트 갤러리",
+        "그레이트 홀"
+      ],
+      "tips": "아트 갤러리와 원형극장 유적은 무료입니다. 행사가 있는 날은 그레이트 홀이 닫힐 수 있습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "길드홀",
+        "시티오브런던",
+        "로마유적"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Guildhall%2C_Londres%2C_Inglaterra%2C_2014-08-11%2C_DD_139.JPG/960px-Guildhall%2C_Londres%2C_Inglaterra%2C_2014-08-11%2C_DD_139.JPG",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:10:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-cutty-sark",
+      "title": "커티 삭 (Cutty Sark)",
+      "subtitle": "그리니치 강변의 19세기 쾌속 범선",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/cuttysark/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "그리니치",
+      "address": "King William Walk, London SE10 9HT",
+      "lat": 51.48293,
+      "lng": -0.00961,
+      "summary": [
+        "1869년 건조돼 차(茶) 무역을 누빈 세계에서 가장 빠른 범선 중 하나",
+        "배를 공중에 띄워 전시해 선체 아래까지 걸어 들어가 볼 수 있음",
+        "그리니치 마켓·국립해양박물관과 붙어 있어 그리니치 하루 코스의 시작점"
+      ],
+      "highlights": [
+        "선체 아래 전시 공간",
+        "갑판 위 체험",
+        "그리니치 강변 산책"
+      ],
+      "tips": "그리니치 파크·왕립 천문대 묶음 티켓을 확인해 보세요. 템스강 보트로 오면 더 운치 있습니다.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "커티삭",
+        "그리니치",
+        "템스강"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Northeast_View_of_the_Cutty_Sark_in_Greenwich.jpg/960px-Northeast_View_of_the_Cutty_Sark_in_Greenwich.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:11:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-queens-house",
+      "title": "퀸스 하우스 (Queen's House)",
+      "subtitle": "튤립 계단으로 유명한 그리니치 왕실 저택",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/queenshouse/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "그리니치",
+      "address": "Romney Road, London SE10 9NF",
+      "lat": 51.48119,
+      "lng": -0.00386,
+      "summary": [
+        "17세기 이니고 존스가 설계한 영국 최초의 고전주의 건축물",
+        "위에서 내려다보는 나선형 '튤립 계단'이 대표 포토 스폿",
+        "엘리자베스 1세의 '아르마다 초상화' 등 회화 컬렉션 무료 관람"
+      ],
+      "highlights": [
+        "튤립 계단",
+        "아르마다 초상화",
+        "그레이트 홀 대리석 바닥"
+      ],
+      "tips": "무료 입장이며 그리니치 파크 언덕 위 왕립 천문대와 함께 둘러보기 좋습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "퀸스하우스",
+        "튤립계단",
+        "그리니치"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Queens_House.jpg/960px-Queens_House.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:12:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-eltham-palace",
+      "title": "엘텀 궁전 (Eltham Palace)",
+      "subtitle": "중세 궁전과 1930년대 아르데코 저택이 공존하는 곳",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/elthampalace/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "엘텀",
+      "address": "Court Yard, London SE9 5QE",
+      "lat": 51.4471,
+      "lng": 0.04859,
+      "summary": [
+        "헨리 8세가 유년기를 보낸 중세 왕궁 위에 1930년대 아르데코 저택을 지은 독특한 명소",
+        "원형 엔트런스 홀과 반려 여우원숭이 방 등 화려한 아르데코 인테리어",
+        "해자와 정원이 넓어 런던 남동쪽 반나절 나들이로 좋음"
+      ],
+      "highlights": [
+        "아르데코 엔트런스 홀",
+        "중세 그레이트 홀",
+        "해자 정원"
+      ],
+      "tips": "잉글리시 헤리티지 운영으로 계절별 개방 요일이 다르니 방문 전 확인하세요.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "엘텀궁전",
+        "아르데코",
+        "잉글리시헤리티지"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Eltham_Palace-8242930494.jpg/960px-Eltham_Palace-8242930494.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:13:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-strawberry-hill",
+      "title": "스트로베리 힐 하우스 (Strawberry Hill House)",
+      "subtitle": "하얀 고딕 리바이벌 성 같은 18세기 저택",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/strawberryhillhouse/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "트위크넘",
+      "address": "268 Waldegrave Road, Twickenham TW1 4ST",
+      "lat": 51.4382,
+      "lng": -0.33473,
+      "summary": [
+        "작가 호레이스 월폴이 만든 고딕 리바이벌 건축의 시초격 저택",
+        "새하얀 외관과 스테인드글라스, 화려한 갤러리 천장이 동화 속 성 같은 분위기",
+        "리치몬드·트위크넘 템스강 산책과 함께 묶기 좋음"
+      ],
+      "highlights": [
+        "갤러리 천장",
+        "스테인드글라스",
+        "정원"
+      ],
+      "tips": "개방 요일이 정해져 있어 공식 사이트 확인이 필수입니다.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "스트로베리힐",
+        "고딕리바이벌",
+        "트위크넘"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Strawberry_Hill_House_from_garden_in_2012_after_restoration.jpg/960px-Strawberry_Hill_House_from_garden_in_2012_after_restoration.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:14:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-dennis-severs",
+      "title": "데니스 시버스 하우스 (Dennis Severs' House)",
+      "subtitle": "18세기 위그노 가족의 삶을 재현한 몰입형 집",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/dennissevershouse/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "스피탈필즈",
+      "address": "18 Folgate Street, London E1 6BX",
+      "lat": 51.52092,
+      "lng": -0.07778,
+      "summary": [
+        "촛불과 소리, 냄새로 18~19세기 실크 직공 가족의 집을 재현한 '살아 있는 정물화'",
+        "방마다 방금 누군가 떠난 듯한 연출로 독특한 몰입 체험",
+        "스피탈필즈 마켓·브릭 레인과 도보 거리"
+      ],
+      "highlights": [
+        "촛불 투어",
+        "10개의 방 연출"
+      ],
+      "tips": "사전 예약제이며 내부는 조용히 관람해야 합니다. 저녁 촛불 투어가 특히 분위기 있습니다.",
+      "priceRange": "유료 (사전 예약)",
+      "tags": [
+        "데니스시버스하우스",
+        "몰입형체험",
+        "스피탈필즈"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/18_Folgate_Street_-_geograph.org.uk_-_819517.jpg/960px-18_Folgate_Street_-_geograph.org.uk_-_819517.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:15:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-churchill-war-rooms",
+      "title": "처칠 워 룸 (Churchill War Rooms)",
+      "subtitle": "2차대전 처칠 내각의 지하 벙커",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/churchillwarrooms/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "Clive Steps, King Charles Street, London SW1A 2AQ",
+      "lat": 51.50221,
+      "lng": -0.12925,
+      "summary": [
+        "2차 세계대전 동안 처칠과 전시 내각이 사용한 지하 지휘 본부를 그대로 보존",
+        "지도와 핀이 남아 있는 '맵 룸'이 당시 모습 그대로",
+        "처칠의 생애를 다룬 박물관이 함께 있음"
+      ],
+      "highlights": [
+        "맵 룸",
+        "전시 내각실",
+        "처칠 박물관"
+      ],
+      "tips": "인기가 많아 시간 지정 온라인 예매를 권장합니다. 오디오 가이드에 한국어가 있는지 현장에서 확인하세요.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "처칠워룸",
+        "2차대전",
+        "역사박물관"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/MapRoomCabinetWarRoomsTrim.jpg/960px-MapRoomCabinetWarRoomsTrim.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:16:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-imperial-war-museum",
+      "title": "제국 전쟁 박물관 (Imperial War Museum London)",
+      "subtitle": "1차대전부터 현대까지 전쟁사를 다루는 무료 박물관",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/imperialwarmuseumlondon/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "램버스",
+      "address": "Lambeth Road, London SE1 6HZ",
+      "lat": 51.49659,
+      "lng": -0.11066,
+      "summary": [
+        "1차 세계대전부터 현대 분쟁까지 전쟁과 사람들의 이야기를 다루는 국립 박물관",
+        "거대한 아트리움에 전투기·미사일 등 실물이 전시",
+        "홀로코스트 갤러리는 깊이 있는 전시로 평가가 높음"
+      ],
+      "highlights": [
+        "아트리움 실물 전시",
+        "1차대전 갤러리",
+        "홀로코스트 갤러리"
+      ],
+      "tips": "무료 입장이며 일부 갤러리는 연령 권고가 있습니다. 앞 공원 정원도 조용히 쉬기 좋습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "전쟁박물관",
+        "무료박물관",
+        "램버스"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:17:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-museum-docklands",
+      "title": "런던 박물관 도클랜즈 (London Museum Docklands)",
+      "subtitle": "옛 설탕 창고에서 보는 템스강 항구의 역사",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/londonmuseumdocklands/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "카나리 워프",
+      "address": "No.1 Warehouse, West India Quay, London E14 4AL",
+      "lat": 51.50763,
+      "lng": -0.02387,
+      "summary": [
+        "1802년 지어진 조지 왕조 시대 설탕 창고를 개조한 무료 박물관",
+        "항구 도시 런던의 성장과 노예무역의 역사를 정면으로 다룸",
+        "카나리 워프 고층빌딩과 옛 부두가 대비되는 수변 산책"
+      ],
+      "highlights": [
+        "재현된 옛 부두 골목 '세일러타운'",
+        "노예무역 갤러리",
+        "웨스트 인디아 키 수변"
+      ],
+      "tips": "무료 입장이며 카나리 워프 쇼핑·스카이라인 산책과 묶기 좋습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "도클랜즈",
+        "카나리워프",
+        "무료박물관"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Museum_of_London_Docklands_-_Joy_of_Museums_%28cropped%29.jpg/960px-Museum_of_London_Docklands_-_Joy_of_Museums_%28cropped%29.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:18:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-horniman-museum",
+      "title": "호니먼 박물관 & 정원 (Horniman Museum and Gardens)",
+      "subtitle": "박제 바다코끼리와 정원 전망이 있는 남런던 박물관",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/hornimanmuseumandgardens/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "포레스트 힐",
+      "address": "100 London Road, London SE23 3PQ",
+      "lat": 51.44102,
+      "lng": -0.061,
+      "summary": [
+        "차 무역상 프레더릭 호니먼의 수집품으로 시작한 자연사·인류학·악기 박물관",
+        "거대한 박제 바다코끼리가 이 박물관의 마스코트",
+        "언덕 위 정원에서 런던 시내 스카이라인이 보임"
+      ],
+      "highlights": [
+        "박제 바다코끼리",
+        "악기 갤러리",
+        "정원 전망 & 밴드스탠드"
+      ],
+      "tips": "박물관과 정원은 무료, 수족관·나비 하우스는 유료입니다.",
+      "priceRange": "무료 (일부 유료)",
+      "tags": [
+        "호니먼박물관",
+        "남런던",
+        "정원"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/An_aerial_view_of_the_Horniman_Museum_and_Gardens.png/960px-An_aerial_view_of_the_Horniman_Museum_and_Gardens.png",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:19:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-dulwich-gallery",
+      "title": "덜위치 픽처 갤러리 (Dulwich Picture Gallery)",
+      "subtitle": "세계 최초의 공공 미술관 건물",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/dulwichpicturegallery/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "덜위치",
+      "address": "Gallery Road, London SE21 7AD",
+      "lat": 51.44596,
+      "lng": -0.08633,
+      "summary": [
+        "1817년 개관한 세계 최초의 목적형 공공 미술관",
+        "렘브란트·루벤스·푸생 등 올드 마스터 컬렉션",
+        "존 손이 설계한 천창 갤러리와 잔디 정원이 아름다움"
+      ],
+      "highlights": [
+        "렘브란트 '창가의 소녀'",
+        "존 손 설계 천창",
+        "정원 카페"
+      ],
+      "tips": "덜위치 빌리지 산책과 함께하면 런던 속 시골 마을 분위기를 느낄 수 있습니다.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "덜위치",
+        "미술관",
+        "올드마스터"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Dulwich_Picture_Gallery%2C_main_entrance.JPG/960px-Dulwich_Picture_Gallery%2C_main_entrance.JPG",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:20:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-wellcome-collection",
+      "title": "웰컴 컬렉션 (Wellcome Collection)",
+      "subtitle": "의학과 인간을 주제로 한 무료 박물관",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/wellcomecollection/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "유스턴",
+      "address": "183 Euston Road, London NW1 2BE",
+      "lat": 51.52597,
+      "lng": -0.13402,
+      "summary": [
+        "'의학·생명·예술'을 주제로 한 독특한 무료 박물관",
+        "2층 열람실(Reading Room)은 책과 전시물이 어우러진 아늑한 공간",
+        "유스턴역 바로 앞이라 킹스크로스·대영도서관과 동선이 좋음"
+      ],
+      "highlights": [
+        "리딩 룸",
+        "의학의 역사 상설전",
+        "기획 전시"
+      ],
+      "tips": "무료 입장입니다. 리딩 룸 소파는 비 오는 날 쉬어 가기 좋습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "웰컴컬렉션",
+        "무료박물관",
+        "유스턴"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/The_Wellcome_Building.jpg/960px-The_Wellcome_Building.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:21:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-british-library",
+      "title": "대영도서관 (British Library)",
+      "subtitle": "마그나 카르타와 비틀스 가사 원고가 있는 국립도서관",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/britishlibrary/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "킹스크로스",
+      "address": "96 Euston Road, London NW1 2DB",
+      "lat": 51.52991,
+      "lng": -0.12769,
+      "summary": [
+        "세계 최대 규모 도서관 중 하나로 '보물 갤러리'에서 귀중 자료를 무료로 공개",
+        "마그나 카르타 사본, 셰익스피어 초판, 비틀스 손글씨 가사 등 소장",
+        "로비 한가운데 유리탑 '킹스 라이브러리'가 압도적인 포토 스폿"
+      ],
+      "highlights": [
+        "보물 갤러리",
+        "킹스 라이브러리 유리탑",
+        "광장 뉴턴 동상"
+      ],
+      "tips": "보물 갤러리는 무료입니다. 세인트 판크라스역과 바로 붙어 있습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "대영도서관",
+        "킹스크로스",
+        "무료명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/British_library_%282825447785%29.jpg/960px-British_library_%282825447785%29.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:22:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-camley-street",
+      "title": "캠리 스트리트 자연공원 (Camley Street Natural Park)",
+      "subtitle": "킹스크로스 운하 옆 도심 속 습지 공원",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/camleystreetnaturalpark/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "킹스크로스",
+      "address": "12 Camley Street, London N1C 4PW",
+      "lat": 51.53497,
+      "lng": -0.12709,
+      "summary": [
+        "리젠트 운하 옆 옛 석탄 하역장을 습지와 숲으로 되살린 자연공원",
+        "킹스크로스 재개발 지역 한가운데서 새소리와 물가 산책",
+        "운하 위 데크에서 그래너리 스퀘어 방향 풍경이 좋음"
+      ],
+      "highlights": [
+        "운하 수상 데크",
+        "습지 산책로",
+        "방문자 센터 카페"
+      ],
+      "tips": "무료이며 규모가 작아 그래너리 스퀘어·콜 드롭스 야드와 묶어 들르기 좋습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "캠리스트리트",
+        "킹스크로스",
+        "도심공원"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Camley_Street_Natural_Park.jpg/960px-Camley_Street_Natural_Park.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:23:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-hms-belfast",
+      "title": "HMS 벨파스트 (HMS Belfast)",
+      "subtitle": "타워 브리지 옆 2차대전 순양함 박물관",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/hmsbelfast/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "런던 브리지",
+      "address": "The Queen's Walk, London SE1 2JH",
+      "lat": 51.50654,
+      "lng": -0.08115,
+      "summary": [
+        "노르망디 상륙작전에 참여한 2차 세계대전 순양함을 통째로 박물관으로",
+        "9개 갑판을 오르내리며 함교·기관실·선원 숙소를 탐험",
+        "갑판에서 타워 브리지와 런던 타워가 정면으로 보임"
+      ],
+      "highlights": [
+        "함교",
+        "기관실",
+        "타워 브리지 뷰 갑판"
+      ],
+      "tips": "계단이 가파르고 좁아 편한 신발을 추천합니다. 넉넉히 2시간 잡으세요.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "HMS벨파스트",
+        "타워브리지",
+        "전함박물관"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/London_November_2013-14a.jpg/960px-London_November_2013-14a.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:24:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-southwark-cathedral",
+      "title": "서더크 대성당 (Southwark Cathedral)",
+      "subtitle": "버러 마켓 옆 런던에서 가장 오래된 고딕 교회",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/southwarkcathedral/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "런던 브리지",
+      "address": "London Bridge, London SE1 9DA",
+      "lat": 51.50613,
+      "lng": -0.08962,
+      "summary": [
+        "런던에서 가장 오래된 고딕 건축물 중 하나로 버러 마켓 바로 옆",
+        "셰익스피어 기념비와 하버드 대학 설립자 존 하버드를 기리는 예배당",
+        "성당 앞뜰은 마켓에서 산 음식을 먹으며 쉬기 좋은 곳"
+      ],
+      "highlights": [
+        "셰익스피어 기념비",
+        "하버드 채플",
+        "성가대 예배(이븐송)"
+      ],
+      "tips": "입장은 기부제입니다. 버러 마켓 → 서더크 대성당 → 런던 브리지 순으로 둘러보세요.",
+      "priceRange": "무료 (기부)",
+      "tags": [
+        "서더크대성당",
+        "버러마켓",
+        "고딕건축"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Northwest_View_of_Southwark_Cathedral_%2801%29.jpg/960px-Northwest_View_of_Southwark_Cathedral_%2801%29.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:25:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-westminster-cathedral",
+      "title": "웨스트민스터 대성당 (Westminster Cathedral)",
+      "subtitle": "붉은 줄무늬 비잔틴 양식의 가톨릭 대성당",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/westminstercathedral/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "빅토리아",
+      "address": "42 Francis Street, London SW1P 1QW",
+      "lat": 51.49583,
+      "lng": -0.13942,
+      "summary": [
+        "붉은 벽돌과 흰 돌 줄무늬가 인상적인 비잔틴 양식 가톨릭 대성당",
+        "내부 천장의 어두운 돔과 대리석·모자이크 예배당이 장관",
+        "종탑 전망대에 오르면 빅토리아 일대 전망(유료)"
+      ],
+      "highlights": [
+        "모자이크 예배당",
+        "종탑 전망대",
+        "대리석 기둥"
+      ],
+      "tips": "성당 입장은 무료, 종탑 전망대만 유료입니다. 빅토리아역에서 도보 5분.",
+      "priceRange": "무료 (전망대 유료)",
+      "tags": [
+        "웨스트민스터대성당",
+        "비잔틴건축",
+        "빅토리아"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Catedral_de_Westminster%2C_Londres%2C_Inglaterra%2C_2022-11-23%2C_DD_22-24_HDR.jpg/960px-Catedral_de_Westminster%2C_Londres%2C_Inglaterra%2C_2022-11-23%2C_DD_22-24_HDR.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:26:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-brompton-cemetery",
+      "title": "브롬턴 묘지 (Brompton Cemetery)",
+      "subtitle": "영화 촬영지로도 쓰인 빅토리아 시대 정원 묘지",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/bromptoncemetery/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "얼스 코트",
+      "address": "Fulham Road, London SW10 9UG",
+      "lat": 51.48514,
+      "lng": -0.19105,
+      "summary": [
+        "런던 '매그니피센트 세븐' 정원 묘지 중 하나로 고요한 산책 명소",
+        "돔 예배당과 열주 회랑이 이어지는 웅장한 중앙 대로",
+        "피터 래빗 작가 베아트릭스 포터가 이곳 묘비 이름에서 영감을 받았다는 이야기로 유명"
+      ],
+      "highlights": [
+        "중앙 대로와 돔 예배당",
+        "열주 회랑",
+        "야생화 산책로"
+      ],
+      "tips": "공원처럼 무료 개방됩니다. 조용한 공간이니 예의를 지켜 관람하세요.",
+      "priceRange": "무료",
+      "tags": [
+        "브롬턴묘지",
+        "숨은명소",
+        "산책"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Uk_london_Brompton_Cemetery.jpg/960px-Uk_london_Brompton_Cemetery.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:27:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-alexandra-palace",
+      "title": "알렉산드라 팰리스 (Alexandra Palace)",
+      "subtitle": "북런던 언덕 위 '앨리 팰리'와 스카이라인 뷰",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/alexandrapalace/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "머스웰 힐",
+      "address": "Alexandra Palace Way, London N22 7AY",
+      "lat": 51.59435,
+      "lng": -0.13064,
+      "summary": [
+        "1873년 '시민의 궁전'으로 지어진 북런던 언덕 위 대형 엔터테인먼트 홀",
+        "세계 최초 정기 TV 방송이 송출된 곳으로도 유명",
+        "남쪽 테라스에서 시티 고층빌딩까지 런던 전체가 펼쳐지는 일몰 명소"
+      ],
+      "highlights": [
+        "남쪽 테라스 전망",
+        "빅토리아 시대 극장",
+        "공원 & 보트 호수"
+      ],
+      "tips": "전망은 무료입니다. 겨울엔 아이스링크, 여름엔 야외 공연이 열립니다.",
+      "priceRange": "무료 (공연 유료)",
+      "tags": [
+        "알렉산드라팰리스",
+        "런던전망",
+        "선셋명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/APalace_1.jpg/960px-APalace_1.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:28:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-dickens-museum",
+      "title": "찰스 디킨스 박물관 (Charles Dickens Museum)",
+      "subtitle": "《올리버 트위스트》를 쓴 디킨스의 실제 집",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/charlesdickensmuseum/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "블룸즈버리",
+      "address": "48 Doughty Street, London WC1N 2LX",
+      "lat": 51.52359,
+      "lng": -0.11632,
+      "summary": [
+        "디킨스가 《올리버 트위스트》와 《니콜라스 니클비》를 쓴 조지 왕조 시대 타운하우스",
+        "서재·식당·침실을 당시 모습대로 꾸며 작가의 일상을 엿볼 수 있음",
+        "정원 카페가 조용해 블룸즈버리 산책 중 쉬어 가기 좋음"
+      ],
+      "highlights": [
+        "디킨스 서재",
+        "정원 카페",
+        "자필 원고"
+      ],
+      "tips": "대영박물관에서 걸어서 15분 정도입니다.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "디킨스",
+        "작가의집",
+        "블룸즈버리"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Charles_Dickens_Museum_London.jpg/960px-Charles_Dickens_Museum_London.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:29:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-chelsea-physic-garden",
+      "title": "첼시 피직 가든 (Chelsea Physic Garden)",
+      "subtitle": "1673년 문을 연 런던에서 가장 오래된 식물원",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/chelseaphysicgarden/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "첼시",
+      "address": "66 Royal Hospital Road, London SW3 4HS",
+      "lat": 51.48457,
+      "lng": -0.16226,
+      "summary": [
+        "약초 연구를 위해 1673년 세워진 런던에서 가장 오래된 식물원",
+        "담장에 둘러싸여 도심 소음이 차단된 비밀 정원 같은 분위기",
+        "약용·향료 식물 등 테마 정원과 온실이 알차게 구성"
+      ],
+      "highlights": [
+        "약용 식물 정원",
+        "유럽 최고(最古)급 암석 정원",
+        "가든 카페"
+      ],
+      "tips": "개방 요일이 계절마다 달라 방문 전 확인이 필요합니다.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "첼시피직가든",
+        "식물원",
+        "비밀정원"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/II_Chelsea_Physic_Garden%2C_London%2C_UK.jpg/960px-II_Chelsea_Physic_Garden%2C_London%2C_UK.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:30:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-monument",
+      "title": "대화재 기념탑 (The Monument)",
+      "subtitle": "1666년 런던 대화재를 기리는 311계단 전망탑",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/themonument/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "Fish Street Hill, London EC3R 8AH",
+      "lat": 51.51014,
+      "lng": -0.08595,
+      "summary": [
+        "1666년 런던 대화재를 기념해 크리스토퍼 렌 등이 세운 높이 61m 기둥",
+        "311개 나선 계단을 오르면 템스강·타워 브리지·더 샤드 전망",
+        "내려오면 정상 등반 인증서를 받을 수 있음"
+      ],
+      "highlights": [
+        "311계단 나선형 계단",
+        "전망 발코니",
+        "등반 인증서"
+      ],
+      "tips": "엘리베이터가 없어 체력이 필요합니다. 타워 브리지 묶음 티켓이 있는지 확인해 보세요.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "모뉴먼트",
+        "런던대화재",
+        "전망명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/The_Monument_to_the_Great_Fire_of_London.JPG/960px-The_Monument_to_the_Great_Fire_of_London.JPG",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:31:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-st-brides",
+      "title": "세인트 브라이드 교회 (St Bride's Church)",
+      "subtitle": "웨딩 케이크 모양의 시초가 된 플리트 스트리트 첨탑",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/stbrideschurch/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "Fleet Street, London EC4Y 8AU",
+      "lat": 51.51375,
+      "lng": -0.10551,
+      "summary": [
+        "크리스토퍼 렌이 설계한 계단식 첨탑이 웨딩 케이크 디자인의 유래로 알려진 교회",
+        "옛 신문사 거리 플리트 스트리트의 '기자들의 교회'",
+        "지하 납골당에서 로마 시대부터의 유적 전시를 볼 수 있음"
+      ],
+      "highlights": [
+        "렌 설계 첨탑",
+        "지하 유적 전시",
+        "점심 콘서트"
+      ],
+      "tips": "입장 무료이며 평일 점심 음악회가 열리는 날이 있습니다.",
+      "priceRange": "무료",
+      "tags": [
+        "세인트브라이드",
+        "플리트스트리트",
+        "숨은명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/St_Bride%27s_Church%2C_London_-_Diliff.jpg/960px-St_Bride%27s_Church%2C_London_-_Diliff.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:32:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-neasden-temple",
+      "title": "니즈던 힌두 사원 (BAPS Shri Swaminarayan Mandir)",
+      "subtitle": "대리석 조각으로 지은 영국의 전통 힌두 사원",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/bapsshriswaminarayanmandir/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "니즈던",
+      "address": "105-119 Brentfield Road, London NW10 8LD",
+      "lat": 51.54738,
+      "lng": -0.26175,
+      "summary": [
+        "불가리아산 석회암과 이탈리아 대리석을 인도에서 조각해 조립한 전통 힌두 사원",
+        "내부 천장과 기둥을 가득 채운 정교한 대리석 조각이 압도적",
+        "런던 중심에서 벗어난 곳이지만 일부러 찾아갈 가치가 있는 이색 명소"
+      ],
+      "highlights": [
+        "대리석 조각 천장",
+        "힌두교 전시관",
+        "사원 내 채식 상점"
+      ],
+      "tips": "무료 입장이며 어깨와 무릎을 가리는 복장이 필요합니다. 사원 내부는 촬영 금지입니다.",
+      "priceRange": "무료",
+      "tags": [
+        "니즈던템플",
+        "힌두사원",
+        "이색명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/London_Temple.jpg/960px-London_Temple.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:33:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-fulham-palace",
+      "title": "풀럼 팰리스 (Fulham Palace)",
+      "subtitle": "템스강변 주교의 옛 저택과 담장 정원",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/fulhampalace/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "풀럼",
+      "address": "Bishop's Avenue, London SW6 6EA",
+      "lat": 51.47038,
+      "lng": -0.21537,
+      "summary": [
+        "1,000년 넘게 런던 주교의 거처였던 튜더 양식 저택",
+        "담장 정원과 등나무 아치가 봄에 특히 아름다움",
+        "비숍스 파크를 지나 템스강 산책로로 이어지는 한적한 코스"
+      ],
+      "highlights": [
+        "월드 가든 등나무",
+        "튜더 안뜰",
+        "드로잉 룸 카페"
+      ],
+      "tips": "저택 박물관과 정원은 무료로 개방되는 곳이 많습니다. 카페는 주말에 붐빕니다.",
+      "priceRange": "무료",
+      "tags": [
+        "풀럼팰리스",
+        "정원",
+        "템스강산책"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Fulham_Palace.jpg/960px-Fulham_Palace.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:34:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-sutton-house",
+      "title": "서튼 하우스 (Sutton House)",
+      "subtitle": "해크니에 남은 튜더 시대 저택",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/suttonhouse/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "해크니",
+      "address": "2-4 Homerton High Street, London E9 6JQ",
+      "lat": 51.54846,
+      "lng": -0.05045,
+      "summary": [
+        "1535년 헨리 8세의 신하가 지은 동런던에서 가장 오래된 주택 중 하나",
+        "튜더 시대 목재 패널 방부터 1980년대 점거 시절 벽화까지 시대별 흔적이 공존",
+        "내셔널 트러스트가 운영하는 조용한 동네 명소"
+      ],
+      "highlights": [
+        "튜더 리넨폴드 패널 방",
+        "시대별 방 구성",
+        "안뜰 카페"
+      ],
+      "tips": "개방 요일이 제한적이니 내셔널 트러스트 사이트를 확인하세요.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "서튼하우스",
+        "튜더",
+        "해크니"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Sutton_House_in_Hackney_Exterior.jpg/960px-Sutton_House_in_Hackney_Exterior.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:35:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-charterhouse",
+      "title": "차터하우스 (The Charterhouse)",
+      "subtitle": "600년 역사의 수도원이 숨은 도심 광장",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/thecharterhouse/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "클러큰웰",
+      "address": "Charterhouse Square, London",
+      "lat": 51.52146,
+      "lng": -0.09978,
+      "summary": [
+        "14세기 수도원으로 시작해 튜더 저택, 자선 양로원으로 이어진 600년 역사의 건물",
+        "무료 박물관에서 흑사병 시대부터의 이야기를 전시",
+        "바비칸·스미스필드 마켓 근처 조용한 광장 산책 포인트"
+      ],
+      "highlights": [
+        "무료 박물관",
+        "가이드 투어",
+        "차터하우스 광장"
+      ],
+      "tips": "박물관은 무료, 내부 가이드 투어는 유료 예약제입니다.",
+      "priceRange": "무료 (투어 유료)",
+      "tags": [
+        "차터하우스",
+        "클러큰웰",
+        "숨은명소"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/London_Charterhouse_-_Entrance_from_Charterhouse_Square.jpg/960px-London_Charterhouse_-_Entrance_from_Charterhouse_Square.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:36:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-bar-italia",
+      "title": "바 이탈리아 (Bar Italia)",
+      "subtitle": "1949년부터 소호의 밤을 지켜온 에스프레소 바",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Bar%20Italia",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "22 Frith Street, London",
+      "lat": 51.51342,
+      "lng": -0.13124,
+      "summary": [
+        "1949년 문을 연 소호의 전설적인 이탈리안 에스프레소 바",
+        "빨간 네온사인 아래 바 카운터에서 마시는 에스프레소와 카푸치노가 시그니처",
+        "늦은 밤까지 열어 공연·클럽 후 들르는 런던 사람들의 단골"
+      ],
+      "highlights": [
+        "에스프레소",
+        "카푸치노",
+        "파니니"
+      ],
+      "tips": "테라스 자리는 사람 구경하기 좋지만 금방 찹니다. 밤늦게 가도 분위기가 살아 있습니다.",
+      "priceRange": "£3 ~ £12",
+      "tags": [
+        "소호카페",
+        "에스프레소바",
+        "노포"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:00:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-quo-vadis",
+      "title": "쿠오 바디스 (Quo Vadis)",
+      "subtitle": "1926년부터 이어진 딘 스트리트의 클래식 브리티시 다이닝",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Quo%20Vadis",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "26-29 Dean Street, London W1D 3LL",
+      "lat": 51.51404,
+      "lng": -0.13258,
+      "summary": [
+        "1926년 개업한 소호의 상징적인 레스토랑으로 셰프 제레미 리가 이끄는 브리티시 요리",
+        "훈제 장어 샌드위치가 시그니처로 꼽힘",
+        "스테인드글라스 창과 꽃 장식이 있는 우아한 다이닝 룸"
+      ],
+      "highlights": [
+        "훈제 장어 샌드위치",
+        "제철 파이",
+        "푸딩"
+      ],
+      "tips": "디너는 예약 권장, 프리시어터(공연 전) 세트가 있는지 확인해 보세요.",
+      "priceRange": "£30 ~ £70",
+      "tags": [
+        "소호맛집",
+        "브리티시요리",
+        "노포레스토랑"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:01:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-bocca-di-lupo",
+      "title": "보카 디 루포 (Bocca di Lupo)",
+      "subtitle": "이탈리아 각 지방 요리를 작은 접시로 맛보는 곳",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Bocca%20di%20Lupo",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "12 Archer Street, London",
+      "lat": 51.51172,
+      "lng": -0.13403,
+      "summary": [
+        "이탈리아 각 지역 요리를 작은 접시·큰 접시로 골라 먹는 소호 대표 이탈리안",
+        "메뉴마다 어느 지방 요리인지 표시돼 있어 골라 먹는 재미",
+        "맞은편 자매 젤라테리아 젤루포에서 디저트로 마무리"
+      ],
+      "highlights": [
+        "지방별 파스타",
+        "생선 크루도",
+        "제철 리소토"
+      ],
+      "tips": "바 카운터 좌석은 셰프가 요리하는 모습을 볼 수 있어 인기입니다. 예약 권장.",
+      "priceRange": "£30 ~ £60",
+      "tags": [
+        "소호맛집",
+        "이탈리안",
+        "파스타"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:02:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-mildreds-soho",
+      "title": "밀드레즈 소호 (Mildreds Soho)",
+      "subtitle": "1988년부터 사랑받은 런던 채식 레스토랑",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Mildreds%20Soho",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "45 Lexington Street, London W1F 9AN",
+      "lat": 51.51303,
+      "lng": -0.13639,
+      "summary": [
+        "1988년 소호에서 시작한 런던 대표 채식·비건 레스토랑",
+        "세계 각국 요리에서 영감을 받은 다채로운 채식 메뉴",
+        "채식주의자가 아니어도 만족도가 높은 캐주얼 레스토랑"
+      ],
+      "highlights": [
+        "비건 버거",
+        "커리",
+        "비건 디저트"
+      ],
+      "tips": "리버티 백화점·카나비 스트리트 쇼핑 중 들르기 좋습니다.",
+      "priceRange": "£15 ~ £30",
+      "tags": [
+        "채식맛집",
+        "비건",
+        "소호"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:03:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-barshu",
+      "title": "바슈 (Barshu)",
+      "subtitle": "런던에서 손꼽히는 정통 쓰촨 요리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Barshu",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "28 Frith Street, London W1D 5LF",
+      "lat": 51.51319,
+      "lng": -0.13123,
+      "summary": [
+        "얼얼한 마라 맛을 제대로 살린 정통 쓰촨 요리로 유명",
+        "쓰촨 요리 전문가 푸시아 던롭이 메뉴 자문에 참여한 것으로 알려짐",
+        "붉은 등과 목조 장식의 중국풍 인테리어"
+      ],
+      "highlights": [
+        "마파두부",
+        "수이주위(水煮鱼)",
+        "단단면"
+      ],
+      "tips": "매운 정도가 상당합니다. 여럿이 가서 나눠 먹는 걸 추천합니다.",
+      "priceRange": "£20 ~ £45",
+      "tags": [
+        "쓰촨요리",
+        "소호맛집",
+        "중식"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:04:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-maison-bertaux",
+      "title": "메종 베르토 (Maison Bertaux)",
+      "subtitle": "1871년 문을 연 런던 최고(最古)의 파티세리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Maison%20Bertaux",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "28 Greek Street, London W1D 5DQ",
+      "lat": 51.51332,
+      "lng": -0.1302,
+      "summary": [
+        "1871년 개업한 런던에서 가장 오래된 프렌치 파티세리",
+        "파란 차양과 아기자기한 내부가 빈티지 감성 그대로",
+        "생크림 듬뿍 올린 케이크와 에클레어가 대표 메뉴"
+      ],
+      "highlights": [
+        "에클레어",
+        "생크림 딸기 케이크",
+        "크루아상"
+      ],
+      "tips": "좌석이 좁아 2층이나 테라스를 노려 보세요. 현금·카드 결제 방식은 현장 확인.",
+      "priceRange": "£4 ~ £12",
+      "tags": [
+        "소호디저트",
+        "노포빵집",
+        "파티세리"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:05:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-bentleys",
+      "title": "벤틀리스 오이스터 바 & 그릴 (Bentley's Oyster Bar & Grill)",
+      "subtitle": "1916년부터 이어진 피카딜리 굴 전문점",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Bentley%27s%20Oyster%20Bar%20%26%20Grill",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "피카딜리",
+      "address": "11-15 Swallow Street, London W1B 4DG",
+      "lat": 51.50973,
+      "lng": -0.13774,
+      "summary": [
+        "1916년 문을 연 런던 대표 굴·해산물 레스토랑",
+        "셰프 리처드 코리건이 이끄는 클래식 브리티시 해산물 요리",
+        "1층 오이스터 바에서 굴 몇 개와 와인 한 잔으로 가볍게 즐기기 좋음"
+      ],
+      "highlights": [
+        "생굴",
+        "피시 파이",
+        "도버 솔"
+      ],
+      "tips": "오이스터 바 카운터는 예약 없이도 앉을 수 있는 경우가 많습니다.",
+      "priceRange": "£30 ~ £80",
+      "tags": [
+        "굴맛집",
+        "해산물",
+        "피카딜리"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:06:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-j-sheekey",
+      "title": "제이 시키 (J Sheekey)",
+      "subtitle": "극장가 한복판의 클래식 해산물 레스토랑",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20J%20Sheekey",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "28-32 St Martin's Court, London WC2N 4AL",
+      "lat": 51.51092,
+      "lng": -0.1277,
+      "summary": [
+        "19세기 말부터 웨스트엔드 극장가를 지켜온 해산물 레스토랑",
+        "배우 사진이 걸린 우드 패널 인테리어가 클래식한 분위기",
+        "시그니처 피시 파이는 꼭 먹어봐야 할 메뉴"
+      ],
+      "highlights": [
+        "피시 파이",
+        "생굴",
+        "도버 솔"
+      ],
+      "tips": "공연 전후로 붐비니 예약 필수입니다. 옆 아틀란틱 바는 비교적 캐주얼합니다.",
+      "priceRange": "£35 ~ £80",
+      "tags": [
+        "해산물맛집",
+        "코벤트가든",
+        "피시파이"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:07:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-sabor",
+      "title": "사보르 (Sabor)",
+      "subtitle": "카운터에서 즐기는 정통 스페인 타파스",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Sabor",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "35 Heddon Street, London",
+      "lat": 51.51139,
+      "lng": -0.13967,
+      "summary": [
+        "셰프 니에베스 바라간이 이끄는 정통 스페인 레스토랑",
+        "1층 카운터에서 바로 만들어주는 타파스와 해산물이 인기",
+        "2층 아사도르에서는 갈리시아식 문어와 화덕구이 요리"
+      ],
+      "highlights": [
+        "갈리시아식 문어",
+        "크로케타",
+        "젖먹이 돼지구이"
+      ],
+      "tips": "1층 카운터는 워크인 위주라 오픈 시간에 맞춰 가면 대기가 짧습니다.",
+      "priceRange": "£30 ~ £70",
+      "tags": [
+        "스페인요리",
+        "타파스",
+        "메이페어"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:08:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-mandarin-kitchen",
+      "title": "만다린 키친 (Mandarin Kitchen)",
+      "subtitle": "랍스터 누들로 유명한 베이스워터 광둥 요리점",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Mandarin%20Kitchen",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "베이스워터",
+      "address": "14-16 Queensway, London W2 3RX",
+      "lat": 51.5108,
+      "lng": -0.1869,
+      "summary": [
+        "오래전부터 런던 최고의 랍스터 누들로 이름난 광둥 요리점",
+        "생강·쪽파로 볶은 랍스터에 에그 누들을 곁들인 메뉴가 시그니처",
+        "하이드 파크·켄싱턴 가든 북쪽 베이스워터에 위치"
+      ],
+      "highlights": [
+        "생강 쪽파 랍스터 누들",
+        "해산물 요리"
+      ],
+      "tips": "랍스터는 시가라 주문 전 가격을 확인하세요. 주말 저녁엔 예약 추천.",
+      "priceRange": "£30 ~ £60",
+      "tags": [
+        "랍스터누들",
+        "광둥요리",
+        "베이스워터"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:09:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-murger-han",
+      "title": "머거 한 (Murger Han)",
+      "subtitle": "시안식 러우자모와 뱡뱡면 전문점",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Murger%20Han",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "유스턴",
+      "address": "62 Eversholt Street, London NW1 1DA",
+      "lat": 51.52948,
+      "lng": -0.13288,
+      "summary": [
+        "중국 시안(西安) 길거리 음식을 전문으로 하는 캐주얼 식당",
+        "중국식 햄버거 러우자모(肉夹馍)와 넓적한 뱡뱡면이 대표",
+        "유스턴역 바로 옆이라 기차 타기 전 한 끼로 좋음"
+      ],
+      "highlights": [
+        "러우자모",
+        "뱡뱡면",
+        "량피(凉皮)"
+      ],
+      "tips": "양이 넉넉하고 가격이 합리적입니다. 피크 시간엔 잠시 대기가 있습니다.",
+      "priceRange": "£10 ~ £20",
+      "tags": [
+        "시안요리",
+        "유스턴맛집",
+        "중식"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:10:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-smoking-goat",
+      "title": "스모킹 고트 (Smoking Goat)",
+      "subtitle": "숯불 향 가득한 태국 술집 요리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Smoking%20Goat",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "쇼디치",
+      "address": "64 Shoreditch High Street, London E1 6JJ",
+      "lat": 51.52423,
+      "lng": -0.07691,
+      "summary": [
+        "태국 방콕 골목 술집에서 영감을 받은 숯불구이 요리 전문점",
+        "피시소스 칠리 윙과 숯불 고기 요리가 대표",
+        "어두운 조명과 시끌벅적한 분위기의 쇼디치 핫플"
+      ],
+      "highlights": [
+        "피시소스 윙",
+        "숯불 돼지 목살",
+        "태국식 샐러드"
+      ],
+      "tips": "매운 요리가 많고 공유 접시 스타일이라 2~4명이 가기 좋습니다.",
+      "priceRange": "£25 ~ £45",
+      "tags": [
+        "태국요리",
+        "쇼디치맛집",
+        "숯불구이"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:11:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-clove-club",
+      "title": "더 클로브 클럽 (The Clove Club)",
+      "subtitle": "쇼디치 타운홀 안 미쉐린 테이스팅 메뉴",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Clove%20Club",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "쇼디치",
+      "address": "Shoreditch Town Hall, 380 Old Street, London EC1V 9LT",
+      "lat": 51.52708,
+      "lng": -0.07916,
+      "summary": [
+        "옛 쇼디치 타운홀 건물에 자리한 모던 브리티시 파인다이닝",
+        "제철 영국 식재료로 구성한 테이스팅 메뉴",
+        "솔잎 소금을 곁들인 버터밀크 치킨이 시그니처 스낵"
+      ],
+      "highlights": [
+        "테이스팅 메뉴",
+        "버터밀크 프라이드치킨",
+        "와인 페어링"
+      ],
+      "tips": "예약이 일찍 마감되므로 몇 주 전 예약을 권장합니다.",
+      "priceRange": "£150 이상 (테이스팅 메뉴)",
+      "tags": [
+        "파인다이닝",
+        "미쉐린",
+        "쇼디치"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:12:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-brawn",
+      "title": "브론 (Brawn)",
+      "subtitle": "콜롬비아 로드의 내추럴 와인 비스트로",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Brawn",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "베스널 그린",
+      "address": "49 Columbia Road, London E2 7RG",
+      "lat": 51.52893,
+      "lng": -0.07026,
+      "summary": [
+        "콜롬비아 로드 꽃시장 거리의 유럽풍 비스트로",
+        "제철 재료로 만든 소박하지만 깊은 맛의 요리와 내추럴 와인 리스트",
+        "미쉐린 가이드에도 소개된 동네 맛집"
+      ],
+      "highlights": [
+        "제철 파스타",
+        "샤퀴트리",
+        "내추럴 와인"
+      ],
+      "tips": "영업일·시간이 제한적이니 방문 전 확인하세요. 일요일 꽃시장과는 영업 여부를 꼭 체크.",
+      "priceRange": "£30 ~ £60",
+      "tags": [
+        "콜롬비아로드",
+        "내추럴와인",
+        "비스트로"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:13:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-rochelle-canteen",
+      "title": "로셸 캔틴 (Rochelle Canteen)",
+      "subtitle": "옛 학교 자전거 창고 안 숨은 브리티시 캔틴",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Rochelle%20Canteen",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "쇼디치",
+      "address": "Arnold Circus, London",
+      "lat": 51.52562,
+      "lng": -0.07417,
+      "summary": [
+        "빅토리아 시대 학교 담장 안 옛 자전거 창고를 개조한 숨은 레스토랑",
+        "마고 헨더슨이 이끄는 제철 브리티시 가정식",
+        "입구 벨을 눌러 들어가는 비밀스러운 분위기"
+      ],
+      "highlights": [
+        "제철 파이",
+        "로스트 요리",
+        "브리티시 푸딩"
+      ],
+      "tips": "찾기 어려우니 아놀드 서커스 원형 공원을 기준으로 가세요. 예약 권장.",
+      "priceRange": "£30 ~ £55",
+      "tags": [
+        "숨은맛집",
+        "브리티시요리",
+        "쇼디치"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:14:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-violet-bakery",
+      "title": "바이올렛 (Violet)",
+      "subtitle": "해리 왕자 웨딩 케이크를 만든 해크니 베이커리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Violet",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "해크니",
+      "address": "47 Wilton Way, London E8 3ED",
+      "lat": 51.54548,
+      "lng": -0.06412,
+      "summary": [
+        "2018년 해리 왕자·메건 마클의 웨딩 케이크를 만든 클레어 프탁의 베이커리",
+        "제철 과일을 올린 컵케이크와 레이어 케이크가 대표",
+        "해크니 주택가 골목의 작은 카페"
+      ],
+      "highlights": [
+        "컵케이크",
+        "제철 과일 케이크",
+        "쿠키"
+      ],
+      "tips": "규모가 작아 테이크아웃이 편합니다. 런던 필즈 공원 피크닉과 함께하세요.",
+      "priceRange": "£4 ~ £12",
+      "tags": [
+        "해크니카페",
+        "케이크",
+        "베이커리"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:15:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-e-pellicci",
+      "title": "E. 펠리치 (E. Pellicci)",
+      "subtitle": "1900년부터 이어온 아르데코 이탈리안 카페",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20E.%20Pellicci",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "베스널 그린",
+      "address": "332 Bethnal Green Road, London E2 0AG",
+      "lat": 51.5265,
+      "lng": -0.06338,
+      "summary": [
+        "1900년부터 한 가족이 운영해 온 동런던 전설의 '캐프(caff)'",
+        "보호건축물로 지정된 아르데코 목재 인테리어",
+        "잉글리시 브렉퍼스트와 이탈리안 가정식을 함께 판매"
+      ],
+      "highlights": [
+        "풀 잉글리시 브렉퍼스트",
+        "라자냐",
+        "부블 앤 스퀵"
+      ],
+      "tips": "영업 시간이 오전~오후로 짧고 일요일 휴무인 경우가 많습니다.",
+      "priceRange": "£8 ~ £18",
+      "tags": [
+        "노포카페",
+        "잉글리시브렉퍼스트",
+        "베스널그린"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:16:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-tayyabs",
+      "title": "타이얍스 (Tayyabs)",
+      "subtitle": "1972년부터 줄 서는 화이트채플 펀자브 요리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Tayyabs",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "화이트채플",
+      "address": "83-89 Fieldgate Street, London E1 1JU",
+      "lat": 51.51727,
+      "lng": -0.06346,
+      "summary": [
+        "1972년 문을 연 동런던 대표 펀자브·파키스탄 요리점",
+        "지글지글 철판에 나오는 양갈비가 시그니처",
+        "주류 반입(BYOB)이 가능한 것으로 유명"
+      ],
+      "highlights": [
+        "양갈비",
+        "치킨 티카",
+        "난"
+      ],
+      "tips": "예약을 해도 대기가 생길 만큼 붐빕니다. BYOB 정책은 방문 전 확인하세요.",
+      "priceRange": "£15 ~ £30",
+      "tags": [
+        "파키스탄요리",
+        "양갈비",
+        "화이트채플"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:17:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-gunpowder",
+      "title": "건파우더 스피탈필즈 (Gunpowder Spitalfields)",
+      "subtitle": "작은 공간의 인도 가정식 스몰 플레이트",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Gunpowder%20Spitalfields",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "스피탈필즈",
+      "address": "11 White's Row, London E1 7NF",
+      "lat": 51.51828,
+      "lng": -0.07478,
+      "summary": [
+        "인도 가정식에서 영감을 받은 스몰 플레이트 레스토랑",
+        "부드러운 양갈비와 사슴고기 도넛 같은 창의적인 메뉴",
+        "좁고 아늑한 공간이라 분위기가 활기참"
+      ],
+      "highlights": [
+        "양갈비",
+        "사슴고기 도넛",
+        "인도식 디저트"
+      ],
+      "tips": "좌석이 적어 예약을 권장합니다. 스피탈필즈 마켓 구경과 함께 들르세요.",
+      "priceRange": "£25 ~ £45",
+      "tags": [
+        "인도요리",
+        "스피탈필즈",
+        "스몰플레이트"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:18:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-moro",
+      "title": "모로 (Moro)",
+      "subtitle": "엑스머스 마켓의 스페인·북아프리카 요리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Moro",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "클러큰웰",
+      "address": "34-36 Exmouth Market, London EC1R 4QE",
+      "lat": 51.52584,
+      "lng": -0.109,
+      "summary": [
+        "1997년 문을 연 스페인·북아프리카 요리 레스토랑",
+        "장작 오븐과 숯불에 구운 고기·생선 요리가 대표",
+        "보행자 거리 엑스머스 마켓의 활기찬 분위기"
+      ],
+      "highlights": [
+        "숯불구이 요리",
+        "요거트 케이크",
+        "셰리 와인"
+      ],
+      "tips": "옆 자매 타파스 바 모리토도 함께 알아두면 좋습니다.",
+      "priceRange": "£35 ~ £60",
+      "tags": [
+        "스페인요리",
+        "엑스머스마켓",
+        "클러큰웰"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:19:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-quality-chop-house",
+      "title": "퀄리티 찹 하우스 (The Quality Chop House)",
+      "subtitle": "빅토리아 시대 부스석에서 먹는 브리티시 요리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Quality%20Chop%20House",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "클러큰웰",
+      "address": "88-94 Farringdon Road, London EC1R 3EA",
+      "lat": 51.52477,
+      "lng": -0.11005,
+      "summary": [
+        "빅토리아 시대 '노동자를 위한 식당'이었던 건물의 원목 부스석을 그대로 유지",
+        "겹겹이 구워낸 콩피 감자가 대표 사이드 메뉴",
+        "옆 정육점·와인숍도 함께 운영"
+      ],
+      "highlights": [
+        "콩피 감자",
+        "스테이크",
+        "제철 브리티시 요리"
+      ],
+      "tips": "콩피 감자는 꼭 주문하세요. 저녁은 예약 권장.",
+      "priceRange": "£40 ~ £80",
+      "tags": [
+        "브리티시요리",
+        "클러큰웰",
+        "스테이크"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:20:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-noble-rot",
+      "title": "노블 롯 (Noble Rot)",
+      "subtitle": "램스 콘딧 스트리트의 와인 바 & 레스토랑",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Noble%20Rot",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "블룸즈버리",
+      "address": "51 Lamb's Conduit Street, London WC1N 3NB",
+      "lat": 51.52189,
+      "lng": -0.11866,
+      "summary": [
+        "와인 매거진 'Noble Rot'의 창립자들이 운영하는 와인 바 & 레스토랑",
+        "방대한 와인 리스트와 잔 와인 선택지가 강점",
+        "조지 왕조 시대 건물의 클래식하고 아늑한 분위기"
+      ],
+      "highlights": [
+        "잔 와인",
+        "제철 유럽 요리",
+        "치즈"
+      ],
+      "tips": "와인 바 좌석은 가볍게 한잔하기 좋습니다.",
+      "priceRange": "£40 ~ £90",
+      "tags": [
+        "와인바",
+        "블룸즈버리",
+        "레스토랑"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:21:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-sweetings",
+      "title": "스위팅스 (Sweetings)",
+      "subtitle": "1889년부터 평일 점심만 여는 시티 해산물 노포",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Sweetings",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "39 Queen Victoria Street, London EC4N 4SF",
+      "lat": 51.5124,
+      "lng": -0.09277,
+      "summary": [
+        "1889년부터 이어져 온 시티 오브 런던의 전통 해산물 식당",
+        "평일 점심에만 영업하는 금융가 직장인들의 오랜 단골집",
+        "예약 없이 카운터·공용 테이블에 앉는 옛 방식 그대로"
+      ],
+      "highlights": [
+        "피시 앤 칩스",
+        "훈제 연어",
+        "블랙 벨벳(기네스+샴페인)"
+      ],
+      "tips": "평일 점심만 영업하니 시간 확인이 필수입니다. 오픈 직후에 가면 수월합니다.",
+      "priceRange": "£30 ~ £60",
+      "tags": [
+        "노포",
+        "해산물",
+        "시티오브런던"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:22:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-gordons-wine-bar",
+      "title": "고든스 와인 바 (Gordon's Wine Bar)",
+      "subtitle": "1890년 문을 연 런던 최고(最古)의 와인 바",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Gordon%27s%20Wine%20Bar",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "47 Villiers Street, London WC2N 6NE",
+      "lat": 51.50792,
+      "lng": -0.12331,
+      "summary": [
+        "1890년 개업한 런던에서 가장 오래된 와인 바로 알려진 곳",
+        "촛불이 켜진 동굴 같은 지하 아치 공간이 압도적인 분위기",
+        "여름엔 임뱅크먼트 가든 옆 야외 테라스가 인기"
+      ],
+      "highlights": [
+        "와인 & 셰리",
+        "치즈 플레이트",
+        "포트 와인"
+      ],
+      "tips": "예약을 받지 않아 퇴근 시간 전후로 자리 잡기가 어렵습니다. 이른 저녁을 노리세요.",
+      "priceRange": "£10 ~ £30",
+      "tags": [
+        "와인바",
+        "노포",
+        "임뱅크먼트"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:23:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-regency-cafe",
+      "title": "리전시 카페 (Regency Cafe)",
+      "subtitle": "1946년 문을 연 아르데코 잉글리시 브렉퍼스트 카페",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Regency%20Cafe",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "17-19 Regency Street, London SW1P 4BY",
+      "lat": 51.494,
+      "lng": -0.13209,
+      "summary": [
+        "1946년부터 영업 중인 웨스트민스터의 클래식 '캐프'",
+        "검은 타일 외관과 체크무늬 커튼이 영화 촬영지로도 쓰인 레트로 분위기",
+        "주문하면 큰 소리로 이름을 불러주는 정겨운 방식"
+      ],
+      "highlights": [
+        "풀 잉글리시 브렉퍼스트",
+        "베이컨 버티",
+        "블랙 푸딩"
+      ],
+      "tips": "영업 시간이 짧고 주말 휴무일이 있으니 확인하세요. 현금·카드 여부도 체크.",
+      "priceRange": "£6 ~ £15",
+      "tags": [
+        "잉글리시브렉퍼스트",
+        "노포카페",
+        "웨스트민스터"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:24:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-paul-rothe",
+      "title": "폴 로테 & 선 (Paul Rothe & Son)",
+      "subtitle": "1900년부터 가족이 운영하는 메릴본 델리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Paul%20Rothe%20%26%20Son",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "35 Marylebone Lane, London W1U 2NN",
+      "lat": 51.51685,
+      "lng": -0.15077,
+      "summary": [
+        "1900년 개업해 4대째 가족이 운영하는 메릴본의 노포 델리",
+        "선반 가득한 잼·피클과 즉석 샌드위치가 정겨운 곳",
+        "옥스퍼드 스트리트 바로 뒤 조용한 골목의 숨은 맛집"
+      ],
+      "highlights": [
+        "즉석 샌드위치",
+        "수프",
+        "영국식 잼·처트니"
+      ],
+      "tips": "점심 시간 위주 영업이며 주말 휴무가 있으니 확인하세요.",
+      "priceRange": "£5 ~ £12",
+      "tags": [
+        "노포델리",
+        "메릴본",
+        "샌드위치"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:25:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-m-manze",
+      "title": "M. 만지 (M. Manze)",
+      "subtitle": "1902년부터 이어온 런던 전통 파이 앤 매시",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20M.%20Manze",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "버몬지",
+      "address": "87 Tower Bridge Road, London SE1 4TW",
+      "lat": 51.49634,
+      "lng": -0.08275,
+      "summary": [
+        "1902년 문을 연 런던에서 가장 오래된 파이 앤 매시 가게 중 하나",
+        "녹색 타일과 대리석 테이블의 옛 인테리어가 그대로 보존",
+        "다진 고기 파이, 으깬 감자, 파슬리 소스 '리커'의 런던 노동자 음식"
+      ],
+      "highlights": [
+        "파이 앤 매시",
+        "리커 소스",
+        "젤리 장어"
+      ],
+      "tips": "양이 많고 가격이 저렴합니다. 영업 시간이 짧은 편이니 확인 후 방문하세요.",
+      "priceRange": "£5 ~ £12",
+      "tags": [
+        "파이앤매시",
+        "노포",
+        "런던전통음식"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:26:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-jose-bermondsey",
+      "title": "호세 (José)",
+      "subtitle": "버몬지 스트리트의 스탠딩 타파스 바",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Jos%C3%A9",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "버몬지",
+      "address": "104 Bermondsey Street, London SE1 3UB",
+      "lat": 51.50061,
+      "lng": -0.0819,
+      "summary": [
+        "스페인 셰프 호세 피사로의 작은 셰리·타파스 바",
+        "선 채로 셰리 한 잔과 타파스를 즐기는 스페인 바 분위기",
+        "버몬지 스트리트 갤러리·바 산책과 함께하기 좋음"
+      ],
+      "highlights": [
+        "하몬",
+        "파드론 고추",
+        "셰리"
+      ],
+      "tips": "예약을 받지 않아 저녁엔 대기가 생깁니다. 이른 시간 방문 추천.",
+      "priceRange": "£20 ~ £40",
+      "tags": [
+        "타파스",
+        "버몬지",
+        "스페인요리"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:27:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-rasa-n16",
+      "title": "라사 (Rasa)",
+      "subtitle": "분홍 외관의 케랄라 채식 레스토랑",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Rasa",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "스토크 뉴잉턴",
+      "address": "55 Stoke Newington Church Street, London N16 0AR",
+      "lat": 51.56208,
+      "lng": -0.07637,
+      "summary": [
+        "남인도 케랄라 지방의 채식 요리를 선보이는 스토크 뉴잉턴의 터줏대감",
+        "눈에 띄는 핫핑크 외관이 포토 포인트",
+        "도사와 코코넛 커리 등 순한 향신료 요리"
+      ],
+      "highlights": [
+        "마살라 도사",
+        "케랄라 커리",
+        "파파덤 & 처트니"
+      ],
+      "tips": "채식 전문이지만 맛이 풍부해 누구나 만족하는 편입니다.",
+      "priceRange": "£15 ~ £30",
+      "tags": [
+        "케랄라요리",
+        "채식",
+        "스토크뉴잉턴"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:28:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-silk-road",
+      "title": "실크 로드 (Silk Road)",
+      "subtitle": "캠버웰의 신장(新疆) 요리 맛집",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Silk%20Road",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "캠버웰",
+      "address": "49 Camberwell Church Street, London SE5 8TR",
+      "lat": 51.47388,
+      "lng": -0.08928,
+      "summary": [
+        "중국 서북부 신장 지역 요리를 전문으로 하는 캐주얼 식당",
+        "커민 향 가득한 양꼬치와 큼직한 다판지(大盘鸡)가 대표",
+        "가성비가 좋아 현지 학생·주민 단골이 많음"
+      ],
+      "highlights": [
+        "양꼬치",
+        "다판지",
+        "수타면"
+      ],
+      "tips": "매장이 작고 공용 테이블입니다. 현금·카드 결제 여부를 확인하세요.",
+      "priceRange": "£10 ~ £25",
+      "tags": [
+        "신장요리",
+        "양꼬치",
+        "캠버웰"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:29:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-brutto",
+      "title": "브루토 (Brutto)",
+      "subtitle": "피렌체 트라토리아를 옮겨온 패링던 이탈리안",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Brutto",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "클러큰웰",
+      "address": "35-37 Greenhill Rents, London EC1M 6BN",
+      "lat": 51.5198,
+      "lng": -0.10242,
+      "summary": [
+        "피렌체 스타일 트라토리아를 재현한 패링던의 이탈리안 레스토랑",
+        "체크무늬 테이블보와 저렴한 네그로니로 유명",
+        "티본 스테이크 '비스테카 알라 피오렌티나'가 메인"
+      ],
+      "highlights": [
+        "비스테카 알라 피오렌티나",
+        "네그로니",
+        "토스카나 파스타"
+      ],
+      "tips": "인기가 많아 예약이 빨리 찹니다. 스미스필드 마켓 근처입니다.",
+      "priceRange": "£30 ~ £60",
+      "tags": [
+        "이탈리안",
+        "패링던",
+        "트라토리아"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:30:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-andrew-edmunds",
+      "title": "앤드루 에드먼즈 (Andrew Edmunds)",
+      "subtitle": "촛불이 켜진 소호 타운하우스 비스트로",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Andrew%20Edmunds",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "46 Lexington Street, London W1F 0LP",
+      "lat": 51.51313,
+      "lng": -0.1362,
+      "summary": [
+        "1985년 문을 연 소호 타운하우스 속 촛불 비스트로",
+        "매일 바뀌는 손글씨 메뉴의 모던 유러피언 요리",
+        "합리적인 가격의 와인 리스트로 데이트 장소로 유명"
+      ],
+      "highlights": [
+        "데일리 메뉴",
+        "와인 리스트"
+      ],
+      "tips": "테이블이 작고 아늑해 2인 방문에 좋습니다. 예약 권장.",
+      "priceRange": "£30 ~ £60",
+      "tags": [
+        "소호맛집",
+        "비스트로",
+        "데이트맛집"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:31:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-berenjak",
+      "title": "베렌작 (Berenjak)",
+      "subtitle": "테헤란 케밥 하우스를 옮겨온 페르시안 레스토랑",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Berenjak",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호",
+      "address": "27 Romilly Street, London W1D 5AL",
+      "lat": 51.51301,
+      "lng": -0.13077,
+      "summary": [
+        "테헤란 골목 케밥 하우스에서 영감을 받은 페르시안 레스토랑",
+        "화덕에서 바로 구운 빵과 숯불 케밥이 대표",
+        "오픈 키친 카운터석에서 요리 과정을 볼 수 있음"
+      ],
+      "highlights": [
+        "쿠비데 케밥",
+        "화덕 빵",
+        "페르시안 딥"
+      ],
+      "tips": "카운터석은 예약 없이도 앉을 수 있는 경우가 있습니다.",
+      "priceRange": "£25 ~ £50",
+      "tags": [
+        "페르시안요리",
+        "케밥",
+        "소호"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:32:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-ciao-bella",
+      "title": "차오 벨라 (Ciao Bella)",
+      "subtitle": "1983년부터 영업한 블룸즈버리 이탈리안 트라토리아",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Ciao%20Bella",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "블룸즈버리",
+      "address": "86-90 Lamb's Conduit Street, London WC1N 3LZ",
+      "lat": 51.523,
+      "lng": -0.11898,
+      "summary": [
+        "1983년부터 이어진 정통 올드스쿨 이탈리안 트라토리아",
+        "저녁엔 피아노 연주가 흐르는 활기찬 분위기",
+        "합리적인 가격의 파스타·피자로 단체 모임 장소로 인기"
+      ],
+      "highlights": [
+        "파스타",
+        "피자",
+        "티라미수"
+      ],
+      "tips": "단체석이 많아 여럿이 가기 좋습니다.",
+      "priceRange": "£15 ~ £35",
+      "tags": [
+        "이탈리안",
+        "블룸즈버리",
+        "노포"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:33:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-lahore-kebab-house",
+      "title": "라호르 케밥 하우스 (Lahore Kebab House)",
+      "subtitle": "1972년 문을 연 화이트채플 파키스탄 요리",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Lahore%20Kebab%20House",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "화이트채플",
+      "address": "2-10 Umberston Street, London E1 1PY",
+      "lat": 51.51447,
+      "lng": -0.06314,
+      "summary": [
+        "1972년 개업한 동런던 파키스탄 요리의 원조격 식당",
+        "숯불 양갈비와 시크 케밥, 진한 커리가 인기",
+        "넓은 홀의 소박한 분위기와 저렴한 가격"
+      ],
+      "highlights": [
+        "양갈비",
+        "시크 케밥",
+        "카라히 커리"
+      ],
+      "tips": "주류 반입 가능 여부는 방문 전 확인하세요. 저녁 시간엔 붐빕니다.",
+      "priceRange": "£12 ~ £25",
+      "tags": [
+        "파키스탄요리",
+        "케밥",
+        "화이트채플"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:34:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-cafe-in-the-crypt",
+      "title": "카페 인 더 크립트 (Café in the Crypt)",
+      "subtitle": "트라팔가 광장 교회 지하 납골당 카페",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Caf%C3%A9%20in%20the%20Crypt",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "St Martin-in-the-Fields, Trafalgar Square, London WC2N 4JJ",
+      "lat": 51.50883,
+      "lng": -0.12668,
+      "summary": [
+        "세인트 마틴 인 더 필즈 교회 지하 18세기 벽돌 아치 공간의 카페",
+        "바닥의 옛 묘비 위를 걸으며 식사하는 독특한 분위기",
+        "트라팔가 광장·내셔널 갤러리 관광 중 저렴하게 한 끼"
+      ],
+      "highlights": [
+        "수프 & 샌드위치",
+        "스콘 크림티",
+        "카페테리아 식사"
+      ],
+      "tips": "재즈 공연 등 저녁 이벤트가 열리는 날이 있으니 교회 사이트를 확인하세요.",
+      "priceRange": "£6 ~ £15",
+      "tags": [
+        "이색카페",
+        "트라팔가광장",
+        "교회카페"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:35:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-fryers-delight",
+      "title": "프라이어스 딜라이트 (The Fryer's Delight)",
+      "subtitle": "소고기 기름에 튀기는 홀본의 옛날식 피시 앤 칩스",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Fryer%27s%20Delight",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "홀본",
+      "address": "19 Theobalds Road, London WC1X 8SL",
+      "lat": 51.52037,
+      "lng": -0.11732,
+      "summary": [
+        "오래된 방식 그대로 소고기 기름(비프 드리핑)에 튀기는 피시 앤 칩스",
+        "포마이카 테이블과 레트로 인테리어의 소박한 동네 가게",
+        "관광지 가격이 아닌 현지 가격"
+      ],
+      "highlights": [
+        "대구 피시 앤 칩스",
+        "으깬 완두콩",
+        "피클드 에그"
+      ],
+      "tips": "좌석이 적어 테이크아웃해서 근처 레드 라이언 스퀘어에서 먹어도 좋습니다.",
+      "priceRange": "£8 ~ £15",
+      "tags": [
+        "피시앤칩스",
+        "홀본",
+        "노포"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:36:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-golden-hind",
+      "title": "골든 하인드 (Golden Hind)",
+      "subtitle": "1914년부터 이어온 메릴본 피시 앤 칩스",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Golden%20Hind",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "73 Marylebone Lane, London W1U 2PN",
+      "lat": 51.51799,
+      "lng": -0.15096,
+      "summary": [
+        "1914년 문을 연 메릴본의 오래된 피시 앤 칩스 전문점",
+        "옛 튀김기 장식이 남아 있는 클래식한 내부",
+        "바삭한 튀김옷의 대구·해덕 피시 앤 칩스"
+      ],
+      "highlights": [
+        "해덕 피시 앤 칩스",
+        "피시 케이크",
+        "머쉬 피"
+      ],
+      "tips": "매장 식사도 가능하며 주류 반입 정책은 방문 전 확인하세요.",
+      "priceRange": "£12 ~ £22",
+      "tags": [
+        "피시앤칩스",
+        "메릴본",
+        "노포"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:37:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-song-que",
+      "title": "송 꾸에 카페 (Sông Quê Café)",
+      "subtitle": "킹스랜드 로드 '포 마일'의 베트남 쌀국수 맛집",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20S%C3%B4ng%20Qu%C3%AA%20Caf%C3%A9",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "쇼디치",
+      "address": "134 Kingsland Road, London E2 8DY",
+      "lat": 51.5308,
+      "lng": -0.07694,
+      "summary": [
+        "베트남 식당이 모인 킹스랜드 로드 '포 마일'의 오래된 인기 식당",
+        "진한 소고기 육수의 쌀국수가 대표 메뉴",
+        "넓은 매장과 빠른 서빙, 합리적인 가격"
+      ],
+      "highlights": [
+        "소고기 쌀국수",
+        "분짜",
+        "짜조"
+      ],
+      "tips": "저녁엔 줄이 생기지만 회전이 빠릅니다.",
+      "priceRange": "£10 ~ £20",
+      "tags": [
+        "베트남쌀국수",
+        "쇼디치",
+        "가성비맛집"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:38:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-dr-harris",
+      "title": "D.R. 해리스 (D.R. Harris)",
+      "subtitle": "1790년 창업한 세인트 제임스의 왕실 약국 & 향수점",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20D.R.%20Harris",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "세인트 제임스",
+      "address": "52 Piccadilly, London W1J 0PA",
+      "lat": 51.50834,
+      "lng": -0.13965,
+      "summary": [
+        "1790년 창업한 런던의 유서 깊은 약국 겸 향수·그루밍 브랜드",
+        "왕실 인증(Royal Warrant)을 받은 면도 크림과 아몬드 오일 비누가 스테디셀러",
+        "숙취 해소 토닉 'Pick-Me-Up'으로도 유명"
+      ],
+      "highlights": [
+        "아몬드 오일 비누",
+        "면도 크림",
+        "Pick-Me-Up 토닉"
+      ],
+      "tips": "세인트 제임스 스트리트 본점도 함께 알아두세요. 선물용 비누 세트가 인기입니다.",
+      "priceRange": "£15 ~ £80",
+      "tags": [
+        "영국약국",
+        "그루밍",
+        "왕실인증"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:00:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-taylor-old-bond",
+      "title": "테일러 오브 올드 본드 스트리트 (Taylor of Old Bond Street)",
+      "subtitle": "1854년부터 이어진 저민 스트리트 면도·바버 숍",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Taylor%20of%20Old%20Bond%20Street",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "세인트 제임스",
+      "address": "74 Jermyn Street, London",
+      "lat": 51.50759,
+      "lng": -0.13889,
+      "summary": [
+        "1854년 창업한 영국 전통 면도·그루밍 브랜드의 플래그십",
+        "향별로 고르는 면도 크림과 오드콜로뉴가 대표",
+        "매장 안 바버 숍에서 클래식 웻 셰이브 체험"
+      ],
+      "highlights": [
+        "면도 크림",
+        "웻 셰이브",
+        "오드콜로뉴"
+      ],
+      "tips": "셔츠 숍이 모인 저민 스트리트 쇼핑과 함께 둘러보세요.",
+      "priceRange": "£15 ~ £60",
+      "tags": [
+        "그루밍",
+        "저민스트리트",
+        "바버숍"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:01:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-trumper",
+      "title": "G.F. 트럼퍼 (Geo. F. Trumper)",
+      "subtitle": "1875년부터 메이페어를 지켜온 왕실 바버",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Geo.%20F.%20Trumper",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "9 Curzon Street, London W1J 5HQ",
+      "lat": 51.50704,
+      "lng": -0.1465,
+      "summary": [
+        "1875년 문을 연 메이페어의 전통 바버 숍 겸 향수 브랜드",
+        "마호가니 부스에서 받는 클래식 이발과 웻 셰이브",
+        "라임 향 '엑스트랙트 오브 라임스' 콜로뉴가 시그니처"
+      ],
+      "highlights": [
+        "웻 셰이브",
+        "엑스트랙트 오브 라임스",
+        "면도 브러시"
+      ],
+      "tips": "이발·면도는 예약을 권장합니다.",
+      "priceRange": "£20 ~ £80",
+      "tags": [
+        "바버숍",
+        "메이페어",
+        "그루밍"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:02:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-atkinsons",
+      "title": "앳킨슨스 1799 (Atkinsons 1799)",
+      "subtitle": "벌링턴 아케이드의 클래식 브리티시 향수 부티크",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Atkinsons%201799",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "Burlington Arcade, 51 Piccadilly, London",
+      "lat": 51.50901,
+      "lng": -0.1402,
+      "summary": [
+        "1799년 런던에서 시작한 영국 향수 하우스의 부티크",
+        "잉글리시 라벤더 등 브리티시 감성의 향수 라인",
+        "19세기 쇼핑 아케이드 벌링턴 아케이드 안에 위치"
+      ],
+      "highlights": [
+        "잉글리시 라벤더",
+        "시그니처 향수",
+        "향수 시향"
+      ],
+      "tips": "벌링턴 아케이드에는 다른 향수·뷰티 부티크도 많아 함께 둘러보기 좋습니다.",
+      "priceRange": "£60 ~ £250",
+      "tags": [
+        "영국향수",
+        "벌링턴아케이드",
+        "향수쇼핑"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:03:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-the-refinery",
+      "title": "더 리파이너리 (The Refinery)",
+      "subtitle": "메이페어의 남성 전용 그루밍 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Refinery",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "60 Brook Street, London W1K 5DU",
+      "lat": 51.51296,
+      "lng": -0.14811,
+      "summary": [
+        "남성을 위한 그루밍 전문 스파로 이발·면도·페이셜·마사지를 한 곳에서",
+        "클래식한 메이페어 타운하우스 분위기",
+        "남성 여행객이나 선물용 바우처로 인기"
+      ],
+      "highlights": [
+        "웻 셰이브",
+        "남성 페이셜",
+        "마사지"
+      ],
+      "tips": "트리트먼트는 예약제입니다. 클라리지스 호텔 근처입니다.",
+      "priceRange": "£40 ~ £150",
+      "tags": [
+        "남성그루밍",
+        "메이페어",
+        "스파"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:04:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-espa-corinthia",
+      "title": "ESPA 라이프 앳 코린시아 (ESPA Life at Corinthia)",
+      "subtitle": "코린시아 호텔 지하 4층 규모의 럭셔리 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20ESPA%20Life%20at%20Corinthia",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "웨스트민스터",
+      "address": "Corinthia London, Whitehall Place, London SW1A 2BD",
+      "lat": 51.50653,
+      "lng": -0.1239,
+      "summary": [
+        "코린시아 런던 호텔의 여러 층에 걸친 대형 럭셔리 스파",
+        "수영장·사우나·스팀룸 등 하이드로테라피 시설이 넓게 구성",
+        "영국 스파 브랜드 ESPA 제품을 사용한 트리트먼트"
+      ],
+      "highlights": [
+        "하이드로테라피 시설",
+        "ESPA 시그니처 트리트먼트",
+        "수영장"
+      ],
+      "tips": "트리트먼트 예약 시 시설 이용이 포함되는지 확인하세요.",
+      "priceRange": "£150 이상",
+      "tags": [
+        "럭셔리스파",
+        "호텔스파",
+        "웨스트민스터"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:05:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-mandarin-spa",
+      "title": "더 스파 앳 만다린 오리엔탈 하이드 파크 (The Spa at Mandarin Oriental)",
+      "subtitle": "나이츠브리지 하이드 파크 옆 호텔 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Spa%20at%20Mandarin%20Oriental",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "나이츠브리지",
+      "address": "Mandarin Oriental Hyde Park, 66 Knightsbridge, London SW1X 7LA",
+      "lat": 51.50222,
+      "lng": -0.15999,
+      "summary": [
+        "하이드 파크와 맞닿은 만다린 오리엔탈 호텔의 럭셔리 스파",
+        "동양적인 테라피와 차분한 인테리어로 유명",
+        "스팀룸·바이탈리티 풀 등 프라이빗한 웰니스 시설"
+      ],
+      "highlights": [
+        "시그니처 마사지",
+        "바이탈리티 풀",
+        "페이셜"
+      ],
+      "tips": "해롯·하비 니콜스 쇼핑 후 들르기 좋습니다. 예약 필수.",
+      "priceRange": "£150 이상",
+      "tags": [
+        "호텔스파",
+        "나이츠브리지",
+        "럭셔리스파"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:06:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-bulgari-spa",
+      "title": "불가리 스파 런던 (Bulgari Spa London)",
+      "subtitle": "25m 수영장을 갖춘 나이츠브리지 호텔 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Bulgari%20Spa%20London",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "나이츠브리지",
+      "address": "Bulgari Hotel, 171 Knightsbridge, London SW7 1DW",
+      "lat": 51.50136,
+      "lng": -0.16278,
+      "summary": [
+        "불가리 호텔 지하의 럭셔리 스파",
+        "25m 실내 수영장과 바이탈리티 풀, 하맘 시설",
+        "이탈리안 럭셔리 감성의 세련된 인테리어"
+      ],
+      "highlights": [
+        "25m 실내 수영장",
+        "시그니처 트리트먼트",
+        "하맘"
+      ],
+      "tips": "트리트먼트 예약 시 시설 이용 가능 여부를 함께 확인하세요.",
+      "priceRange": "£150 이상",
+      "tags": [
+        "호텔스파",
+        "불가리",
+        "나이츠브리지"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:07:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-ushvani",
+      "title": "우쉬바니 (Ushvani)",
+      "subtitle": "첼시의 말레이시아식 프라이빗 데이 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Ushvani",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "첼시",
+      "address": "1 Cadogan Gardens, London SW3 2RJ",
+      "lat": 51.49393,
+      "lng": -0.1593,
+      "summary": [
+        "말레이시아 전통 테라피를 선보이는 첼시의 부티크 데이 스파",
+        "예약 시간을 엇갈리게 잡아 다른 손님과 마주치지 않는 프라이빗함",
+        "따뜻한 허벌 볼을 사용한 동남아식 마사지가 대표"
+      ],
+      "highlights": [
+        "말레이시아식 마사지",
+        "허벌 볼 트리트먼트",
+        "페이셜"
+      ],
+      "tips": "슬론 스퀘어역에서 도보 5분 내외입니다. 예약 필수.",
+      "priceRange": "£130 이상",
+      "tags": [
+        "데이스파",
+        "첼시",
+        "말레이시아테라피"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:08:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-porchester-spa",
+      "title": "포체스터 스파 (The Porchester Spa)",
+      "subtitle": "아르데코 양식의 빅토리아 시대 터키식 목욕탕",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Porchester%20Spa",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "베이스워터",
+      "address": "The Porchester Centre, Queensway, London W2 5HS",
+      "lat": 51.51717,
+      "lng": -0.18915,
+      "summary": [
+        "1929년 문을 연 아르데코 양식의 공공 터키식 목욕탕",
+        "온도별 열탕실·스팀룸·냉탕과 아치형 타일 공간이 아름다움",
+        "호텔 스파보다 훨씬 합리적인 가격의 로컬 스파"
+      ],
+      "highlights": [
+        "터키식 열탕실",
+        "냉탕",
+        "러시안 스팀룸"
+      ],
+      "tips": "여성 전용·남성 전용·혼성 요일이 나뉘어 있으니 방문 전 확인하세요.",
+      "priceRange": "£30 ~ £60",
+      "tags": [
+        "터키식목욕탕",
+        "아르데코",
+        "가성비스파"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:09:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-york-hall-spa",
+      "title": "스파 런던 요크 홀 (Spa London York Hall)",
+      "subtitle": "베스널 그린의 오래된 터키식 공공 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Spa%20London%20York%20Hall",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "베스널 그린",
+      "address": "York Hall, Old Ford Road, London E2 9PH",
+      "lat": 51.52957,
+      "lng": -0.05513,
+      "summary": [
+        "복싱 경기장으로도 유명한 요크 홀 건물 안의 공공 스파",
+        "터키식 열탕실·사우나·스팀룸을 합리적인 가격에 이용",
+        "동런던 현지인들이 즐겨 찾는 동네 웰니스 공간"
+      ],
+      "highlights": [
+        "터키식 열탕실",
+        "사우나",
+        "마사지"
+      ],
+      "tips": "요일별 이용 대상이 다를 수 있으니 확인 후 방문하세요.",
+      "priceRange": "£25 ~ £60",
+      "tags": [
+        "가성비스파",
+        "베스널그린",
+        "터키식목욕탕"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:10:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-ironmonger-row",
+      "title": "아이언몽거 로우 배스 (Ironmonger Row Baths)",
+      "subtitle": "1931년 문을 연 클러큰웰 공공 목욕탕 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Ironmonger%20Row%20Baths",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "클러큰웰",
+      "address": "1-11 Ironmonger Row, London",
+      "lat": 51.52657,
+      "lng": -0.0947,
+      "summary": [
+        "1931년 문을 연 역사적인 공공 목욕탕을 리노베이션한 스파·수영장",
+        "터키식 열탕실과 스팀룸, 플런지 풀을 갖춘 스파",
+        "올드 스트리트·쇼디치와 가까운 동네 웰니스 명소"
+      ],
+      "highlights": [
+        "터키식 열탕실",
+        "플런지 풀",
+        "수영장"
+      ],
+      "tips": "스파 세션은 시간 단위 예약제입니다.",
+      "priceRange": "£25 ~ £50",
+      "tags": [
+        "공공목욕탕",
+        "클러큰웰",
+        "가성비스파"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:11:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-hershesons",
+      "title": "허쉬슨스 피츠로비아 (Hershesons Fitzrovia)",
+      "subtitle": "카페를 품은 런던 대표 헤어 살롱 플래그십",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Hershesons%20Fitzrovia",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "피츠로비아",
+      "address": "29 Berners Street, London W1T 3LR",
+      "lat": 51.51777,
+      "lng": -0.13708,
+      "summary": [
+        "런던 대표 헤어 브랜드 허쉬슨스의 대형 플래그십 살롱",
+        "커트·컬러·블로우드라이부터 네일·브로우까지 한 공간에서",
+        "살롱 안 카페가 있어 기다리며 쉬기 좋음"
+      ],
+      "highlights": [
+        "블로우드라이",
+        "헤어 컬러",
+        "네일 & 브로우"
+      ],
+      "tips": "블로우드라이 바는 짧은 시간에 받을 수 있어 여행 중 이용하기 좋습니다. 예약 권장.",
+      "priceRange": "£40 ~ £200",
+      "tags": [
+        "헤어살롱",
+        "블로우드라이",
+        "피츠로비아"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:12:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-josh-wood",
+      "title": "조시 우드 아틀리에 (Josh Wood Atelier)",
+      "subtitle": "홀랜드 파크 뮤스의 컬러리스트 살롱",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Josh%20Wood%20Atelier",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "홀랜드 파크",
+      "address": "6 Lansdowne Mews, London",
+      "lat": 51.50755,
+      "lng": -0.20616,
+      "summary": [
+        "영국 대표 헤어 컬러리스트 조시 우드의 예약제 살롱",
+        "조용한 뮤스 골목 안 프라이빗한 분위기",
+        "자연스러운 하이라이트와 컬러 교정으로 유명"
+      ],
+      "highlights": [
+        "헤어 컬러",
+        "하이라이트",
+        "컬러 상담"
+      ],
+      "tips": "완전 예약제입니다. 홀랜드 파크역에서 가깝습니다.",
+      "priceRange": "£100 이상",
+      "tags": [
+        "헤어컬러",
+        "홀랜드파크",
+        "살롱"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:13:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-daniel-galvin",
+      "title": "다니엘 갈빈 (Daniel Galvin)",
+      "subtitle": "메릴본의 오랜 헤어 컬러 전문 살롱",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Daniel%20Galvin",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "58-60 George Street, London",
+      "lat": 51.51762,
+      "lng": -0.15494,
+      "summary": [
+        "헤어 컬러 전문으로 오랜 명성을 쌓은 메릴본의 살롱",
+        "컬러부터 커트, 트리트먼트까지 함께 제공",
+        "메릴본 하이 스트리트 쇼핑 동선과 가까움"
+      ],
+      "highlights": [
+        "헤어 컬러",
+        "커트 & 블로우드라이",
+        "트리트먼트"
+      ],
+      "tips": "원하는 디자이너가 있다면 미리 예약하세요.",
+      "priceRange": "£60 이상",
+      "tags": [
+        "헤어컬러",
+        "메릴본",
+        "살롱"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:14:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-akasha-cafe-royal",
+      "title": "아카샤 앳 호텔 카페 로열 (Akasha Holistic Wellbeing)",
+      "subtitle": "리젠트 스트리트 지하의 수상 경력 호텔 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Akasha%20Holistic%20Wellbeing",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "피카딜리",
+      "address": "Hotel Café Royal, 68 Regent Street, London W1B 4DY",
+      "lat": 51.51019,
+      "lng": -0.13571,
+      "summary": [
+        "호텔 카페 로열 지하에 자리한 대형 웰니스 센터",
+        "18m 수영장·하맘·사우나를 갖춘 시설",
+        "잉글랜드 베스트 호텔 스파로 선정된 이력"
+      ],
+      "highlights": [
+        "18m 수영장",
+        "하맘",
+        "시그니처 트리트먼트"
+      ],
+      "tips": "피카딜리 서커스 바로 옆이라 쇼핑 중 들르기 좋습니다. 스파 패키지 구성을 확인하세요.",
+      "priceRange": "£150 이상",
+      "tags": [
+        "호텔스파",
+        "피카딜리",
+        "웰니스"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:15:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-lanesborough-spa",
+      "title": "더 레인즈버러 클럽 & 스파 (The Lanesborough Club & Spa)",
+      "subtitle": "하이드 파크 코너의 프라이빗 럭셔리 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Lanesborough%20Club%20%26%20Spa",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "나이츠브리지",
+      "address": "The Lanesborough, Hyde Park Corner, London SW1X 7TA",
+      "lat": 51.50234,
+      "lng": -0.15265,
+      "summary": [
+        "하이드 파크 코너 레인즈버러 호텔의 럭셔리 클럽 & 스파",
+        "수영장·하이드로테라피와 고급 트리트먼트",
+        "조용하고 프라이빗한 분위기의 최고급 웰니스 공간"
+      ],
+      "highlights": [
+        "시그니처 트리트먼트",
+        "하이드로테라피",
+        "수영장"
+      ],
+      "tips": "회원·투숙객 위주 운영일 수 있어 외부 고객 예약 가능 여부를 먼저 확인하세요.",
+      "priceRange": "£200 이상",
+      "tags": [
+        "럭셔리스파",
+        "나이츠브리지",
+        "호텔스파"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:16:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-john-lewis-beauty",
+      "title": "존 루이스 옥스퍼드 스트리트 뷰티 홀 (John Lewis)",
+      "subtitle": "영국 국민 백화점의 대형 뷰티 홀",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20John%20Lewis",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "옥스퍼드 스트리트",
+      "address": "300 Oxford Street, London W1C 1DX",
+      "lat": 51.51544,
+      "lng": -0.14522,
+      "summary": [
+        "영국인이 가장 신뢰하는 백화점 존 루이스의 옥스퍼드 스트리트 플래그십",
+        "럭셔리부터 영국 브랜드까지 한 층에서 비교 쇼핑",
+        "카운터 상담과 미니 메이크업 서비스 이용 가능"
+      ],
+      "highlights": [
+        "럭셔리 스킨케어",
+        "향수 카운터",
+        "영국 뷰티 브랜드"
+      ],
+      "tips": "셀프리지스와 같은 거리라 두 백화점 뷰티 홀을 비교해 보세요.",
+      "priceRange": "£10 ~ £200",
+      "tags": [
+        "백화점뷰티",
+        "옥스퍼드스트리트",
+        "뷰티쇼핑"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:17:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-townhouse-nails",
+      "title": "타운하우스 노팅힐 (Petit Townhouse)",
+      "subtitle": "런던 인기 네일 살롱 타운하우스의 노팅힐 지점",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Petit%20Townhouse",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "노팅힐",
+      "address": "4 Ladbroke Grove, London W11 3BG",
+      "lat": 51.5083,
+      "lng": -0.20311,
+      "summary": [
+        "감각적인 인테리어로 유명한 런던 네일 살롱 브랜드 타운하우스의 노팅힐 지점",
+        "매니큐어·페디큐어·젤 네일과 시즌 네일 아트",
+        "포토벨로 로드 산책 전후로 들르기 좋은 위치"
+      ],
+      "highlights": [
+        "젤 매니큐어",
+        "시즌 네일 아트",
+        "페디큐어"
+      ],
+      "tips": "예약 권장. 홀랜드 파크역·노팅힐 게이트역에서 걸어갈 수 있습니다.",
+      "priceRange": "£35 ~ £80",
+      "tags": [
+        "네일살롱",
+        "노팅힐",
+        "네일아트"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:18:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-dorchester-spa",
+      "title": "더 도체스터 스파 (The Dorchester Spa)",
+      "subtitle": "아르데코 스타일의 파크 레인 호텔 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20The%20Dorchester%20Spa",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "The Dorchester, 53 Park Lane, London W1K 1QA",
+      "lat": 51.5073,
+      "lng": -0.15236,
+      "summary": [
+        "1931년 개관한 도체스터 호텔의 아르데코 감성 스파",
+        "핑크·크림톤의 우아한 인테리어로 유명",
+        "럭셔리 페이셜과 마사지 트리트먼트"
+      ],
+      "highlights": [
+        "시그니처 페이셜",
+        "마사지",
+        "스파 라운지"
+      ],
+      "tips": "하이드 파크 산책과 함께 계획하기 좋습니다. 예약 필수.",
+      "priceRange": "£150 이상",
+      "tags": [
+        "호텔스파",
+        "메이페어",
+        "아르데코"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:19:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-sense-rosewood",
+      "title": "센스, 어 로즈우드 스파 (Sense, A Rosewood Spa)",
+      "subtitle": "홀본 로즈우드 호텔의 도심 속 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Sense%2C%20A%20Rosewood%20Spa",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "홀본",
+      "address": "Rosewood London, 252 High Holborn, London WC1V 7EN",
+      "lat": 51.51742,
+      "lng": -0.11822,
+      "summary": [
+        "에드워드 시대 건물을 개조한 로즈우드 런던 호텔의 스파",
+        "차분한 분위기의 트리트먼트 룸과 맞춤형 테라피",
+        "호텔 스칼렛 바·애프터눈 티와 함께 하루 코스로 즐기기 좋음"
+      ],
+      "highlights": [
+        "시그니처 마사지",
+        "페이셜",
+        "릴랙세이션 라운지"
+      ],
+      "tips": "예약 필수입니다. 홀본역에서 도보 2분.",
+      "priceRange": "£150 이상",
+      "tags": [
+        "호텔스파",
+        "홀본",
+        "로즈우드"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:20:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-chuan-spa",
+      "title": "추안 바디 + 소울 (Chuan Body + Soul)",
+      "subtitle": "랭엄 호텔의 중국 전통의학 콘셉트 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Chuan%20Body%20%2B%20Soul",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "The Langham, 1c Portland Place, London W1B 1JA",
+      "lat": 51.51766,
+      "lng": -0.14357,
+      "summary": [
+        "랭엄 호텔 안 중국 전통의학(TCM)에서 영감을 받은 스파",
+        "수영장과 웰니스 시설을 갖춘 도심형 호텔 스파",
+        "오행 이론에 맞춘 맞춤형 트리트먼트"
+      ],
+      "highlights": [
+        "TCM 콘셉트 마사지",
+        "수영장",
+        "페이셜"
+      ],
+      "tips": "리젠트 스트리트·옥스퍼드 서커스와 가깝습니다. 예약 권장.",
+      "priceRange": "£120 이상",
+      "tags": [
+        "호텔스파",
+        "랭엄",
+        "웰니스"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:21:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-four-seasons-spa",
+      "title": "포시즌스 파크 레인 스파 (Four Seasons Park Lane Spa)",
+      "subtitle": "하이드 파크가 내려다보이는 루프톱 스파",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Four%20Seasons%20Park%20Lane%20Spa",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메이페어",
+      "address": "Four Seasons Hotel London at Park Lane, Hamilton Place, London W1J 7DR",
+      "lat": 51.50424,
+      "lng": -0.15009,
+      "summary": [
+        "포시즌스 호텔 최상층에 있는 루프톱 스파",
+        "트리트먼트 룸과 라운지에서 하이드 파크 전망",
+        "프라이빗하고 조용한 럭셔리 스파"
+      ],
+      "highlights": [
+        "루프톱 전망 트리트먼트",
+        "시그니처 마사지",
+        "페이셜"
+      ],
+      "tips": "전망이 좋은 낮 시간 예약을 추천합니다.",
+      "priceRange": "£150 이상",
+      "tags": [
+        "루프톱스파",
+        "메이페어",
+        "호텔스파"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:22:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-ainsworths",
+      "title": "에인스워스 약국 (Ainsworths)",
+      "subtitle": "왕실 인증을 받은 메릴본 동종요법 약국",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%A6%E6%95%A6%20Ainsworths",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "메릴본",
+      "address": "36 New Cavendish Street, London",
+      "lat": 51.51873,
+      "lng": -0.15017,
+      "summary": [
+        "왕실 인증(Royal Warrant)을 받은 영국의 동종요법(호메오파시) 약국",
+        "작은 약병이 빼곡한 클래식한 약국 분위기",
+        "천연 레메디와 허브 제품을 찾는 사람들의 단골"
+      ],
+      "highlights": [
+        "동종요법 레메디",
+        "허브 제품",
+        "천연 케어 키트"
+      ],
+      "tips": "상담을 원하면 직원에게 문의하세요. 할리 스트리트 근처입니다.",
+      "priceRange": "£5 ~ £40",
+      "tags": [
+        "영국약국",
+        "메릴본",
+        "왕실인증"
+      ],
+      "imageUrl": "",
+      "savedCount": 0,
+      "createdAt": "2026-12-10T15:23:00.000Z"
     }
   ],
   "courses": [
