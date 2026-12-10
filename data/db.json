@@ -1,6 +1,378 @@
 {
   "spots": [
     {
+      "id": "spot-uk-liberty",
+      "title": "리버티 런던 (Liberty London) 뷰티 홀",
+      "subtitle": "샤오홍슈 런던 뷰티 쇼핑 1순위 · 튜더 양식 목조 백화점 & 니치 향수",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@london_rednote",
+      "country": "영국",
+      "city": "런던",
+      "district": "소호 · 카나비",
+      "address": "Regent St, Carnaby, London W1B 5AH, UK",
+      "lat": 51.5139,
+      "lng": -0.1402,
+      "summary": [
+        "1875년 목조 튜더 양식 건물 자체가 포토존인 런던 대표 럭셔리 백화점",
+        "1층 뷰티 홀에 바이레도·르라보·디프티크·조말론 등 니치 향수와 스킨케어 총집합",
+        "샤오홍슈 유저들이 매년 열광하는 리버티 뷰티 어드벤트 캘린더 & 플로럴 파우치 명소"
+      ],
+      "highlights": [
+        "리버티 플로럴 프린트 뷰티 파우치",
+        "니치 퍼퓸 & 바디 케어 큐레이션 홀",
+        "1층 입구 플라워 숍 포토 스팟"
+      ],
+      "tips": "크리스마스 시즌과 평일 오후에는 뷰티 홀이 붐비므로 오전 10시 오픈 직후 방문하면 쾌적합니다.",
+      "priceRange": "£25 ~ £180",
+      "tags": ["런던뷰티", "리버티런던", "니치향수", "소호쇼핑", "영국선물"],
+      "imageUrl": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2340,
+      "createdAt": "2026-12-10T01:00:00.000Z"
+    },
+    {
+      "id": "spot-uk-spacenk",
+      "title": "스페이스 NK (Space NK) 코벤트가든",
+      "subtitle": "인스타 런던 뷰티 하울 성지 · 샬롯 틸버리·아우어글래스·레어 뷰티",
+      "category": "beauty",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@uk.beauty.edit",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "127-131 Long Acre, Covent Garden, London WC2E 9AA",
+      "lat": 51.5126,
+      "lng": -0.1235,
+      "summary": [
+        "영국 뷰티 편집숍의 대명사로, 한국 미입점·영국 현지 인기 브랜드를 한눈에 테스트",
+        "샬롯 틸버리(Charlotte Tilbury), 아우어글래스, 레어 뷰티, 어거스티누스 바더 인기",
+        "코벤트가든 중심에 있어 펜할리곤스·글로시에 매장과 도보 3분 동선으로 연결"
+      ],
+      "highlights": [
+        "샬롯 틸버리 필로우 토크 립 & 세팅 스프레이",
+        "아우어글래스 앰비언트 팔레트",
+        "트래블 사이즈 미니 뷰티 바"
+      ],
+      "tips": "무료 멤버십(NDULGE) 가입 시 샘플 혜택과 포인트 적립을 바로 받을 수 있습니다.",
+      "priceRange": "£20 ~ £100",
+      "tags": ["런던뷰티", "스페이스NK", "코벤트가든", "샬롯틸버리", "뷰티하울"],
+      "imageUrl": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1890,
+      "createdAt": "2026-12-10T01:05:00.000Z"
+    },
+    {
+      "id": "spot-uk-penhaligons",
+      "title": "펜할리곤스 (Penhaligon's) 코벤트가든",
+      "subtitle": "영국 왕실 인증 니치 향수 · 샤오홍슈 런던 필수 선물 1위",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@uk_scent_diary",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "41 Wellington St, Covent Garden, London WC2E 7BN",
+      "lat": 51.5119,
+      "lng": -0.1209,
+      "summary": [
+        "1870년 설립된 영국 왕실 조달 허가(Royal Warrant) 클래식 퍼퓸 하우스",
+        "한국보다 합리적인 현지 가격과 영국 한정 선물 패키징으로 샤오홍슈 강력 추천",
+        "동물 머리 캡이 상징인 포트레이트 컬렉션과 베스트셀러 '루나(Luna)' 시향 필수"
+      ],
+      "highlights": [
+        "루나(Luna) 오 드 뚜왈렛",
+        "포트레이트 컬렉션 디스커버리 세트",
+        "맞춤 리본·이니셜 참 패키징"
+      ],
+      "tips": "매장 내 퍼퓸 프로파일링(무료 취향 진단)을 요청하면 시향 샘플도 넉넉히 챙겨줍니다.",
+      "priceRange": "£45 ~ £240",
+      "tags": ["런던향수", "펜할리곤스", "코벤트가든", "영국기념품", "니치향수"],
+      "imageUrl": "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2110,
+      "createdAt": "2026-12-10T01:10:00.000Z"
+    },
+    {
+      "id": "spot-uk-borough",
+      "title": "버로우 마켓 (Borough Market)",
+      "subtitle": "인스타·샤오홍슈 런던 미식 1순위 · 험블 크럼블 & 트러플 리조또",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@london.food.map",
+      "country": "영국",
+      "city": "런던",
+      "district": "런던 브리지",
+      "address": "8 Southwark St, London SE1 1TL, UK",
+      "lat": 51.5055,
+      "lng": -0.091,
+      "summary": [
+        "1,000년 역사의 런던 대표 미식 마켓으로 스트리트 푸드와 식재료 천국",
+        "SNS를 휩쓴 초콜릿 딸기 컵(Turnips), 험블 크럼블(Humble Crumble), 머쉬룸 리조또 필수",
+        "몬머스 커피(Monmouth Coffee) 라떼 한 잔 들고 마켓 골목 둘러보는 코스가 정석"
+      ],
+      "highlights": [
+        "Humble Crumble 커스터드 애플 크럼블",
+        "Turnips 초콜릿 딥 딸기",
+        "몬머스 커피 & 트러플 머쉬룸 리조또"
+      ],
+      "tips": "월요일은 휴무입니다! 토요일 점심은 매우 혼잡하므로 평일 오전 10시 30분~11시 30분 방문 추천.",
+      "priceRange": "£8 ~ £25",
+      "tags": ["런던맛집", "버로우마켓", "험블크럼블", "몬머스커피", "스트리트푸드"],
+      "imageUrl": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 3120,
+      "createdAt": "2026-12-10T01:15:00.000Z"
+    },
+    {
+      "id": "spot-uk-dishoom",
+      "title": "디슘 (Dishoom) 코벤트가든",
+      "subtitle": "샤오홍슈 런던 맛집 부동의 1위 · 봄베이 카페 스타일 커리 & 난",
+      "category": "food",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@london_eats_red",
+      "country": "영국",
+      "city": "런던",
+      "district": "코벤트가든",
+      "address": "12 Upper St Martin's Ln, London WC2H 9FB",
+      "lat": 51.5124,
+      "lng": -0.1269,
+      "summary": [
+        "'영국 음식은 맛없다'는 편견을 깨주는 런던 최고 인기 봄베이 스타일 레스토랑",
+        "24시간 끓인 하우스 블랙 달(House Black Daal)과 갈릭 난, 치킨 루비 조합이 시그니처",
+        "아침 시간대 한정 메뉴인 베이컨 난 롤과 무한 리필 하우스 차이(Chai)도 초인기"
+      ],
+      "highlights": [
+        "하우스 블랙 달 (House Black Daal)",
+        "오크라 프라이 & 치킨 루비 커리",
+        "무한 리필 하우스 차이 티"
+      ],
+      "tips": "저녁 워크인 대기는 1시간 이상입니다. 점심 시간 사전 예약 또는 오전 브런치 방문을 추천합니다.",
+      "priceRange": "£20 ~ £40",
+      "tags": ["런던맛집", "디슘", "코벤트가든맛집", "블랙달", "런던필수"],
+      "imageUrl": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2780,
+      "createdAt": "2026-12-10T01:20:00.000Z"
+    },
+    {
+      "id": "spot-uk-fortnum",
+      "title": "포트넘 앤 메이슨 (Fortnum & Mason) 피카딜리",
+      "subtitle": "민트빛 왕실 홍차 백화점 · 런던 애프터눈 티 & 선물 쇼핑 성지",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@london.teatime",
+      "country": "영국",
+      "city": "런던",
+      "district": "피카딜리",
+      "address": "181 Piccadilly, St. James's, London W1A 1ER",
+      "lat": 51.5084,
+      "lng": -0.1384,
+      "summary": [
+        "1707년부터 영국 왕실에 홍차를 납품해 온 아이코닉한 민트색 티 백화점",
+        "1층 홍차·비스킷 코너에서 로열 블렌드·웨딩 브렉퍼스트·투고 티백 선물 쇼핑 필수",
+        "4층 다이아몬드 주빌리 티 살롱은 런던 인스타 애프터눈 티 끝판왕"
+      ],
+      "highlights": [
+        "로열 블렌드 & 피치 블랙 티",
+        "피스타치오 클로티드 크림 비스킷",
+        "4층 다이아몬드 주빌리 애프터눈 티"
+      ],
+      "tips": "4층 애프터눈 티는 최소 한 달 전 공식 홈페이지 예약이 필요하며, 1층 쇼핑은 언제든 자유 입장 가능합니다.",
+      "priceRange": "선물 £15~ / 애프터눈 티 £80",
+      "tags": ["런던홍차", "포트넘앤메이슨", "애프터눈티", "피카딜리", "영국선물"],
+      "imageUrl": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2540,
+      "createdAt": "2026-12-10T01:25:00.000Z"
+    },
+    {
+      "id": "spot-uk-nottinghill",
+      "title": "노팅힐 포토벨로 로드 (Portobello Road)",
+      "subtitle": "파스텔톤 타운하우스와 빈티지 마켓이 이어지는 런던 스냅 1번지",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@london.pastel.walk",
+      "country": "영국",
+      "city": "런던",
+      "district": "노팅힐",
+      "address": "Portobello Rd, Notting Hill, London W11 1LJ",
+      "lat": 51.5159,
+      "lng": -0.2059,
+      "summary": [
+        "민트·핑크·옐로 파스텔 컬러 주택이 줄지어 늘어선 런던 최고 감성 산책로",
+        "매주 토요일 세계 최대 규모 앤틱·빈티지 마켓이 열려 볼거리가 가득",
+        "노팅힐 북숍과 인근 브런치 카페(Farm Girl, Layla Bakery) 연계 코스로 인기"
+      ],
+      "highlights": [
+        "Lancaster Road 파스텔 하우스 포토존",
+        "토요일 포토벨로 앤틱 마켓",
+        "노팅힐 북숍 & 빈티지 에코백"
+      ],
+      "tips": "주택 앞 사진 촬영 시 사유지 계단에는 올라가지 않는 매너가 필요하며, 오전 9시 전이 가장 한적합니다.",
+      "priceRange": "무료",
+      "tags": ["런던여행", "노팅힐", "포토벨로마켓", "런던스냅", "빈티지"],
+      "imageUrl": "https://images.unsplash.com/photo-1520986606214-8b456906c813?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2650,
+      "createdAt": "2026-12-10T01:30:00.000Z"
+    },
+    {
+      "id": "spot-uk-skygarden",
+      "title": "스카이 가든 (Sky Garden)",
+      "subtitle": "무료 예약으로 즐기는 런던 35층 실내 정원 & 타워브리지 파노라마 야경",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@uk_view_hunter",
+      "country": "영국",
+      "city": "런던",
+      "district": "시티 오브 런던",
+      "address": "1 Sky Garden Walk, London EC3M 8AF",
+      "lat": 51.5113,
+      "lng": -0.0836,
+      "summary": [
+        "워키토키 빌딩 최상층(35~37층)에 조성된 무료 실내 식물원 전망대",
+        "템즈강 건너 더 샤드(The Shard)와 타워 브리지를 한 프레임에 담는 최고의 무료 야경 스팟",
+        "야외 테라스와 스카이 포드 바에서 칵테일 한 잔 즐기는 샤오홍슈 인기 코스"
+      ],
+      "highlights": [
+        "35층 야외 테라스 타워브리지 뷰",
+        "열대 식물 실내 정원 산책로",
+        "일몰 타임 골든아워 런던 스카이라인"
+      ],
+      "tips": "무료 입장 티켓은 매주 월요일 오전(영국 시간) 3주 뒤 일정이 오픈되니 알람 맞춰 선점하세요!",
+      "priceRange": "무료 (사전 예약 필수)",
+      "tags": ["런던여행", "스카이가든", "런던야경", "무료전망대", "타워브리지"],
+      "imageUrl": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2970,
+      "createdAt": "2026-12-10T01:35:00.000Z"
+    },
+    {
+      "id": "spot-uk-bricklane",
+      "title": "쇼디치 브릭 레인 (Brick Lane) & 빈티지 마켓",
+      "subtitle": "런던 힙스터 스트리트 아트 · 24시간 소금 소고기 베이글 성지",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@eastlondon.vibes",
+      "country": "영국",
+      "city": "런던",
+      "district": "쇼디치",
+      "address": "Brick Lane, Shoreditch, London E1 6PU",
+      "lat": 51.5215,
+      "lng": -0.0717,
+      "summary": [
+        "런던에서 가장 힙한 빈티지 숍, 독립 편집숍, 그래피티 벽화가 모인 이스트 런던 중심지",
+        "24시간 영업하는 전설의 베이글 집 'Beigel Bake' 솔트비프 베이글 필수 코스",
+        "일요일에는 브릭 레인 푸드 마켓과 도보 10분 거리 콜럼비아 로드 꽃시장까지 연계 가능"
+      ],
+      "highlights": [
+        "Beigel Bake 솔트비프 베이글",
+        "대형 지하 빈티지 마켓 & 스트리트 아트",
+        "일요일 콜럼비아 로드 플라워 마켓"
+      ],
+      "tips": "일요일 오전에 콜럼비아 로드 꽃시장 → 브릭 레인 빈티지 마켓 순서로 돌면 가장 알찹니다.",
+      "priceRange": "무료 (베이글 £6~)",
+      "tags": ["런던여행", "쇼디치", "브릭레인", "빈티지쇼핑", "베이글"],
+      "imageUrl": "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1980,
+      "createdAt": "2026-12-10T01:40:00.000Z"
+    },
+    {
+      "id": "spot-uk-edinburgh-victoria",
+      "title": "에든버러 빅토리아 스트리트 & 칼튼 힐",
+      "subtitle": "해리포터 다이애건 앨리 모티브 거리 & 스코틀랜드 최고의 일몰 언덕",
+      "category": "travel",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@scotland_rednote",
+      "country": "영국",
+      "city": "에든버러",
+      "district": "올드타운",
+      "address": "Victoria St, Edinburgh EH1 2JW, UK",
+      "lat": 55.9484,
+      "lng": -3.1933,
+      "summary": [
+        "알록달록한 곡선형 상점이 언덕을 따라 펼쳐지는 에든버러 대표 인생샷 명소",
+        "위층 테라스(Victoria Terrace)에서 내려다보는 구도가 샤오홍슈 최고 인기 스팟",
+        "해 질 녘 칼튼 힐(Calton Hill)에 오르면 중세 성곽 도시와 바다가 어우러진 장관 감상"
+      ],
+      "highlights": [
+        "빅토리아 테라스 상단 전망 포토존",
+        "해리포터 테마 숍 & 스코틀랜드 캐시미어 숍",
+        "칼튼 힐 일몰 파노라마 뷰"
+      ],
+      "tips": "빅토리아 스트리트는 오전 8~9시 방문 시 사람 없는 동화 같은 사진을 찍을 수 있습니다.",
+      "priceRange": "무료",
+      "tags": ["영국여행", "에든버러", "빅토리아스트리트", "해리포터", "칼튼힐"],
+      "imageUrl": "https://images.unsplash.com/photo-1506377585622-bedcbb027afc?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 2410,
+      "createdAt": "2026-12-10T01:45:00.000Z"
+    },
+    {
+      "id": "spot-uk-edinburgh-milkman",
+      "title": "더 밀크맨 (The Milkman) 카페",
+      "subtitle": "인스타 에든버러 감성 카페 1위 · 중세 돌벽 창가와 플랫 화이트",
+      "category": "food",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/",
+      "authorHandle": "@edinburgh.coffee",
+      "country": "영국",
+      "city": "에든버러",
+      "district": "코크번 스트리트",
+      "address": "7 Cockburn St, Edinburgh EH1 1BP, UK",
+      "lat": 55.9504,
+      "lng": -3.1903,
+      "summary": [
+        "에든버러 올드타운의 구불구불한 코크번 스트리트에서 가장 사진이 많이 찍히는 카페",
+        "거친 스코틀랜드 석조 벽면과 통창 자리에서 즐기는 스페셜티 플랫 화이트가 일품",
+        "매일 아침 구워내는 시나몬 번과 페이스트리가 현지인·여행객 모두에게 인기"
+      ],
+      "highlights": [
+        "시그니처 플랫 화이트",
+        "창가 원목 벤치 포토 스팟",
+        "갓 구운 시나몬 번 & 피스타치오 페이스트리"
+      ],
+      "tips": "매장이 아담해 창가 자리는 금방 찹니다. 오전 8시 30분~9시 사이 방문을 추천합니다.",
+      "priceRange": "£4 ~ £12",
+      "tags": ["에든버러맛집", "에든버러카페", "더밀크맨", "스페셜티커피"],
+      "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1460,
+      "createdAt": "2026-12-10T01:50:00.000Z"
+    },
+    {
+      "id": "spot-uk-edinburgh-molton",
+      "title": "몰튼 브라운 (Molton Brown) 에든버러",
+      "subtitle": "영국 왕실 인증 바디·홈 프래그런스 · 에든버러 뉴타운 럭셔리 쇼핑",
+      "category": "beauty",
+      "source": "xiaohongshu",
+      "sourceUrl": "https://www.xiaohongshu.com/explore",
+      "authorHandle": "@uk_lifestyle_note",
+      "country": "영국",
+      "city": "에든버러",
+      "district": "멀트리스 워크",
+      "address": "13 Multrees Walk, Edinburgh EH1 3DQ, UK",
+      "lat": 55.9547,
+      "lng": -3.1908,
+      "summary": [
+        "영국 5성급 호텔 어메니티로 유명한 런던 태생 럭셔리 바디워시·핸드워시 브랜드",
+        "에든버러 명품 거리 멀트리스 워크에 위치해 현지 한정 기프트 세트 구매에 최적",
+        "시그니처 리차징 블랙 페퍼와 플로라 루미네어 라인이 샤오홍슈 인기 1위"
+      ],
+      "highlights": [
+        "리차징 블랙 페퍼 바디워시",
+        "오렌지 & 베르가못 핸드워시",
+        "트래블 미니 기프트 세트"
+      ],
+      "tips": "매장에서 무료 기프트 박스 포장을 요청하면 영국 감성 리본 패키지로 정성껏 포장해 줍니다.",
+      "priceRange": "£22 ~ £75",
+      "tags": ["영국뷰티", "몰튼브라운", "에든버러쇼핑", "바디워시", "영국선물"],
+      "imageUrl": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80",
+      "savedCount": 1290,
+      "createdAt": "2026-12-10T01:55:00.000Z"
+    },
+    {
       "id": "spot-seoul-tamburins",
       "title": "탬버린즈 성수 플래그십",
       "subtitle": "샤오홍슈 서울 뷰티 필수 코스 · 감각적인 공간 & 퍼퓸 밤",
@@ -560,6 +932,50 @@
     }
   ],
   "courses": [
+    {
+      "id": "course-uk-london-beauty",
+      "title": "런던 소호 · 코벤트가든 뷰티 & 미식 풀코스",
+      "city": "런던",
+      "country": "영국",
+      "description": "리버티 런던 뷰티홀 오픈런 → 피카딜리 포트넘 앤 메이슨 홍차 쇼핑 → 코벤트가든 스페이스 NK & 펜할리곤스 시향 → 디슘 블랙 달 디너로 마무리하는 영국 핵심 코스",
+      "duration": "약 6시간",
+      "spotIds": [
+        "spot-uk-liberty",
+        "spot-uk-fortnum",
+        "spot-uk-spacenk",
+        "spot-uk-penhaligons",
+        "spot-uk-dishoom"
+      ],
+      "createdAt": "2026-12-10T02:00:00.000Z"
+    },
+    {
+      "id": "course-uk-london-east",
+      "title": "런던 버로우마켓 · 스카이가든 · 쇼디치 감성 코스",
+      "city": "런던",
+      "country": "영국",
+      "description": "오전 버로우 마켓 먹방 투어 → 35층 스카이 가든 타워브리지 전망 → 쇼디치 브릭 레인 빈티지 마켓 & 베이글까지 이어지는 이스트 런던 베스트 동선",
+      "duration": "약 5시간",
+      "spotIds": [
+        "spot-uk-borough",
+        "spot-uk-skygarden",
+        "spot-uk-bricklane"
+      ],
+      "createdAt": "2026-12-10T02:05:00.000Z"
+    },
+    {
+      "id": "course-uk-edinburgh",
+      "title": "에든버러 올드타운 감성 카페 & 스냅 코스",
+      "city": "에든버러",
+      "country": "영국",
+      "description": "더 밀크맨 모닝 커피 → 빅토리아 스트리트 해리포터 감성 스냅 → 멀트리스 워크 몰튼 브라운 영국 선물 쇼핑 코스",
+      "duration": "약 4시간",
+      "spotIds": [
+        "spot-uk-edinburgh-milkman",
+        "spot-uk-edinburgh-victoria",
+        "spot-uk-edinburgh-molton"
+      ],
+      "createdAt": "2026-12-10T02:10:00.000Z"
+    },
     {
       "id": "course-tokyo-shibuya",
       "title": "도쿄 하라주쿠·시부야 뷰티 & 야경 풀코스",

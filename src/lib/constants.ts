@@ -54,7 +54,9 @@ export const SOURCE_META: Record<
 };
 
 export const CITY_COORDS: Record<string, { lat: number; lng: number; zoom: number }> = {
-  전체: { lat: 33.5, lng: 85.0, zoom: 2 },
+  전체: { lat: 36.0, lng: 40.0, zoom: 2 },
+  런던: { lat: 51.5115, lng: -0.125, zoom: 13 },
+  에든버러: { lat: 55.951, lng: -3.191, zoom: 14 },
   서울: { lat: 37.5444, lng: 127.049, zoom: 14 },
   도쿄: { lat: 35.665, lng: 139.705, zoom: 14 },
   상하이: { lat: 31.22, lng: 121.455, zoom: 13 },

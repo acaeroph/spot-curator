@@ -6,19 +6,25 @@ const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
 let memoryCache: DatabaseSchema | null = null;
+let cachedMtimeMs = 0;
 
 async function readDbFromDisk(): Promise<DatabaseSchema> {
   try {
-    const raw = await fs.readFile(DB_PATH, "utf-8");
+    const [stat, raw] = await Promise.all([
+      fs.stat(DB_PATH),
+      fs.readFile(DB_PATH, "utf-8"),
+    ]);
     const parsed = JSON.parse(raw) as DatabaseSchema;
     memoryCache = {
       spots: Array.isArray(parsed.spots) ? parsed.spots : [],
       courses: Array.isArray(parsed.courses) ? parsed.courses : [],
     };
+    cachedMtimeMs = stat.mtimeMs;
     return memoryCache;
   } catch {
     const empty: DatabaseSchema = { spots: [], courses: [] };
     memoryCache = empty;
+    cachedMtimeMs = 0;
     return empty;
   }
 }
@@ -28,12 +34,21 @@ async function writeDbToDisk(db: DatabaseSchema): Promise<void> {
   const tempPath = `${DB_PATH}.tmp`;
   await fs.writeFile(tempPath, JSON.stringify(db, null, 2), "utf-8");
   await fs.rename(tempPath, DB_PATH);
+  const stat = await fs.stat(DB_PATH);
   memoryCache = db;
+  cachedMtimeMs = stat.mtimeMs;
 }
 
 export async function getDb(): Promise<DatabaseSchema> {
   if (memoryCache) {
-    return memoryCache;
+    try {
+      const stat = await fs.stat(DB_PATH);
+      if (stat.mtimeMs === cachedMtimeMs) {
+        return memoryCache;
+      }
+    } catch {
+      return memoryCache;
+    }
   }
   return readDbFromDisk();
 }
