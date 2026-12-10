@@ -1,9 +1,35 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import type { Course, Spot } from "@/types";
 import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
+
+type MapStyle = "osm" | "esri" | "satellite";
+
+const TILE_PROVIDERS: Record<
+  MapStyle,
+  { label: string; url: string; attribution: string; maxZoom: number }
+> = {
+  osm: {
+    label: "기본 지도",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  },
+  esri: {
+    label: "다국어 지도",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri",
+    maxZoom: 19,
+  },
+  satellite: {
+    label: "위성",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri",
+    maxZoom: 18,
+  },
+};
 
 interface MapViewProps {
   spots: Spot[];
@@ -30,9 +56,11 @@ export default function MapView({
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const pickMarkerRef = useRef<L.Marker | null>(null);
+  const [mapStyle, setMapStyle] = useState<MapStyle>("esri");
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -45,9 +73,10 @@ export default function MapView({
       worldCopyJump: true,
     });
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
-      maxZoom: 19,
+    const initialProvider = TILE_PROVIDERS.esri;
+    tileLayerRef.current = L.tileLayer(initialProvider.url, {
+      attribution: initialProvider.attribution,
+      maxZoom: initialProvider.maxZoom,
     }).addTo(map);
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
@@ -59,8 +88,24 @@ export default function MapView({
     return () => {
       map.remove();
       mapRef.current = null;
+      tileLayerRef.current = null;
     };
   }, []);
+
+  // Switch tile layer when mapStyle changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (tileLayerRef.current) {
+      tileLayerRef.current.remove();
+    }
+    const provider = TILE_PROVIDERS[mapStyle];
+    tileLayerRef.current = L.tileLayer(provider.url, {
+      attribution: provider.attribution,
+      maxZoom: provider.maxZoom,
+    }).addTo(map);
+  }, [mapStyle]);
 
   // Handle click-to-pick coordinates when in pickMode
   useEffect(() => {
@@ -212,17 +257,36 @@ export default function MapView({
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
       {!pickMode && (
-        <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap gap-1.5">
-          <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> 뷰티
-          </span>
-          <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
-            <span className="h-2.5 w-2.5 rounded-full bg-orange-600" /> 맛집
-          </span>
-          <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
-            <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" /> 여행
-          </span>
-        </div>
+        <>
+          <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap gap-1.5">
+            <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> 뷰티
+            </span>
+            <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
+              <span className="h-2.5 w-2.5 rounded-full bg-orange-600" /> 맛집
+            </span>
+            <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
+              <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" /> 여행
+            </span>
+          </div>
+
+          <div className="absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
+            {(["esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
+              <button
+                key={styleKey}
+                type="button"
+                onClick={() => setMapStyle(styleKey)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                  mapStyle === styleKey
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {TILE_PROVIDERS[styleKey].label}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

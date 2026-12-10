@@ -17,7 +17,7 @@
 
 - **Framework**: Next.js 15 (App Router), React 19, TypeScript
 - **Styling**: Tailwind CSS v4, Lucide Icons
-- **Map**: Leaflet (OpenStreetMap / Carto Voyager — API 키 불필요)
+- **Map**: Leaflet (Esri World Street Map / OpenStreetMap / 위성 지도 — API 키 불필요)
 
 ## 실행 방법
 
