@@ -13,8 +13,9 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { Category, Spot } from "@/types";
+import type { Spot } from "@/types";
 import { CATEGORY_META } from "@/lib/constants";
+import CategoryPlaceholder from "./CategoryPlaceholder";
 
 interface SpotDetailModalProps {
   spot: Spot | null;
@@ -25,11 +26,6 @@ interface SpotDetailModalProps {
   onUpdateSpotImage?: (spotId: string, imageUrl: string) => Promise<void>;
 }
 
-const EDITORIAL_BG: Record<Category, string> = {
-  beauty: "bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-600",
-  food: "bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500",
-  travel: "bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500",
-};
 
 export default function SpotDetailModal({
   spot,
@@ -81,7 +77,7 @@ export default function SpotDetailModal({
       />
       <aside className="relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-full sm:max-w-[440px] sm:rounded-none sm:rounded-l-3xl">
         {/* Hero Image or Copyright-free Editorial Card */}
-        <div className={`relative h-56 w-full shrink-0 ${hasPhoto ? "bg-slate-900" : EDITORIAL_BG[spot.category]}`}>
+        <div className={`relative w-full shrink-0 bg-slate-900 ${hasPhoto ? "h-56" : "h-40"}`}>
           {hasPhoto ? (
             <img
               src={spot.imageUrl}
@@ -90,9 +86,7 @@ export default function SpotDetailModal({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-8 text-center text-white/90">
-              <span className="text-4xl drop-shadow-sm">{cat.emoji}</span>
-            </div>
+            <CategoryPlaceholder category={spot.category} variant="dark" iconClassName="h-20 w-20" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import CategoryPlaceholder from "./CategoryPlaceholder";
 import {
   Check,
   Compass,
@@ -394,20 +395,7 @@ export default function SpotExplorer({
                                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                               />
                             ) : (
-                              <div
-                                className={`flex h-full w-full flex-col items-center justify-center p-2 text-center text-white ${
-                                  spot.category === "beauty"
-                                    ? "bg-gradient-to-br from-rose-500 via-pink-500 to-fuchsia-600"
-                                    : spot.category === "food"
-                                      ? "bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500"
-                                      : "bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500"
-                                }`}
-                              >
-                                <span className="text-2xl">{cat.emoji}</span>
-                                <span className="mt-1 line-clamp-1 text-[10px] font-bold text-white/95">
-                                  {(spot.district || spot.city).split("·")[0].trim()}
-                                </span>
-                              </div>
+                              <CategoryPlaceholder category={spot.category} />
                             )}
                           </div>
 
