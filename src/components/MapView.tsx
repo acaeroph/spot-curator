@@ -8,6 +8,7 @@ import type { Course, Spot } from "@/types";
 import type { LatLngPoint } from "@/lib/geo";
 import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
 import {
+  getHd25dMapStyle,
   getNookMapStyle,
   getRasterMapStyle,
   MAP_STYLE_LABELS,
@@ -19,6 +20,50 @@ const NOOK_CATEGORY_COLORS: Record<Spot["category"], string> = {
   food: "#fb923c",   // warm apricot orange
   travel: "#6366f1", // cozy periwinkle
 };
+
+const HD25D_CATEGORY_COLORS: Record<Spot["category"], string> = {
+  beauty: "#d9466f", // warm crimson-rose
+  food: "#d97706",   // warm amber-gold
+  travel: "#4338ca", // deep royal indigo
+};
+
+function getHd25dSpriteSvg(category: Spot["category"], isVisited: boolean): string {
+  if (isVisited) {
+    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="6" width="2" height="2" fill="#fff"/>
+      <rect x="4" y="8" width="2" height="2" fill="#fff"/>
+      <rect x="6" y="6" width="2" height="2" fill="#fff"/>
+      <rect x="8" y="4" width="2" height="2" fill="#fff"/>
+      <rect x="9" y="2" width="2" height="2" fill="#fff"/>
+    </svg>`;
+  }
+  if (category === "beauty") {
+    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="1" width="4" height="2" fill="#fde047"/>
+      <rect x="5" y="3" width="2" height="1" fill="#fff"/>
+      <rect x="3" y="4" width="6" height="6" fill="#fff"/>
+      <rect x="4" y="5" width="4" height="4" fill="#fda4af"/>
+      <rect x="4" y="5" width="1" height="2" fill="#fff"/>
+    </svg>`;
+  }
+  if (category === "food") {
+    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="2" width="6" height="2" fill="#fde68a"/>
+      <rect x="2" y="4" width="8" height="1" fill="#f59e0b"/>
+      <rect x="2" y="5" width="8" height="1" fill="#4ade80"/>
+      <rect x="2" y="6" width="8" height="2" fill="#7c2d12"/>
+      <rect x="3" y="8" width="6" height="2" fill="#fde68a"/>
+    </svg>`;
+  }
+  return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="1" width="2" height="2" fill="#fde047"/>
+    <rect x="4" y="3" width="4" height="2" fill="#fde047"/>
+    <rect x="1" y="4" width="10" height="2" fill="#fde047"/>
+    <rect x="3" y="6" width="6" height="2" fill="#facc15"/>
+    <rect x="2" y="8" width="3" height="2" fill="#facc15"/>
+    <rect x="7" y="8" width="3" height="2" fill="#facc15"/>
+  </svg>`;
+}
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
@@ -168,7 +213,7 @@ export default function MapView({
     };
   }, []);
 
-  // Switch map style (NookPhone vector vs Esri / OSM / Satellite raster)
+  // Switch map style (NookPhone vector vs HD-2.5D 3D vector vs Esri / OSM / Satellite raster)
   const initializedStyleRef = useRef(false);
   useEffect(() => {
     const map = mapRef.current;
@@ -183,9 +228,27 @@ export default function MapView({
       const nextStyle =
         mapStyle === "nook"
           ? await getNookMapStyle().catch(() => getRasterMapStyle("esri"))
-          : getRasterMapStyle(mapStyle);
+          : mapStyle === "hd25d"
+            ? await getHd25dMapStyle().catch(() => getRasterMapStyle("esri"))
+            : getRasterMapStyle(mapStyle);
       if (!cancelled && mapRef.current) {
         mapRef.current.setStyle(nextStyle);
+        if (mapStyle === "hd25d") {
+          mapRef.current.dragRotate.enable();
+          mapRef.current.easeTo({
+            pitch: 52,
+            bearing: -18,
+            zoom: Math.max(mapRef.current.getZoom(), 14.5),
+            duration: 750,
+          });
+        } else {
+          mapRef.current.dragRotate.disable();
+          mapRef.current.easeTo({
+            pitch: 0,
+            bearing: 0,
+            duration: 500,
+          });
+        }
       }
     };
     applyStyle();
@@ -283,6 +346,7 @@ export default function MapView({
 
     const displaySpots = activeCourse ? courseSpots : spots;
     const isNook = mapStyle === "nook";
+    const isHd25d = mapStyle === "hd25d";
 
     // Draw course route line
     if (activeCourse && courseSpots.length >= 2 && map.isStyleLoaded()) {
@@ -307,7 +371,7 @@ export default function MapView({
           "line-cap": "round",
         },
         paint: {
-          "line-color": isNook ? "#664c36" : "#0f172a",
+          "line-color": isNook || isHd25d ? "#664c36" : "#0f172a",
           "line-width": 4,
           "line-opacity": 0.8,
           "line-dasharray": [2, 2],
@@ -328,16 +392,22 @@ export default function MapView({
       const size = isSelected ? 38 : orderNum ? 34 : mapZoom >= 17 ? 32 : 28;
       const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
       const bg = orderNum
-        ? isNook
-          ? "#664c36"
-          : "#0f172a"
-        : isVisited
-          ? isNook
-            ? "#34d399"
-            : "#475569"
+        ? isHd25d
+          ? "#2b2119"
           : isNook
-            ? NOOK_CATEGORY_COLORS[spot.category]
-            : meta.color;
+            ? "#664c36"
+            : "#0f172a"
+        : isVisited
+          ? isHd25d
+            ? "#15803d"
+            : isNook
+              ? "#34d399"
+              : "#475569"
+          : isHd25d
+            ? HD25D_CATEGORY_COLORS[spot.category]
+            : isNook
+              ? NOOK_CATEGORY_COLORS[spot.category]
+              : meta.color;
 
       const wrapper = document.createElement("div");
       wrapper.className = "pin-wrapper relative";
@@ -345,31 +415,63 @@ export default function MapView({
         isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 10
       );
 
-      const pinEl = document.createElement("div");
-      pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
-      pinEl.style.width = `${size}px`;
-      pinEl.style.height = `${size}px`;
-      pinEl.style.background = bg;
-      pinEl.style.fontSize =
-        orderNum || isVisited ? "13px" : size <= 28 ? "13px" : "15px";
-      if (isVisited && !isSelected && !orderNum) {
-        pinEl.style.opacity = "0.88";
-      }
-      pinEl.textContent = inner;
+      if (isHd25d) {
+        const stand = document.createElement("div");
+        stand.className = `hd25d-pin-stand ${isSelected ? "active" : ""}`;
 
-      if (isFav && !orderNum) {
-        const fav = document.createElement("span");
-        fav.style.cssText =
-          "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffdf4;";
-        fav.textContent = "♥";
-        pinEl.appendChild(fav);
+        const badge = document.createElement("div");
+        badge.className = "hd25d-pin-badge";
+        badge.style.width = `${size}px`;
+        badge.style.height = `${size}px`;
+        badge.style.background = bg;
+        badge.style.fontSize = "13px";
+        if (orderNum) {
+          badge.textContent = `${orderNum}`;
+        } else {
+          badge.innerHTML = getHd25dSpriteSvg(spot.category, isVisited);
+        }
+
+        if (isFav && !orderNum) {
+          const fav = document.createElement("span");
+          fav.style.cssText =
+            "position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:3px;background:#e11d48;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #2b2119;";
+          fav.textContent = "♥";
+          badge.appendChild(fav);
+        }
+
+        const shadow = document.createElement("div");
+        shadow.className = "hd25d-pin-shadow";
+
+        stand.appendChild(badge);
+        stand.appendChild(shadow);
+        wrapper.appendChild(stand);
+      } else {
+        const pinEl = document.createElement("div");
+        pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
+        pinEl.style.width = `${size}px`;
+        pinEl.style.height = `${size}px`;
+        pinEl.style.background = bg;
+        pinEl.style.fontSize =
+          orderNum || isVisited ? "13px" : size <= 28 ? "13px" : "15px";
+        if (isVisited && !isSelected && !orderNum) {
+          pinEl.style.opacity = "0.88";
+        }
+        pinEl.textContent = inner;
+
+        if (isFav && !orderNum) {
+          const fav = document.createElement("span");
+          fav.style.cssText =
+            "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffdf4;";
+          fav.textContent = "♥";
+          pinEl.appendChild(fav);
+        }
+        wrapper.appendChild(pinEl);
       }
 
       const tooltip = document.createElement("div");
       tooltip.className = "spot-hover-tooltip";
       tooltip.textContent = `${orderNum ? `${orderNum}. ` : ""}${isVisited ? "✓ " : ""}${spot.title} · ${spot.district || spot.city}`;
 
-      wrapper.appendChild(pinEl);
       wrapper.appendChild(tooltip);
       wrapper.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -379,7 +481,10 @@ export default function MapView({
       });
 
       const pos: [number, number] = overrideLngLat ?? [spot.lng, spot.lat];
-      const marker = new maplibregl.Marker({ element: wrapper, anchor: "center" })
+      const marker = new maplibregl.Marker({
+        element: wrapper,
+        anchor: isHd25d ? "bottom" : "center",
+      })
         .setLngLat(pos)
         .addTo(map);
       markersRef.current.push(marker);
@@ -453,35 +558,58 @@ export default function MapView({
         const avgLat = cluster.spots.reduce((sum, s) => sum + s.lat, 0) / count;
         const avgLng = cluster.spots.reduce((sum, s) => sum + s.lng, 0) / count;
         const size = count >= 50 ? 44 : count >= 15 ? 38 : 34;
-        const bg = isNook
+        const bg = isHd25d
           ? count >= 30
-            ? "#f472b6"
+            ? "#d9466f"
             : count >= 10
-              ? "#664c36"
-              : "#8c6f52"
-          : count >= 30
-            ? "#e11d48"
-            : count >= 10
-              ? "#0f172a"
-              : "#334155";
+              ? "#4a3728"
+              : "#6b5038"
+          : isNook
+            ? count >= 30
+              ? "#f472b6"
+              : count >= 10
+                ? "#664c36"
+                : "#8c6f52"
+            : count >= 30
+              ? "#e11d48"
+              : count >= 10
+                ? "#0f172a"
+                : "#334155";
 
         const wrapper = document.createElement("div");
         wrapper.className = "pin-wrapper relative";
         wrapper.style.zIndex = "200";
 
-        const pinEl = document.createElement("div");
-        pinEl.className = isNook ? "nook-pin-marker" : "pin-marker";
-        pinEl.style.width = `${size}px`;
-        pinEl.style.height = `${size}px`;
-        pinEl.style.background = bg;
-        pinEl.style.fontSize = "12px";
-        pinEl.textContent = String(count);
+        if (isHd25d) {
+          const stand = document.createElement("div");
+          stand.className = "hd25d-pin-stand";
+          const badge = document.createElement("div");
+          badge.className = "hd25d-pin-badge";
+          badge.style.width = `${size}px`;
+          badge.style.height = `${size}px`;
+          badge.style.background = bg;
+          badge.style.fontSize = "12px";
+          badge.textContent = String(count);
+          const shadow = document.createElement("div");
+          shadow.className = "hd25d-pin-shadow";
+          stand.appendChild(badge);
+          stand.appendChild(shadow);
+          wrapper.appendChild(stand);
+        } else {
+          const pinEl = document.createElement("div");
+          pinEl.className = isNook ? "nook-pin-marker" : "pin-marker";
+          pinEl.style.width = `${size}px`;
+          pinEl.style.height = `${size}px`;
+          pinEl.style.background = bg;
+          pinEl.style.fontSize = "12px";
+          pinEl.textContent = String(count);
+          wrapper.appendChild(pinEl);
+        }
 
         const tooltip = document.createElement("div");
         tooltip.className = "spot-hover-tooltip";
         tooltip.textContent = `${count}개 스팟 (클릭해서 확대)`;
 
-        wrapper.appendChild(pinEl);
         wrapper.appendChild(tooltip);
         wrapper.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -505,7 +633,10 @@ export default function MapView({
           }
         });
 
-        const marker = new maplibregl.Marker({ element: wrapper, anchor: "center" })
+        const marker = new maplibregl.Marker({
+          element: wrapper,
+          anchor: isHd25d ? "bottom" : "center",
+        })
           .setLngLat([avgLng, avgLat])
           .addTo(map);
         markersRef.current.push(marker);
@@ -564,14 +695,20 @@ export default function MapView({
   }, [selectedSpotId, allSpotsById, pickMode, mapReady]);
 
   const isNook = mapStyle === "nook";
+  const isHd25d = mapStyle === "hd25d";
 
   return (
     <div
       className={`relative h-full w-full ${
-        isNook ? "nook-map-mode bg-[#f5efd6]" : "standard-map-mode bg-slate-100"
+        isNook
+          ? "nook-map-mode bg-[#f5efd6]"
+          : isHd25d
+            ? "hd25d-map-mode bg-[#efe6ce]"
+            : "standard-map-mode bg-slate-100"
       }`}
     >
       <div ref={containerRef} className="h-full w-full" />
+      {isHd25d && <div className="hd25d-vignette absolute inset-0 z-[300]" />}
       {!pickMode && (
         <>
           <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap gap-1.5">
@@ -579,12 +716,14 @@ export default function MapView({
               className={
                 isNook
                   ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
-                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+                  : isHd25d
+                    ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border-2 border-[#8f6b47] bg-[#fdf8ea] px-2.5 py-1 text-xs font-extrabold text-[#4a3728] shadow-[0_3px_0_rgba(43,33,25,0.25)]"
+                    : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: isNook ? "#f472b6" : "#e11d48" }}
+                style={{ background: isNook ? "#f472b6" : isHd25d ? "#d9466f" : "#e11d48" }}
               />{" "}
               뷰티
             </span>
@@ -592,12 +731,14 @@ export default function MapView({
               className={
                 isNook
                   ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
-                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+                  : isHd25d
+                    ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border-2 border-[#8f6b47] bg-[#fdf8ea] px-2.5 py-1 text-xs font-extrabold text-[#4a3728] shadow-[0_3px_0_rgba(43,33,25,0.25)]"
+                    : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: isNook ? "#fb923c" : "#ea580c" }}
+                style={{ background: isNook ? "#fb923c" : isHd25d ? "#d97706" : "#ea580c" }}
               />{" "}
               맛집
             </span>
@@ -605,7 +746,9 @@ export default function MapView({
               className={
                 isNook
                   ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
-                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+                  : isHd25d
+                    ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border-2 border-[#8f6b47] bg-[#fdf8ea] px-2.5 py-1 text-xs font-extrabold text-[#4a3728] shadow-[0_3px_0_rgba(43,33,25,0.25)]"
+                    : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
               <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" /> 여행
@@ -616,10 +759,12 @@ export default function MapView({
             className={
               isNook
                 ? "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] p-1 shadow-[0_3px_0_rgba(102,76,54,0.14)]"
-                : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+                : isHd25d
+                  ? "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl border-2 border-[#8f6b47] bg-[#fdf8ea] p-1 shadow-[0_3px_0_rgba(43,33,25,0.28)]"
+                  : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
             }
           >
-            {(["nook", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
+            {(["nook", "hd25d", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
               <button
                 key={styleKey}
                 type="button"
@@ -631,11 +776,17 @@ export default function MapView({
                           ? "bg-[#72c757] text-white shadow-sm"
                           : "text-[#664c36] hover:bg-[#f6efd8]"
                       }`
-                    : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                        mapStyle === styleKey
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:bg-slate-100"
-                      }`
+                    : isHd25d
+                      ? `rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
+                          mapStyle === styleKey
+                            ? "bg-[#4a3728] text-[#fde68a] shadow-sm"
+                            : "text-[#4a3728] hover:bg-[#f2e4c4]"
+                        }`
+                      : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                          mapStyle === styleKey
+                            ? "bg-slate-900 text-white"
+                            : "text-slate-600 hover:bg-slate-100"
+                        }`
                 }
               >
                 {MAP_STYLE_LABELS[styleKey]}
@@ -655,9 +806,13 @@ export default function MapView({
                   ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] shadow-[0_3px_0_rgba(102,76,54,0.14)] transition hover:bg-[#faf3dc] md:bottom-24 ${
                       userLocation ? "text-[#2ea399]" : "text-[#664c36]"
                     }`
-                  : `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
-                      userLocation ? "text-blue-600" : "text-slate-700"
-                    }`
+                  : isHd25d
+                    ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#8f6b47] bg-[#fdf8ea] shadow-[0_3px_0_rgba(43,33,25,0.28)] transition hover:bg-[#f5e8c8] md:bottom-24 ${
+                        userLocation ? "text-[#2c827d]" : "text-[#4a3728]"
+                      }`
+                    : `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
+                        userLocation ? "text-blue-600" : "text-slate-700"
+                      }`
               }
             >
               {isLocating ? (

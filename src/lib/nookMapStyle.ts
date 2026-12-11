@@ -1,15 +1,17 @@
 import type { StyleSpecification } from "maplibre-gl";
 
-export type MapStyle = "nook" | "esri" | "osm" | "satellite";
+export type MapStyle = "nook" | "hd25d" | "esri" | "osm" | "satellite";
 
 export const MAP_STYLE_LABELS: Record<MapStyle, string> = {
   nook: "동숲 맵",
+  hd25d: "HD-2.5D",
   esri: "다국어",
   osm: "기본",
   satellite: "위성",
 };
 
 let cachedNookStyle: StyleSpecification | null = null;
+let cachedHd25dStyle: StyleSpecification | null = null;
 
 /**
  * Fetches OpenFreeMap's keyless Liberty vector style and recolors every layer
@@ -127,9 +129,147 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
   return cachedNookStyle;
 }
 
-export function getRasterMapStyle(style: Exclude<MapStyle, "nook">): StyleSpecification {
+/**
+ * HD-2.5D RPG style (Octopath Traveler / Beyond the Path inspired):
+ * Tilted 3D warm-lit extruded London buildings, lush RPG greens, tranquil teal Thames,
+ * warm golden-hour directional light, and zero generic OSM POI clutter.
+ */
+export async function getHd25dMapStyle(): Promise<StyleSpecification> {
+  if (cachedHd25dStyle) return cachedHd25dStyle;
+
+  const res = await fetch("https://tiles.openfreemap.org/styles/liberty");
+  if (!res.ok) {
+    throw new Error(`Failed to load vector style: ${res.status}`);
+  }
+  const raw = (await res.json()) as StyleSpecification;
+
+  const hiddenLayerIds = new Set(["poi_r1", "poi_r7", "poi_r20"]);
+
+  const layers = raw.layers
+    .filter((layer) => !hiddenLayerIds.has(layer.id))
+    .map((layer) => {
+      const id = layer.id;
+      const paint = { ...(layer.paint as Record<string, unknown> | undefined) };
+
+      if (layer.type === "background") {
+        paint["background-color"] = "#efe6ce";
+      } else if (layer.type === "fill") {
+        if (id === "water") {
+          paint["fill-color"] = "#4db8c4";
+        } else if (
+          id === "park" ||
+          id === "landcover_grass" ||
+          id === "landuse_pitch" ||
+          id === "landuse_track"
+        ) {
+          paint["fill-color"] = "#82c568";
+          if ("fill-outline-color" in paint) {
+            paint["fill-outline-color"] = "#5ea34a";
+          }
+        } else if (id === "landcover_wood") {
+          paint["fill-color"] = "#5da652";
+        } else if (id === "landuse_cemetery") {
+          paint["fill-color"] = "#99cf7f";
+        } else if (id === "landcover_sand") {
+          paint["fill-color"] = "#f2dca0";
+        } else if (id === "landuse_residential") {
+          paint["fill-color"] = "#e8dcc0";
+        } else if (id === "landuse_school" || id === "landuse_hospital") {
+          paint["fill-color"] = "#eed8c4";
+        } else if (id === "building") {
+          paint["fill-color"] = "#dec8a8";
+          paint["fill-outline-color"] = "#bfa17c";
+        }
+      } else if (layer.type === "fill-extrusion" && id === "building-3d") {
+        paint["fill-extrusion-color"] = [
+          "interpolate",
+          ["linear"],
+          ["coalesce", ["get", "render_height"], 10],
+          0,
+          "#e6d2b5",
+          18,
+          "#d8b790",
+          45,
+          "#c7986e",
+          90,
+          "#b0805c",
+        ];
+        paint["fill-extrusion-opacity"] = 0.92;
+        paint["fill-extrusion-vertical-gradient"] = true;
+      } else if (layer.type === "line") {
+        if (id.startsWith("waterway")) {
+          paint["line-color"] = "#4db8c4";
+        } else if (id === "park_outline") {
+          paint["line-color"] = "#5ea34a";
+        } else if (id.includes("rail")) {
+          paint["line-color"] = "#a89880";
+        } else if (id.includes("casing")) {
+          if (
+            id.includes("motorway") ||
+            id.includes("trunk") ||
+            id.includes("primary") ||
+            id.includes("secondary") ||
+            id.includes("link")
+          ) {
+            paint["line-color"] = "#c99f68";
+          } else {
+            paint["line-color"] = "#cfc0a3";
+          }
+        } else if (id.includes("motorway")) {
+          paint["line-color"] = "#f2bd7e";
+        } else if (
+          id.includes("trunk") ||
+          id.includes("primary") ||
+          id.includes("secondary") ||
+          id.includes("link")
+        ) {
+          paint["line-color"] = "#f6d796";
+        } else if (
+          id.includes("minor") ||
+          id.includes("street") ||
+          id.includes("service") ||
+          id.includes("pedestrian")
+        ) {
+          paint["line-color"] = "#f9f2e1";
+        }
+      } else if (layer.type === "symbol") {
+        if (id.includes("water")) {
+          paint["text-color"] = "#1f6a73";
+          paint["text-halo-color"] = "#edfbfc";
+          paint["text-halo-width"] = 1.6;
+        } else if (id === "poi_transit") {
+          paint["text-color"] = "#2f5f7d";
+          paint["text-halo-color"] = "#fdf8ea";
+          paint["text-halo-width"] = 1.6;
+        } else {
+          paint["text-color"] = "#4a3728";
+          paint["text-halo-color"] = "#fdf8ea";
+          paint["text-halo-width"] = 1.8;
+        }
+      }
+
+      return {
+        ...layer,
+        paint,
+      } as StyleSpecification["layers"][number];
+    });
+
+  cachedHd25dStyle = {
+    ...raw,
+    light: {
+      anchor: "viewport",
+      color: "#fff2d6",
+      intensity: 0.45,
+      position: [1.3, 140, 35],
+    },
+    layers,
+  };
+  return cachedHd25dStyle;
+}
+
+export function getRasterMapStyle(style: Exclude<MapStyle, "nook" | "hd25d">): StyleSpecification {
   const configs: Record<
-    Exclude<MapStyle, "nook">,
+    Exclude<MapStyle, "nook" | "hd25d">,
     { tiles: string[]; attribution: string; maxzoom: number }
   > = {
     esri: {
