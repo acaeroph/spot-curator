@@ -152,57 +152,59 @@ export async function getHd25dMapStyle(): Promise<StyleSpecification> {
       const paint = { ...(layer.paint as Record<string, unknown> | undefined) };
 
       if (layer.type === "background") {
-        paint["background-color"] = "#efe6ce";
+        paint["background-color"] = "#f5efd6";
       } else if (layer.type === "fill") {
         if (id === "water") {
-          paint["fill-color"] = "#4db8c4";
+          paint["fill-color"] = "#66d4dd";
         } else if (
           id === "park" ||
           id === "landcover_grass" ||
           id === "landuse_pitch" ||
           id === "landuse_track"
         ) {
-          paint["fill-color"] = "#82c568";
+          paint["fill-color"] = "#92db72";
           if ("fill-outline-color" in paint) {
-            paint["fill-outline-color"] = "#5ea34a";
+            paint["fill-outline-color"] = "#6ec254";
           }
         } else if (id === "landcover_wood") {
-          paint["fill-color"] = "#5da652";
+          paint["fill-color"] = "#6ec45e";
         } else if (id === "landuse_cemetery") {
-          paint["fill-color"] = "#99cf7f";
+          paint["fill-color"] = "#a7df8e";
         } else if (id === "landcover_sand") {
-          paint["fill-color"] = "#f2dca0";
+          paint["fill-color"] = "#fae4a2";
         } else if (id === "landuse_residential") {
-          paint["fill-color"] = "#e8dcc0";
+          paint["fill-color"] = "#efe7ca";
         } else if (id === "landuse_school" || id === "landuse_hospital") {
-          paint["fill-color"] = "#eed8c4";
+          paint["fill-color"] = "#f7dfd2";
         } else if (id === "building") {
-          paint["fill-color"] = "#dec8a8";
-          paint["fill-outline-color"] = "#bfa17c";
+          paint["fill-color"] = "#f0dfc4";
+          paint["fill-outline-color"] = "#d6bc98";
         }
       } else if (layer.type === "fill-extrusion" && id === "building-3d") {
         paint["fill-extrusion-color"] = [
-          "interpolate",
-          ["linear"],
-          ["coalesce", ["get", "render_height"], 10],
+          "match",
+          ["%", ["to-number", ["round", ["coalesce", ["get", "render_height"], 10]]], 6],
           0,
-          "#e6d2b5",
-          18,
-          "#d8b790",
-          45,
-          "#c7986e",
-          90,
-          "#b0805c",
+          "#f8ecd5",
+          1,
+          "#f8cfb4",
+          2,
+          "#f5c6d0",
+          3,
+          "#c5e4cd",
+          4,
+          "#bedaf0",
+          "#f8e6a8",
         ];
-        paint["fill-extrusion-opacity"] = 0.92;
+        paint["fill-extrusion-opacity"] = 0.96;
         paint["fill-extrusion-vertical-gradient"] = true;
       } else if (layer.type === "line") {
         if (id.startsWith("waterway")) {
-          paint["line-color"] = "#4db8c4";
+          paint["line-color"] = "#66d4dd";
         } else if (id === "park_outline") {
-          paint["line-color"] = "#5ea34a";
+          paint["line-color"] = "#6ec254";
         } else if (id.includes("rail")) {
-          paint["line-color"] = "#a89880";
+          paint["line-color"] = "#c2b39b";
         } else if (id.includes("casing")) {
           if (
             id.includes("motorway") ||
@@ -211,26 +213,26 @@ export async function getHd25dMapStyle(): Promise<StyleSpecification> {
             id.includes("secondary") ||
             id.includes("link")
           ) {
-            paint["line-color"] = "#c99f68";
+            paint["line-color"] = "#ddb075";
           } else {
-            paint["line-color"] = "#cfc0a3";
+            paint["line-color"] = "#ddd0b4";
           }
         } else if (id.includes("motorway")) {
-          paint["line-color"] = "#f2bd7e";
+          paint["line-color"] = "#fbc88c";
         } else if (
           id.includes("trunk") ||
           id.includes("primary") ||
           id.includes("secondary") ||
           id.includes("link")
         ) {
-          paint["line-color"] = "#f6d796";
+          paint["line-color"] = "#fde3a3";
         } else if (
           id.includes("minor") ||
           id.includes("street") ||
           id.includes("service") ||
           id.includes("pedestrian")
         ) {
-          paint["line-color"] = "#f9f2e1";
+          paint["line-color"] = "#fffaf0";
         }
       } else if (layer.type === "symbol") {
         if (id.includes("water")) {

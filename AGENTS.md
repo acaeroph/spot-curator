@@ -141,8 +141,8 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
   1. **무키 벡터맵 엔진 도입 (`maplibre-gl` + `OpenFreeMap`)** (`src/lib/nookMapStyle.ts`, `src/components/MapView.tsx`):
      - 조잡한 도트 모자이크 방식을 제거하고, 완전 무료·무키 `OpenFreeMap Liberty` 벡터 스타일을 동물의 숲 NookPhone 팔레트로 실시간 재채색(민트 블루 템스강 `#75dfd1`, 연두 잔디 공원 `#9be070`, 버터크림 땅 `#f5efd6`, 피치 크림 도로 `#fde4a8`, 파스텔 베이지 건물 `#ead8bc`, 코코아 브라운 지명 `#664c36`).
      - 지저분한 일반 OSM 상점 아이콘(`poi_r1/r7/r20`) 및 3D 빌딩 레이어를 숨겨 PinNote 스팟만 깔끔하게 부각.
-  2. **모동숲 파스텔 스티커 핀 & NookPhone UI + HD-2.5D 모드 추가** (`src/lib/nookMapStyle.ts`, `src/components/MapView.tsx`, `src/app/globals.css`):
-     - `동숲 맵` (2D 평면 파스텔)과 함께 **`HD-2.5D` 모드** 추가: 52° 기울어진 2.5D 카메라 + 회전 지원 + 3D 입체 건물(`building-3d` 높이별 테라코타/샌드스톤 그라데이션) + 골든아워 방향성 조명(`style.light`) + 바닥 그림자 위 수직 2D 도트 스프라이트 핀 + 은은한 햇살 비네팅.
+  2. **모동숲 파스텔 스티커 핀 & NookPhone UI + 귀여운 HD-2.5D 모드 업그레이드** (`src/lib/nookMapStyle.ts`, `src/lib/cuteLandmarks.ts`, `src/components/MapView.tsx`, `src/app/globals.css`):
+     - `동숲 맵` (2D 평면 파스텔)과 함께 **`HD-2.5D` 모드** 구현: 52° 기울어진 2.5D 카메라 + 회전 지원 + **6색 파스텔 도트 창문 3D 건물 텍스처(`fill-extrusion-pattern`: 크림·피치·로즈·민트·스카이·버터)** + **런던 대표 랜드마크 12곳 귀여운 2D 도트 스프라이트(빅벤·타워브리지·런던아이·더샤드·세인트폴·버킹엄·대영박물관·리버티·자연사박물관·코벤트가든·해롯·노팅힐)** + 골든아워 방향성 조명 + 바닥 그림자 위 수직 2D 도트 핀.
      - `public/maplibre-gl-worker.js` 정적 서빙으로 Next.js 15 Webpack 워커 로딩 이슈 해결.
      - 우측 상단 5종 전환(`동숲 맵 / HD-2.5D / 다국어 / 기본 / 위성`).
 - **다음 할 일 (TODO)**:

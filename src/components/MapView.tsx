@@ -14,6 +14,11 @@ import {
   MAP_STYLE_LABELS,
   type MapStyle,
 } from "@/lib/nookMapStyle";
+import {
+  CUTE_BUILDING_PATTERN_EXPRESSION,
+  LONDON_CUTE_LANDMARKS,
+  registerCuteBuildingPatterns,
+} from "@/lib/cuteLandmarks";
 
 const NOOK_CATEGORY_COLORS: Record<Spot["category"], string> = {
   beauty: "#f472b6", // soft pastel rose
@@ -110,10 +115,13 @@ export default function MapView({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const landmarkMarkersRef = useRef<maplibregl.Marker[]>([]);
   const pickMarkerRef = useRef<maplibregl.Marker | null>(null);
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
+  const mapStyleRef = useRef<MapStyle>(mapStyle);
+  mapStyleRef.current = mapStyle;
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
   const [mapZoom, setMapZoom] = useState<number>(3);
@@ -176,6 +184,14 @@ export default function MapView({
       });
 
       map.on("style.load", () => {
+        if (mapStyleRef.current === "hd25d" && map.getLayer("building-3d")) {
+          registerCuteBuildingPatterns(map);
+          map.setPaintProperty(
+            "building-3d",
+            "fill-extrusion-pattern",
+            CUTE_BUILDING_PATTERN_EXPRESSION as unknown as maplibregl.DataDrivenPropertyValueSpecification<string>
+          );
+        }
         setStyleRevision((r) => r + 1);
       });
 
@@ -203,6 +219,8 @@ export default function MapView({
       cancelled = true;
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
+      landmarkMarkersRef.current.forEach((m) => m.remove());
+      landmarkMarkersRef.current = [];
       pickMarkerRef.current?.remove();
       pickMarkerRef.current = null;
       userMarkerRef.current?.remove();
@@ -256,6 +274,31 @@ export default function MapView({
       cancelled = true;
     };
   }, [mapStyle, mapReady]);
+
+  // Render 12 cute upright pixel-art London landmarks in HD-2.5D mode
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    landmarkMarkersRef.current.forEach((m) => m.remove());
+    landmarkMarkersRef.current = [];
+
+    if (mapStyle !== "hd25d" || pickMode || mapZoom < 11) return;
+
+    for (const lm of LONDON_CUTE_LANDMARKS) {
+      const el = document.createElement("div");
+      el.className = "cute-landmark-stand";
+      el.style.zIndex = "5";
+      el.innerHTML = `
+        <div class="cute-landmark-svg" style="width:${lm.width}px;height:${lm.height}px;">${lm.svg}</div>
+        <div class="cute-landmark-label">${lm.name}</div>
+      `;
+      const marker = new maplibregl.Marker({ element: el, anchor: "bottom" })
+        .setLngLat([lm.lng, lm.lat])
+        .addTo(map);
+      landmarkMarkersRef.current.push(marker);
+    }
+  }, [mapStyle, pickMode, mapReady, mapZoom]);
 
   // Render blue pulsing dot for user's current geolocation
   useEffect(() => {
