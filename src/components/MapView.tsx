@@ -112,6 +112,7 @@ export default function MapView({
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
+  const [is25d, setIs25d] = useState<boolean>(true);
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
   const [mapZoom, setMapZoom] = useState<number>(12);
@@ -147,13 +148,16 @@ export default function MapView({
         container: containerRef.current,
         style: initialStyle,
         center: [-0.1276, 51.5074],
-        zoom: 12,
-        pitchWithRotate: false,
-        dragRotate: false,
+        zoom: 13,
+        pitch: 46,
+        bearing: -10,
+        maxPitch: 60,
+        pitchWithRotate: true,
+        dragRotate: true,
       });
 
       map.addControl(
-        new maplibregl.NavigationControl({ showCompass: false }),
+        new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }),
         "bottom-right"
       );
 
@@ -210,6 +214,21 @@ export default function MapView({
       setMapReady(false);
     };
   }, []);
+
+  // Smoothly toggle between 2.5D tilted perspective and flat 2D view
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    if (pickMode) {
+      map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
+      return;
+    }
+    if (is25d) {
+      map.easeTo({ pitch: 46, bearing: -10, duration: 600 });
+    } else {
+      map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
+    }
+  }, [is25d, pickMode, mapReady]);
 
   // Switch map style (Global Animal Crossing vector vs Esri / OSM / Satellite raster)
   const initializedStyleRef = useRef(false);
@@ -675,6 +694,27 @@ export default function MapView({
                 : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
             }
           >
+            <button
+              type="button"
+              onClick={() => setIs25d((prev) => !prev)}
+              title="2.5D 기울기 전환 (우클릭 드래그로 회전 가능)"
+              className={
+                isNook
+                  ? `rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
+                      is25d
+                        ? "bg-[#2ea399] text-white shadow-sm"
+                        : "text-[#664c36] hover:bg-[#f6efd8]"
+                    }`
+                  : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      is25d
+                        ? "bg-blue-600 text-white"
+                        : "text-slate-600 hover:bg-slate-100"
+                    }`
+              }
+            >
+              {is25d ? "2.5D" : "2D"}
+            </button>
+            <span className={isNook ? "h-4 w-px bg-[#e6d8b8]" : "h-4 w-px bg-slate-200"} />
             {(["nook", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
               <button
                 key={styleKey}
