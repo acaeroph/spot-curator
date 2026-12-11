@@ -226,3 +226,35 @@ export function formatItineraryText(
   }
   return lines.join("\n").trim();
 }
+
+/** Infer a specific, user-friendly sub-type label for spot cards. */
+export function getSpotSubType(spot: Spot): { emoji: string; label: string } {
+  const t = spotText(spot);
+  if (spot.category === "beauty") {
+    if (/스파|마사지|사우나|목욕|페이셜|spa|bath/.test(t)) return { emoji: "🧖", label: "스파·웰니스" };
+    if (/향수|퍼퓸|코롱|캔들|조향|시향|perfume|parfum/.test(t)) return { emoji: "🧴", label: "향수·프래그런스" };
+    if (/약국|드럭스토어|스킨케어|세럼|크림|pharmacy/.test(t)) return { emoji: "🫧", label: "스킨케어·약국" };
+    if (/헤어|바버|살롱|hair|barber/.test(t)) return { emoji: "✂️", label: "헤어·그루밍" };
+    return { emoji: "💄", label: "뷰티" };
+  }
+  if (spot.category === "food") {
+    if (/애프터눈\s*티|크림\s*티|스콘|티\s*살롱|티\s*룸/.test(t)) return { emoji: "🫖", label: "애프터눈 티" };
+    if (/펍|pub|에일\s*맥주|파인트|브루어리/.test(t)) return { emoji: "🍺", label: "펍" };
+    if (/칵테일|스피크이지|마티니|네그로니|재즈\s*바|와인\s*바/.test(t)) return { emoji: "🍸", label: "칵테일·바" };
+    if (/베이커리|크루아상|도넛|시나몬|카다멈|베이글|사워도우|마리토쪼|빵|bakery/.test(t))
+      return { emoji: "🥐", label: "베이커리" };
+    if (/아이스크림|젤라또|핫초코|초콜릿|케이크|디저트|쿠키|마카롱|말차/.test(t))
+      return { emoji: "🍰", label: "디저트" };
+    if (/커피|카페|플랫\s*화이트|라떼|에스프레소|브런치|coffee|cafe/.test(t))
+      return { emoji: "☕", label: "카페·브런치" };
+    if (/마켓|푸드홀|푸드\s*마켓|market/.test(t)) return { emoji: "🧺", label: "푸드 마켓" };
+    return { emoji: "🍽️", label: "레스토랑" };
+  }
+  if (/박물관|미술관|갤러리|museum|gallery/.test(t)) return { emoji: "🏛️", label: "박물관·미술관" };
+  if (/공원|정원|숲|온실|park|garden/.test(t)) return { emoji: "🌳", label: "공원·정원" };
+  if (/전망대|루프톱|스카이라인|야경/.test(t)) return { emoji: "🌆", label: "전망·야경" };
+  if (/마켓|시장|market/.test(t)) return { emoji: "🛍️", label: "마켓·거리" };
+  if (/서점|북숍|book/.test(t)) return { emoji: "📚", label: "서점" };
+  if (/뮤즈|골목|전화부스|포토|스냅|mews/.test(t)) return { emoji: "📸", label: "포토 스팟" };
+  return { emoji: "✈️", label: "여행" };
+}

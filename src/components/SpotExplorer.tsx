@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import CategoryPlaceholder from "./CategoryPlaceholder";
 import {
   ArrowUpDown,
   CalendarDays,
@@ -32,6 +31,7 @@ import {
   estimateWalkMinutes,
   formatDistance,
   formatItineraryText,
+  getSpotSubType,
   haversineMeters,
   optimizeSpotOrder,
   THEME_CHIPS,
@@ -942,15 +942,23 @@ export default function SpotExplorer({
                 ) : (
                   listSpots.map((spot) => {
                     const cat = CATEGORY_META[spot.category];
+                    const sub = getSpotSubType(spot);
                     const isSelected = selectedSpotId === spot.id;
                     const inDraft = draftCourseSpotIds.includes(spot.id);
                     const isFav = favoriteSet.has(spot.id);
                     const isVis = visitedSet.has(spot.id);
                     const hasNote = Boolean(notesById[spot.id]);
+                    const hasPhoto = Boolean(spot.imageUrl);
                     const distText =
                       sortByDistance || isUserNearMap
                         ? formatDistance(distanceById[spot.id] ?? Infinity)
                         : "";
+                    const accentBorder =
+                      spot.category === "beauty"
+                        ? "border-l-[3px] border-l-rose-400"
+                        : spot.category === "food"
+                          ? "border-l-[3px] border-l-amber-400"
+                          : "border-l-[3px] border-l-indigo-400";
 
                     return (
                       <article
@@ -960,14 +968,16 @@ export default function SpotExplorer({
                           setSheetSnap("peek");
                         }}
                         className={`group cursor-pointer overflow-hidden rounded-2xl border bg-white transition ${
+                          !hasPhoto ? accentBorder : ""
+                        } ${
                           isSelected
                             ? "border-slate-900 ring-2 ring-slate-900/10"
                             : "border-slate-200/90 hover:border-slate-300 hover:shadow-sm"
                         }`}
                       >
-                        <div className="flex gap-3 p-3">
-                          <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                            {spot.imageUrl ? (
+                        <div className={hasPhoto ? "flex gap-3 p-3" : "px-3.5 py-3"}>
+                          {hasPhoto && (
+                            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100">
                               <img
                                 src={spot.imageUrl}
                                 alt={spot.title}
@@ -976,53 +986,83 @@ export default function SpotExplorer({
                                   isVis ? "opacity-80" : ""
                                 }`}
                               />
-                            ) : (
-                              <CategoryPlaceholder category={spot.category} />
-                            )}
 
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleFavorite(spot.id);
-                              }}
-                              aria-label={isFav ? "찜 해제" : "찜하기"}
-                              className={`absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full shadow-xs backdrop-blur-xs transition ${
-                                isFav
-                                  ? "bg-rose-600 text-white"
-                                  : "bg-white/85 text-slate-600 hover:bg-white"
-                              }`}
-                            >
-                              <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-current" : ""}`} />
-                            </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleFavorite(spot.id);
+                                }}
+                                aria-label={isFav ? "찜 해제" : "찜하기"}
+                                className={`absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full shadow-xs backdrop-blur-xs transition ${
+                                  isFav
+                                    ? "bg-rose-600 text-white"
+                                    : "bg-white/85 text-slate-600 hover:bg-white"
+                                }`}
+                              >
+                                <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-current" : ""}`} />
+                              </button>
 
-                            {isVis && (
-                              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-emerald-600/95 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                                ✓ 다녀옴
-                              </span>
-                            )}
-                          </div>
+                              {isVis && (
+                                <span className="absolute bottom-1.5 left-1.5 rounded-md bg-emerald-600/95 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                                  ✓ 다녀옴
+                                </span>
+                              )}
+                            </div>
+                          )}
 
                           <div className="flex min-w-0 flex-1 flex-col justify-between">
                             <div>
                               <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1">
+                                <div className="flex min-w-0 flex-wrap items-center gap-1">
                                   <span
                                     className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${cat.badgeClass}`}
                                   >
-                                    {cat.emoji} {cat.label}
+                                    {sub.emoji} {sub.label}
                                   </span>
                                   {distText && (
                                     <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">
                                       {distText}
                                     </span>
                                   )}
+                                  {!hasPhoto && spot.priceRange && (
+                                    <span className="truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                                      {spot.priceRange}
+                                    </span>
+                                  )}
+                                  {!hasPhoto && isVis && (
+                                    <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                      ✓ 다녀옴
+                                    </span>
+                                  )}
                                 </div>
-                                <span className="truncate text-[11px] font-medium text-slate-400">
-                                  {spot.city}
-                                  {spot.district ? ` · ${spot.district}` : ""}
-                                </span>
+
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  <span className="max-w-[110px] truncate text-[11px] font-medium text-slate-400">
+                                    {spot.district || spot.city}
+                                  </span>
+                                  {!hasPhoto && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleFavorite(spot.id);
+                                      }}
+                                      aria-label={isFav ? "찜 해제" : "찜하기"}
+                                      className={`flex h-6 w-6 items-center justify-center rounded-full transition ${
+                                        isFav
+                                          ? "bg-rose-50 text-rose-600"
+                                          : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                                      }`}
+                                    >
+                                      <Heart
+                                        className={`h-3.5 w-3.5 ${isFav ? "fill-current" : ""}`}
+                                      />
+                                    </button>
+                                  )}
+                                </div>
                               </div>
+
                               <h3 className="mt-1 truncate text-sm font-bold text-slate-900">
                                 {spot.title}
                               </h3>
@@ -1041,7 +1081,7 @@ export default function SpotExplorer({
                                     <NotebookPen className="h-2.5 w-2.5" /> 메모
                                   </span>
                                 )}
-                                {spot.tags.slice(0, 2).map((tag) => (
+                                {spot.tags.slice(0, hasPhoto ? 2 : 3).map((tag) => (
                                   <span
                                     key={tag}
                                     className="truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500"
