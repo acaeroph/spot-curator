@@ -139,8 +139,8 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 - **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음; 런던 686)
 - **변경 내역**:
   1. **실시간 2D 도트 타일 렌더러 (`도트 맵`)** (`src/components/MapView.tsx`):
-     - `L.GridLayer` 기반 캔버스 타일 프로세서(`createPixelTileLayer`)로 **글자/아이콘 없는 클린 타일(`CARTO Voyager NoLabels`)**만 85×85(3×3 픽셀 블록)로 다운샘플링하고 9색 파스텔 도트 팔레트로 변환해 노이즈를 제거.
-     - 지명(`CARTO Voyager OnlyLabels`)은 별도 오버레이로 깔끔하게 얹어 가독성 유지. 우측 상단 토글(`도트 맵 / 다국어 / 기본 / 위성`)로 언제든 일반 지도와 전환 가능.
+     - `L.GridLayer` 기반 캔버스 타일 프로세서(`createPixelTileLayer`)로 무키 검증 완료된 **Esri World Street Map** 타일을 스무스 다운샘플링(85×85)해 잔노이즈를 제거한 뒤 9색 파스텔 도트 팔레트 + 3×3 픽셀 블록으로 렌더링.
+     - 우측 상단 토글(`도트 맵 / 다국어 / 기본 / 위성`)로 언제든 일반 지도와 전환 가능. (주의: CARTO 타일은 API KEY REQUIRED 워터마크가 출력되므로 사용 금지)
   2. **2D 도트 스프라이트 핀 & 픽셀 컨트롤 UI** (`src/components/MapView.tsx`, `src/app/globals.css`):
      - 뷰티(향수병)·맛집(버거)·여행(별)·방문완료(체크)용 `crispEdges` 12×12 SVG 도트 스프라이트와 픽셀 클러스터 배지 적용.
      - 도트 모드 활성화 시 줌 버튼, 범례, 내 위치 버튼, 툴팁까지 2px 다크 픽셀 테두리·하드 섀도우 스타일로 통일.

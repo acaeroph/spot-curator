@@ -93,20 +93,20 @@ function createPixelTileLayer(): L.GridLayer {
       ctx.fillStyle = "#f4efe4";
       ctx.fillRect(0, 0, size.x, size.y);
 
-      const subdomains = ["a", "b", "c", "d"];
-      const sub = subdomains[Math.abs(coords.x + coords.y) % subdomains.length];
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
         try {
-          // Use label-free Carto Voyager tiles at 85x85 (~3x3px clean dot blocks)
+          // Use verified keyless Esri World Street Map (note {z}/{y}/{x})
+          // Smooth-downsample to 85x85 first to eliminate tiny text speckles, then upscale crisp 3x3 pixel blocks
           const grid = 85;
           const off = document.createElement("canvas");
           off.width = grid;
           off.height = grid;
           const octx = off.getContext("2d");
           if (octx) {
-            octx.imageSmoothingEnabled = false;
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = "medium";
             octx.drawImage(img, 0, 0, grid, grid);
             const imgData = octx.getImageData(0, 0, grid, grid);
             const data = imgData.data;
@@ -129,28 +129,16 @@ function createPixelTileLayer(): L.GridLayer {
       img.onerror = () => {
         done(undefined, tile);
       };
-      img.src = `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/${coords.z}/${coords.x}/${coords.y}.png`;
+      img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${coords.z}/${coords.y}/${coords.x}`;
       return tile;
     },
   });
 
   const layer = new (PixelGrid as unknown as new (opts: L.GridLayerOptions) => L.GridLayer)({
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    attribution: "Tiles &copy; Esri",
     maxZoom: TILE_PROVIDERS.pixel.maxZoom,
   });
   return layer;
-}
-
-function createCleanLabelLayer(): L.TileLayer {
-  return L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png",
-    {
-      subdomains: "abcd",
-      maxZoom: 19,
-      opacity: 0.9,
-      pane: "overlayPane",
-    }
-  );
 }
 
 // Hand-crafted 12x12 SVG pixel-art sprites (crispEdges) for 2D Dot Map mode
@@ -237,7 +225,6 @@ export default function MapView({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.GridLayer | null>(null);
-  const labelLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const pickMarkerRef = useRef<L.Marker | null>(null);
@@ -263,7 +250,6 @@ export default function MapView({
     });
 
     tileLayerRef.current = createPixelTileLayer().addTo(map);
-    labelLayerRef.current = createCleanLabelLayer().addTo(map);
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
@@ -290,7 +276,6 @@ export default function MapView({
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
-      labelLayerRef.current = null;
       userMarkerRef.current = null;
     };
   }, []);
@@ -343,13 +328,8 @@ export default function MapView({
       tileLayerRef.current.remove();
       tileLayerRef.current = null;
     }
-    if (labelLayerRef.current) {
-      labelLayerRef.current.remove();
-      labelLayerRef.current = null;
-    }
     if (mapStyle === "pixel") {
       tileLayerRef.current = createPixelTileLayer().addTo(map);
-      labelLayerRef.current = createCleanLabelLayer().addTo(map);
     } else {
       const provider = TILE_PROVIDERS[mapStyle];
       tileLayerRef.current = L.tileLayer(provider.url, {
