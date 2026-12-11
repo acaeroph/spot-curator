@@ -5,38 +5,51 @@ import dynamic from "next/dynamic";
 import CategoryPlaceholder from "./CategoryPlaceholder";
 import {
   ArrowUpDown,
+  CalendarDays,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Compass,
+  Copy,
   Heart,
   MapPin,
+  Navigation,
   NotebookPen,
   Plus,
   Route,
   Search,
+  Share2,
   Sparkles,
+  Wand2,
   X,
 } from "lucide-react";
 import type { LatLngBounds } from "leaflet";
 import type { Category, Course, Spot } from "@/types";
 import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
 import {
+  buildGoogleMapsRouteUrl,
+  estimateWalkMinutes,
   formatDistance,
+  formatItineraryText,
   haversineMeters,
+  optimizeSpotOrder,
   THEME_CHIPS,
   type LatLngPoint,
 } from "@/lib/geo";
 import {
+  DEFAULT_ITINERARY,
   loadFavorites,
+  loadItinerary,
   loadNotes,
   loadVisited,
   saveFavorites,
+  saveItinerary,
   saveNotes,
   saveVisited,
+  type DayPlan,
 } from "@/lib/userState";
-import SpotDetailModal from "@/components/SpotDetailModal";
+import SpotDetailModal, { type NearbySpotItem } from "@/components/SpotDetailModal";
 import IngestModal from "@/components/IngestModal";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
@@ -50,6 +63,7 @@ const MapView = dynamic(() => import("@/components/MapView"), {
 
 type SheetSnap = "peek" | "half" | "full";
 type PersonalFilter = "all" | "favorites" | "visited";
+type SidebarTab = "spots" | "courses" | "itinerary";
 
 interface SpotExplorerProps {
   initialSpots: Spot[];
@@ -63,7 +77,7 @@ export default function SpotExplorer({
   const [spots, setSpots] = useState<Spot[]>(initialSpots);
   const [courses, setCourses] = useState<Course[]>(initialCourses);
 
-  const [sidebarTab, setSidebarTab] = useState<"spots" | "courses">("spots");
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>("spots");
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
   const touchStartYRef = useRef<number | null>(null);
 
@@ -86,22 +100,16 @@ export default function SpotExplorer({
   const [isLocating, setIsLocating] = useState(false);
   const [locateRequestKey, setLocateRequestKey] = useState(0);
 
-  // Client-persisted personal state (favorites, visited, 1-line notes)
+  // Client-persisted personal state (favorites, visited, 1-line notes, multi-day itinerary)
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [visitedIds, setVisitedIds] = useState<string[]>([]);
   const [notesById, setNotesById] = useState<Record<string, string>>({});
+  const [itinerary, setItinerary] = useState<DayPlan[]>(DEFAULT_ITINERARY);
+  const [activeDayId, setActiveDayId] = useState<string>("day-1");
+  const [showDayOnMap, setShowDayOnMap] = useState<boolean>(false);
 
   const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    setIsAdmin(new URLSearchParams(window.location.search).has("admin"));
-    setFavoriteIds(loadFavorites());
-    setVisitedIds(loadVisited());
-    setNotesById(loadNotes());
-  }, []);
-
-  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
-  const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
+  const [urlReady, setUrlReady] = useState(false);
 
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
@@ -115,6 +123,180 @@ export default function SpotExplorer({
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(null), 3200);
+  }
+
+  // Hydrate localStorage + restore URL query state (?spot=, ?course=, ?city=, ?cat=, ?admin)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setIsAdmin(params.has("admin"));
+    setFavoriteIds(loadFavorites());
+    setVisitedIds(loadVisited());
+    setNotesById(loadNotes());
+    const savedDays = loadItinerary();
+    setItinerary(savedDays);
+    if (savedDays[0]) setActiveDayId(savedDays[0].id);
+
+    const urlCity = params.get("city");
+    if (urlCity) setCityFilter(urlCity);
+    const urlCat = params.get("cat");
+    if (urlCat === "beauty" || urlCat === "food" || urlCat === "travel") {
+      setCategoryFilter(urlCat);
+    }
+    const urlSpot = params.get("spot");
+    if (urlSpot && initialSpots.some((s) => s.id === urlSpot)) {
+      setSelectedSpotId(urlSpot);
+    }
+    const urlCourse = params.get("course");
+    if (urlCourse && initialCourses.some((c) => c.id === urlCourse)) {
+      setActiveCourseId(urlCourse);
+      setSidebarTab("courses");
+    }
+    setUrlReady(true);
+  }, [initialSpots, initialCourses]);
+
+  // Sync key view state to URL query params without reloading (preserves ?admin)
+  useEffect(() => {
+    if (!urlReady) return;
+    const params = new URLSearchParams(window.location.search);
+    if (cityFilter && cityFilter !== defaultCity) {
+      params.set("city", cityFilter);
+    } else {
+      params.delete("city");
+    }
+    if (categoryFilter !== "all") {
+      params.set("cat", categoryFilter);
+    } else {
+      params.delete("cat");
+    }
+    if (selectedSpotId) {
+      params.set("spot", selectedSpotId);
+    } else {
+      params.delete("spot");
+    }
+    if (activeCourseId) {
+      params.set("course", activeCourseId);
+    } else {
+      params.delete("course");
+    }
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    window.history.replaceState(null, "", nextUrl);
+  }, [urlReady, cityFilter, defaultCity, categoryFilter, selectedSpotId, activeCourseId]);
+
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
+
+  const allSpotsById = useMemo(() => {
+    const map: Record<string, Spot> = {};
+    for (const s of spots) map[s.id] = s;
+    return map;
+  }, [spots]);
+
+  const activeDay = useMemo(
+    () => itinerary.find((d) => d.id === activeDayId) ?? itinerary[0],
+    [itinerary, activeDayId]
+  );
+
+  const totalItinerarySpots = useMemo(
+    () => itinerary.reduce((sum, d) => sum + d.spotIds.length, 0),
+    [itinerary]
+  );
+
+  function updateItinerary(updater: (prev: DayPlan[]) => DayPlan[]) {
+    setItinerary((prev) => {
+      const next = updater(prev);
+      saveItinerary(next);
+      return next;
+    });
+  }
+
+  function toggleSpotInActiveDay(spotId: string) {
+    if (!activeDay) return;
+    const exists = activeDay.spotIds.includes(spotId);
+    updateItinerary((prev) =>
+      prev.map((d) =>
+        d.id === activeDay.id
+          ? {
+              ...d,
+              spotIds: exists
+                ? d.spotIds.filter((id) => id !== spotId)
+                : [...d.spotIds, spotId],
+            }
+          : d
+      )
+    );
+    showToast(
+      exists
+        ? `${activeDay.label}에서 제거했습니다.`
+        : `${activeDay.label} 일정에 추가했습니다.`
+    );
+  }
+
+  function addNewDay() {
+    const nextNum = itinerary.length + 1;
+    const newDay: DayPlan = {
+      id: `day-${Date.now()}`,
+      label: `Day ${nextNum}`,
+      spotIds: [],
+    };
+    updateItinerary((prev) => [...prev, newDay]);
+    setActiveDayId(newDay.id);
+  }
+
+  function optimizeActiveDay() {
+    if (!activeDay) return;
+    const daySpots = activeDay.spotIds
+      .map((id) => allSpotsById[id])
+      .filter(Boolean);
+    if (daySpots.length < 3) {
+      showToast("3개 이상 스팟이 있을 때 최단 동선 정렬이 동작합니다.");
+      return;
+    }
+    const optimized = optimizeSpotOrder(daySpots).map((s) => s.id);
+    updateItinerary((prev) =>
+      prev.map((d) => (d.id === activeDay.id ? { ...d, spotIds: optimized } : d))
+    );
+    showToast(`${activeDay.label}을 최단 도보 동선으로 정렬했습니다!`);
+  }
+
+  function importFavoritesToActiveDay() {
+    if (!activeDay || favoriteIds.length === 0) return;
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id !== activeDay.id) return d;
+        const merged = Array.from(new Set([...d.spotIds, ...favoriteIds]));
+        return { ...d, spotIds: merged };
+      })
+    );
+    showToast(`찜한 스팟을 ${activeDay.label}에 담았습니다!`);
+  }
+
+  async function copyTextToClipboard(text: string, successMsg: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+    } catch {
+      showToast("클립보드 복사에 실패했습니다.");
+    }
+  }
+
+  function handleShareSpot(spotId: string) {
+    const url = `${window.location.origin}${window.location.pathname}?spot=${encodeURIComponent(spotId)}`;
+    copyTextToClipboard(url, "스팟 공유 링크가 복사되었습니다!");
+  }
+
+  function handleShareCourse(courseId: string) {
+    const url = `${window.location.origin}${window.location.pathname}?course=${encodeURIComponent(courseId)}`;
+    copyTextToClipboard(url, "코스 공유 링크가 복사되었습니다!");
+  }
+
+  function handleCopyAllItinerary() {
+    const daysPayload = itinerary.map((d) => ({
+      dayLabel: d.label,
+      spots: d.spotIds.map((id) => allSpotsById[id]).filter(Boolean),
+    }));
+    const text = formatItineraryText("PinNote 내 여행 일정", daysPayload, notesById);
+    copyTextToClipboard(text, "전체 일정 텍스트가 복사되었습니다! (카톡·노션 붙여넣기)");
   }
 
   function handleRequestLocation() {
@@ -179,12 +361,6 @@ export default function SpotExplorer({
     });
   }
 
-  const allSpotsById = useMemo(() => {
-    const map: Record<string, Spot> = {};
-    for (const s of spots) map[s.id] = s;
-    return map;
-  }, [spots]);
-
   const cityCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const s of spots) {
@@ -247,7 +423,6 @@ export default function SpotExplorer({
     notesById,
   ]);
 
-  // List follows the map viewport (except when searching or viewing saved/visited list)
   const isSearching = searchQuery.trim().length > 0;
   const ignoreBounds = isSearching || personalFilter !== "all";
 
@@ -275,9 +450,37 @@ export default function SpotExplorer({
   }, []);
 
   const selectedSpot = selectedSpotId ? allSpotsById[selectedSpotId] ?? null : null;
-  const activeCourse = activeCourseId
-    ? courses.find((c) => c.id === activeCourseId) ?? null
-    : null;
+
+  // Build synthetic Course object when user previews an Itinerary Day on the map
+  const activeDayCourse: Course | null = useMemo(() => {
+    if (!showDayOnMap || !activeDay || activeDay.spotIds.length === 0) return null;
+    const first = allSpotsById[activeDay.spotIds[0]];
+    return {
+      id: `itinerary-${activeDay.id}`,
+      title: `내 일정 · ${activeDay.label}`,
+      city: first?.city || "",
+      country: first?.country || "",
+      description: `${activeDay.spotIds.length}개 스팟 일정`,
+      duration: "",
+      spotIds: activeDay.spotIds,
+      createdAt: "",
+    };
+  }, [showDayOnMap, activeDay, allSpotsById]);
+
+  const activeCourse = useMemo(() => {
+    if (activeCourseId) {
+      return courses.find((c) => c.id === activeCourseId) ?? null;
+    }
+    return activeDayCourse;
+  }, [activeCourseId, courses, activeDayCourse]);
+
+  const activeCourseSpots = useMemo(
+    () =>
+      activeCourse
+        ? activeCourse.spotIds.map((id) => allSpotsById[id]).filter(Boolean)
+        : [],
+    [activeCourse, allSpotsById]
+  );
 
   const selectedDistanceLabel = useMemo(() => {
     if (!selectedSpot) return "";
@@ -288,10 +491,37 @@ export default function SpotExplorer({
     return formatDistance(meters);
   }, [selectedSpot, distanceOrigin]);
 
+  // Nearby spots within 500m for SpotDetailModal (up to 3 closest)
+  const nearbySpots: NearbySpotItem[] = useMemo(() => {
+    if (!selectedSpot) return [];
+    const results: NearbySpotItem[] = [];
+    for (const s of spots) {
+      if (s.id === selectedSpot.id) continue;
+      const meters = haversineMeters(selectedSpot, s);
+      if (meters <= 500) {
+        results.push({ spot: s, meters });
+      }
+    }
+    results.sort((a, b) => a.meters - b.meters);
+    return results.slice(0, 3);
+  }, [selectedSpot, spots]);
+
   function toggleDraftCourseSpot(spotId: string) {
     setDraftCourseSpotIds((prev) =>
       prev.includes(spotId) ? prev.filter((id) => id !== spotId) : [...prev, spotId]
     );
+  }
+
+  function handleOptimizeDraftCourse() {
+    const draftSpots = draftCourseSpotIds
+      .map((id) => allSpotsById[id])
+      .filter(Boolean);
+    if (draftSpots.length < 3) {
+      showToast("3개 이상 담아야 최단 동선 정렬이 가능합니다.");
+      return;
+    }
+    setDraftCourseSpotIds(optimizeSpotOrder(draftSpots).map((s) => s.id));
+    showToast("담은 스팟을 최단 도보 동선으로 정렬했습니다!");
   }
 
   async function handleSaveCustomCourse() {
@@ -319,6 +549,7 @@ export default function SpotExplorer({
         setDraftCourseSpotIds([]);
         setNewCourseTitle("");
         setSidebarTab("courses");
+        setShowDayOnMap(false);
         setActiveCourseId(data.course.id);
         setSheetSnap("peek");
         showToast(`"${data.course.title}" 코스가 저장되었습니다!`);
@@ -365,10 +596,8 @@ export default function SpotExplorer({
     touchStartYRef.current = null;
     if (Math.abs(deltaY) < 28) return;
     if (deltaY < 0) {
-      // Swipe up
       setSheetSnap((prev) => (prev === "peek" ? "half" : "full"));
     } else {
-      // Swipe down
       setSheetSnap((prev) => (prev === "full" ? "half" : "peek"));
     }
   }
@@ -383,6 +612,14 @@ export default function SpotExplorer({
       : sheetSnap === "half"
         ? "h-[52%]"
         : "h-[88%]";
+
+  const activeDaySpots = useMemo(
+    () =>
+      activeDay
+        ? activeDay.spotIds.map((id) => allSpotsById[id]).filter(Boolean)
+        : [],
+    [activeDay, allSpotsById]
+  );
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
@@ -410,6 +647,7 @@ export default function SpotExplorer({
             value={cityFilter}
             onChange={(e) => {
               setActiveCourseId(null);
+              setShowDayOnMap(false);
               setCityFilter(e.target.value);
             }}
             aria-label="도시 이동"
@@ -463,11 +701,11 @@ export default function SpotExplorer({
         )}
       </header>
 
-      {/* Main Split Workspace (Desktop) / Full-Screen Map + Draggable Bottom Sheet (Mobile) */}
+      {/* Main Split Workspace */}
       <div className="relative flex flex-1 overflow-hidden">
-        {/* Desktop Sidebar / Mobile Bottom Sheet */}
+        {/* Desktop Sidebar / Mobile Draggable Bottom Sheet */}
         <aside
-          className={`fixed inset-x-0 bottom-0 z-[450] flex flex-col rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-[height] duration-200 ease-out md:static md:z-10 md:h-full md:w-[395px] md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none lg:w-[425px] ${mobileSheetHeightClass}`}
+          className={`fixed inset-x-0 bottom-0 z-[450] flex flex-col rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-[height] duration-200 ease-out md:static md:z-10 md:h-full md:w-[400px] md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none lg:w-[430px] ${mobileSheetHeightClass}`}
         >
           {/* Mobile Drag Handle Bar */}
           <div
@@ -481,14 +719,10 @@ export default function SpotExplorer({
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-rose-500" />
                 {sidebarTab === "spots"
-                  ? `스팟 ${listSpots.length}개${
-                      sortByDistance || isUserNearMap
-                        ? isUserNearMap
-                          ? " · 내 위치 가까운 순"
-                          : " · 가까운 순"
-                        : ""
-                    }`
-                  : `추천 코스 ${courses.length}개`}
+                  ? `스팟 ${listSpots.length}개`
+                  : sidebarTab === "courses"
+                    ? `추천 코스 ${courses.length}개`
+                    : `내 일정 ${totalItinerarySpots}곳`}
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                 {sheetSnap === "full" ? (
@@ -504,15 +738,16 @@ export default function SpotExplorer({
             </div>
           </div>
 
-          {/* Mode Tabs */}
-          <div className="grid shrink-0 grid-cols-2 gap-1.5 border-b border-slate-100 p-3">
+          {/* Mode Tabs (3 tabs: Spots / Courses / Multi-Day Itinerary) */}
+          <div className="grid shrink-0 grid-cols-3 gap-1.5 border-b border-slate-100 p-3">
             <button
               type="button"
               onClick={() => {
                 setSidebarTab("spots");
                 setActiveCourseId(null);
+                setShowDayOnMap(false);
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition ${
+              className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-bold transition ${
                 sidebarTab === "spots"
                   ? "bg-slate-900 text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
@@ -523,15 +758,33 @@ export default function SpotExplorer({
             </button>
             <button
               type="button"
-              onClick={() => setSidebarTab("courses")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition ${
+              onClick={() => {
+                setSidebarTab("courses");
+                setShowDayOnMap(false);
+              }}
+              className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-bold transition ${
                 sidebarTab === "courses"
                   ? "bg-slate-900 text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
               }`}
             >
               <Route className="h-3.5 w-3.5" />
-              추천 코스 ({courses.length})
+              코스 ({courses.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSidebarTab("itinerary");
+                setActiveCourseId(null);
+              }}
+              className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-bold transition ${
+                sidebarTab === "itinerary"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+              }`}
+            >
+              <CalendarDays className="h-3.5 w-3.5" />
+              내 일정 {totalItinerarySpots > 0 && `(${totalItinerarySpots})`}
             </button>
           </div>
 
@@ -539,7 +792,6 @@ export default function SpotExplorer({
             <>
               {/* Category, Personal (Heart/Visited), Distance Sort & Theme Chips */}
               <div className="shrink-0 space-y-2 border-b border-slate-100 px-3 py-2.5">
-                {/* Row 1: Category Pills */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
@@ -572,7 +824,6 @@ export default function SpotExplorer({
                   })}
                 </div>
 
-                {/* Row 2: Favorites, Visited, and Distance Sort */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
@@ -626,7 +877,7 @@ export default function SpotExplorer({
                   </button>
                 </div>
 
-                {/* Row 3: Theme & Budget Quick Filter Chips */}
+                {/* Theme & Budget Quick Filter Chips */}
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
                   {THEME_CHIPS.map((chip) => {
                     const active = activeThemeId === chip.id;
@@ -729,7 +980,6 @@ export default function SpotExplorer({
                               <CategoryPlaceholder category={spot.category} />
                             )}
 
-                            {/* Quick Heart Button */}
                             <button
                               type="button"
                               onClick={(e) => {
@@ -834,17 +1084,28 @@ export default function SpotExplorer({
               {/* Draft Custom Course Builder Bar */}
               {draftCourseSpotIds.length > 0 && (
                 <div className="shrink-0 border-t border-slate-200 bg-slate-900 p-3 text-white">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-bold">
                       내 코스 담기 ({draftCourseSpotIds.length}개 선택)
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setDraftCourseSpotIds([])}
-                      className="text-slate-400 hover:text-white"
-                    >
-                      초기화
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {draftCourseSpotIds.length >= 3 && (
+                        <button
+                          type="button"
+                          onClick={handleOptimizeDraftCourse}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-bold text-amber-300 hover:bg-white/25"
+                        >
+                          <Wand2 className="h-3 w-3" /> 최단 정렬
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setDraftCourseSpotIds([])}
+                        className="text-slate-400 hover:text-white"
+                      >
+                        초기화
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-2 flex gap-2">
                     <input
@@ -863,27 +1124,24 @@ export default function SpotExplorer({
                       코스 저장
                     </button>
                   </div>
-                  {draftCourseSpotIds.length < 2 && (
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      2개 이상 스팟을 담으면 지도에 경로선 코스로 저장할 수 있습니다.
-                    </p>
-                  )}
                 </div>
               )}
             </>
-          ) : (
-            /* Courses List */
+          ) : sidebarTab === "courses" ? (
+            /* Courses List with Walking Times, Google Maps Multi-stop Directions & Share */
             <div className="flex-1 space-y-3 overflow-y-auto p-3">
               {courses.map((course) => {
                 const isActive = activeCourseId === course.id;
                 const courseSpots = course.spotIds
                   .map((id) => allSpotsById[id])
                   .filter(Boolean);
+                const routeUrl = buildGoogleMapsRouteUrl(courseSpots);
 
                 return (
                   <div
                     key={course.id}
                     onClick={() => {
+                      setShowDayOnMap(false);
                       setActiveCourseId(isActive ? null : course.id);
                       setSheetSnap("peek");
                     }}
@@ -921,46 +1179,272 @@ export default function SpotExplorer({
                       {course.description}
                     </p>
 
-                    <ol className="mt-3 space-y-1.5">
-                      {courseSpots.map((sp, idx) => (
-                        <li
-                          key={sp.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveCourseId(course.id);
-                            setSelectedSpotId(sp.id);
-                            setSheetSnap("peek");
-                          }}
-                          className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
+                    <ol className="mt-3 space-y-1">
+                      {courseSpots.map((sp, idx) => {
+                        const nextSp = courseSpots[idx + 1];
+                        const legMeters = nextSp ? haversineMeters(sp, nextSp) : null;
+                        return (
+                          <li key={sp.id}>
+                            <div
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setShowDayOnMap(false);
+                                setActiveCourseId(course.id);
+                                setSelectedSpotId(sp.id);
+                                setSheetSnap("peek");
+                              }}
+                              className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
+                                isActive
+                                  ? "bg-white/10 text-white hover:bg-white/20"
+                                  : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              }`}
+                            >
+                              <span
+                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                  isActive
+                                    ? "bg-rose-500 text-white"
+                                    : "bg-slate-900 text-white"
+                                }`}
+                              >
+                                {idx + 1}
+                              </span>
+                              <span className="truncate">{sp.title}</span>
+                              <span className="ml-auto shrink-0 text-[10px] opacity-75">
+                                {CATEGORY_META[sp.category].emoji}
+                              </span>
+                            </div>
+                            {legMeters !== null && (
+                              <div
+                                className={`ml-4 py-0.5 pl-2.5 text-[10px] font-medium ${
+                                  isActive ? "text-slate-400" : "text-slate-400"
+                                }`}
+                              >
+                                ↓ 도보 약 {estimateWalkMinutes(legMeters)}분 ({formatDistance(legMeters)})
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
+
+                    {/* Course Actions: Google Maps Multi-Stop, Copy Text, Share Link */}
+                    <div
+                      className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200/20 pt-2.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {courseSpots.length >= 2 && (
+                        <a
+                          href={routeUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
                             isActive
-                              ? "bg-white/10 text-white hover:bg-white/20"
-                              : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              ? "bg-white text-slate-900 hover:bg-slate-100"
+                              : "bg-slate-900 text-white hover:bg-slate-800"
                           }`}
                         >
-                          <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                              isActive
-                                ? "bg-rose-500 text-white"
-                                : "bg-slate-900 text-white"
-                            }`}
-                          >
-                            {idx + 1}
-                          </span>
-                          <span className="truncate">{sp.title}</span>
-                          <span className="ml-auto shrink-0 text-[10px] opacity-75">
-                            {CATEGORY_META[sp.category].emoji}
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
+                          <Navigation className="h-3 w-3" /> 구글 지도 길찾기
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyTextToClipboard(
+                            formatItineraryText(
+                              course.title,
+                              [{ dayLabel: `${course.city} 코스`, spots: courseSpots }],
+                              notesById
+                            ),
+                            "코스 일정이 복사되었습니다!"
+                          )
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                          isActive
+                            ? "bg-white/15 text-white hover:bg-white/25"
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        }`}
+                      >
+                        <Copy className="h-3 w-3" /> 복사
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleShareCourse(course.id)}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                          isActive
+                            ? "bg-white/15 text-white hover:bg-white/25"
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        }`}
+                      >
+                        <Share2 className="h-3 w-3" /> 공유
+                      </button>
+                    </div>
                   </div>
                 );
               })}
             </div>
+          ) : (
+            /* Multi-Day Itinerary Planner Tab (Day 1 / Day 2 / Day 3...) */
+            <div className="flex flex-1 flex-col overflow-hidden">
+              {/* Day Pills */}
+              <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2.5">
+                {itinerary.map((day) => {
+                  const active = day.id === activeDay?.id;
+                  return (
+                    <button
+                      key={day.id}
+                      type="button"
+                      onClick={() => setActiveDayId(day.id)}
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
+                        active
+                          ? "bg-indigo-600 text-white"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {day.label}
+                      {day.spotIds.length > 0 && (
+                        <span className="ml-1 opacity-80">({day.spotIds.length})</span>
+                      )}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={addNewDay}
+                  className="shrink-0 rounded-full border border-dashed border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-500 hover:border-slate-500 hover:text-slate-800"
+                >
+                  + Day
+                </button>
+              </div>
+
+              {/* Active Day Toolbar */}
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-slate-100 bg-slate-50/70 px-3 py-2">
+                {activeDaySpots.length >= 3 && (
+                  <button
+                    type="button"
+                    onClick={optimizeActiveDay}
+                    className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900 transition hover:bg-amber-200"
+                  >
+                    <Wand2 className="h-3 w-3" /> 최단 동선 정렬
+                  </button>
+                )}
+                {activeDaySpots.length >= 2 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveCourseId(null);
+                        setShowDayOnMap((v) => !v);
+                        setSheetSnap("peek");
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                        showDayOnMap
+                          ? "bg-indigo-600 text-white"
+                          : "bg-slate-900 text-white hover:bg-slate-800"
+                      }`}
+                    >
+                      <Route className="h-3 w-3" />
+                      {showDayOnMap ? "지도 경로 해제" : "지도 경로 보기"}
+                    </button>
+                    <a
+                      href={buildGoogleMapsRouteUrl(activeDaySpots)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                    >
+                      <Navigation className="h-3 w-3" /> 구글 지도
+                    </a>
+                  </>
+                )}
+                {totalItinerarySpots > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleCopyAllItinerary}
+                    className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  >
+                    <Copy className="h-3 w-3" /> 전체 복사
+                  </button>
+                )}
+              </div>
+
+              {/* Active Day Spots List */}
+              <div className="flex-1 space-y-2 overflow-y-auto p-3">
+                {activeDaySpots.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center">
+                    <CalendarDays className="h-8 w-8 text-slate-300" />
+                    <p className="mt-2 text-sm font-semibold text-slate-700">
+                      {activeDay?.label} 일정이 비어 있습니다
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      스팟 상세 화면에서 &ldquo;{activeDay?.label} 추가&rdquo;를 누르거나 찜한 곳을 한 번에 불러오세요.
+                    </p>
+                    {favoriteIds.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={importFavoritesToActiveDay}
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+                      >
+                        <Heart className="h-3.5 w-3.5 fill-current" />
+                        찜한 곳 {favoriteIds.length}개 → {activeDay?.label}에 담기
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <ol className="space-y-1">
+                    {activeDaySpots.map((sp, idx) => {
+                      const nextSp = activeDaySpots[idx + 1];
+                      const legMeters = nextSp ? haversineMeters(sp, nextSp) : null;
+                      return (
+                        <li key={sp.id}>
+                          <div
+                            onClick={() => {
+                              setSelectedSpotId(sp.id);
+                              setSheetSnap("peek");
+                            }}
+                            className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:shadow-xs"
+                          >
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                              {idx + 1}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs">{CATEGORY_META[sp.category].emoji}</span>
+                                <p className="truncate text-xs font-bold text-slate-900">
+                                  {sp.title}
+                                </p>
+                              </div>
+                              <p className="truncate text-[11px] text-slate-500">
+                                {sp.district ? `${sp.district} · ` : ""}
+                                {notesById[sp.id] || sp.address}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleSpotInActiveDay(sp.id);
+                              }}
+                              aria-label="일정에서 제거"
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                          {legMeters !== null && (
+                            <div className="ml-5 py-1 pl-3 text-[11px] font-semibold text-slate-400">
+                              ↓ 도보 약 {estimateWalkMinutes(legMeters)}분 ({formatDistance(legMeters)})
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </div>
+            </div>
           )}
         </aside>
 
-        {/* Right Interactive Map (Always full-screen on mobile behind bottom sheet) */}
+        {/* Right Interactive Map */}
         <main className="relative flex-1">
           <MapView
             spots={filteredSpots}
@@ -979,18 +1463,31 @@ export default function SpotExplorer({
             visitedIds={visitedSet}
           />
 
-          {/* Active Course Banner on Map */}
+          {/* Active Course / Day Route Banner on Map */}
           {activeCourse && (
-            <div className="absolute bottom-24 left-1/2 z-[400] flex w-[92%] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-slate-900/95 px-4 py-3 text-white shadow-xl backdrop-blur md:bottom-5">
-              <div className="min-w-0">
+            <div className="absolute bottom-24 left-1/2 z-[400] flex w-[92%] max-w-lg -translate-x-1/2 items-center justify-between gap-2.5 rounded-2xl bg-slate-900/95 px-4 py-3 text-white shadow-xl backdrop-blur md:bottom-5">
+              <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold text-rose-300">
-                  코스 경로 표시 중 · {activeCourse.spotIds.length}개 스팟
+                  경로 표시 중 · {activeCourseSpots.length}개 스팟
                 </p>
                 <p className="truncate text-sm font-bold">{activeCourse.title}</p>
               </div>
+              {activeCourseSpots.length >= 2 && (
+                <a
+                  href={buildGoogleMapsRouteUrl(activeCourseSpots)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-slate-900 transition hover:bg-slate-100"
+                >
+                  <Navigation className="h-3.5 w-3.5" /> 길찾기
+                </a>
+              )}
               <button
                 type="button"
-                onClick={() => setActiveCourseId(null)}
+                onClick={() => {
+                  setActiveCourseId(null);
+                  setShowDayOnMap(false);
+                }}
                 className="shrink-0 rounded-xl bg-white/15 px-3 py-1.5 text-xs font-bold transition hover:bg-white/25"
               >
                 해제
@@ -1008,11 +1505,19 @@ export default function SpotExplorer({
         isVisited={selectedSpot ? visitedSet.has(selectedSpot.id) : false}
         note={selectedSpot ? notesById[selectedSpot.id] ?? "" : ""}
         distanceLabel={selectedDistanceLabel}
+        activeDayLabel={activeDay?.label}
+        isInActiveDay={
+          selectedSpot && activeDay ? activeDay.spotIds.includes(selectedSpot.id) : false
+        }
+        nearbySpots={nearbySpots}
         onClose={() => setSelectedSpotId(null)}
+        onSelectNearbySpot={(near) => setSelectedSpotId(near.id)}
         onToggleDraftCourse={toggleDraftCourseSpot}
+        onToggleActiveDay={toggleSpotInActiveDay}
         onToggleFavorite={toggleFavorite}
         onToggleVisited={toggleVisited}
         onSaveNote={handleSaveNote}
+        onShareSpot={handleShareSpot}
         onDeleteSpot={isAdmin ? handleDeleteSpot : undefined}
         onUpdateSpotImage={isAdmin ? handleUpdateSpotImage : undefined}
       />

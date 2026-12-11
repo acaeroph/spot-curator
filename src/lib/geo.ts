@@ -112,3 +112,117 @@ export const THEME_CHIPS: ThemeChip[] = [
     match: (s) => /브런치|베이커리|크루아상|플랫\s*화이트|스페셜티\s*커피|brunch/.test(spotText(s)),
   },
 ];
+
+/** Estimate walking minutes between two coordinates (1.25x street factor, 80m/min). */
+export function estimateWalkMinutes(meters: number): number {
+  if (!Number.isFinite(meters) || meters <= 0) return 1;
+  return Math.max(1, Math.round((meters * 1.25) / 80));
+}
+
+/** Optimize spot visiting order using nearest-neighbor from the first spot + 2-opt refinement. */
+export function optimizeSpotOrder(spots: Spot[]): Spot[] {
+  if (spots.length <= 2) return [...spots];
+
+  const remaining = spots.slice(1);
+  const route: Spot[] = [spots[0]];
+
+  while (remaining.length > 0) {
+    const last = route[route.length - 1];
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < remaining.length; i++) {
+      const d = haversineMeters(
+        { lat: last.lat, lng: last.lng },
+        { lat: remaining[i].lat, lng: remaining[i].lng }
+      );
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    route.push(remaining.splice(bestIdx, 1)[0]);
+  }
+
+  // Light 2-opt pass (keep start spot fixed at index 0)
+  let improved = true;
+  let guard = 0;
+  while (improved && guard < 20) {
+    improved = false;
+    guard++;
+    for (let i = 1; i < route.length - 2; i++) {
+      for (let j = i + 1; j < route.length - 1; j++) {
+        const dBefore =
+          haversineMeters(route[i - 1], route[i]) +
+          haversineMeters(route[j], route[j + 1]);
+        const dAfter =
+          haversineMeters(route[i - 1], route[j]) +
+          haversineMeters(route[i], route[j + 1]);
+        if (dAfter + 1 < dBefore) {
+          const reversed = route.slice(i, j + 1).reverse();
+          route.splice(i, j - i + 1, ...reversed);
+          improved = true;
+        }
+      }
+    }
+  }
+
+  return route;
+}
+
+/** Build a Google Maps multi-stop walking directions URL for a sequence of spots. */
+export function buildGoogleMapsRouteUrl(spots: Spot[]): string {
+  if (spots.length === 0) return "https://www.google.com/maps";
+  const fmt = (s: Spot) => `${s.lat.toFixed(6)},${s.lng.toFixed(6)}`;
+  if (spots.length === 1) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fmt(spots[0]))}`;
+  }
+  const origin = fmt(spots[0]);
+  const destination = fmt(spots[spots.length - 1]);
+  const waypoints = spots
+    .slice(1, -1)
+    .slice(0, 8) // Google Maps URL practical waypoint cap
+    .map(fmt)
+    .join("|");
+  const params = new URLSearchParams({
+    api: "1",
+    origin,
+    destination,
+    travelmode: "walking",
+  });
+  if (waypoints) {
+    params.set("waypoints", waypoints);
+  }
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
+
+/** Format a list of spots (or multi-day itinerary) into clean text for KakaoTalk / Notion. */
+export function formatItineraryText(
+  title: string,
+  days: { dayLabel: string; spots: Spot[] }[],
+  notesById: Record<string, string> = {}
+): string {
+  const lines: string[] = [`📍 ${title}`, ""];
+  for (const { dayLabel, spots } of days) {
+    if (spots.length === 0) continue;
+    lines.push(`[${dayLabel}] (${spots.length}곳)`);
+    spots.forEach((s, idx) => {
+      const district = s.district ? ` · ${s.district}` : "";
+      lines.push(`${idx + 1}. ${s.title} (${s.city}${district})`);
+      if (s.address) lines.push(`   주소: ${s.address}`);
+      if (notesById[s.id]) lines.push(`   메모: ${notesById[s.id]}`);
+      if (idx < spots.length - 1) {
+        const next = spots[idx + 1];
+        const m = haversineMeters(s, next);
+        const distStr = formatDistance(m);
+        if (distStr) {
+          lines.push(`   ↓ 도보 약 ${estimateWalkMinutes(m)}분 (${distStr})`);
+        }
+      }
+    });
+    if (spots.length >= 2) {
+      lines.push(`🗺️ 구글 지도 경로: ${buildGoogleMapsRouteUrl(spots)}`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n").trim();
+}

@@ -1,6 +1,19 @@
 const FAVORITES_KEY = "pinnote:favorites:v1";
 const VISITED_KEY = "pinnote:visited:v1";
 const NOTES_KEY = "pinnote:notes:v1";
+const ITINERARY_KEY = "pinnote:itinerary:v1";
+
+export interface DayPlan {
+  id: string;
+  label: string;
+  spotIds: string[];
+}
+
+export const DEFAULT_ITINERARY: DayPlan[] = [
+  { id: "day-1", label: "Day 1", spotIds: [] },
+  { id: "day-2", label: "Day 2", spotIds: [] },
+  { id: "day-3", label: "Day 3", spotIds: [] },
+];
 
 function safeReadJson<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -54,4 +67,22 @@ export function loadNotes(): Record<string, string> {
 
 export function saveNotes(notes: Record<string, string>): void {
   safeWriteJson(NOTES_KEY, notes);
+}
+
+export function loadItinerary(): DayPlan[] {
+  const data = safeReadJson<unknown>(ITINERARY_KEY, DEFAULT_ITINERARY);
+  if (!Array.isArray(data) || data.length === 0) return DEFAULT_ITINERARY;
+  const valid = data.filter(
+    (d): d is DayPlan =>
+      typeof d === "object" &&
+      d !== null &&
+      typeof (d as DayPlan).id === "string" &&
+      typeof (d as DayPlan).label === "string" &&
+      Array.isArray((d as DayPlan).spotIds)
+  );
+  return valid.length > 0 ? valid : DEFAULT_ITINERARY;
+}
+
+export function saveItinerary(days: DayPlan[]): void {
+  safeWriteJson(ITINERARY_KEY, days);
 }
