@@ -52,22 +52,97 @@ function spotText(spot: Spot): string {
     .toLowerCase();
 }
 
+export type PriceTier = "free" | "low" | "mid" | "high";
+
+export const PRICE_TIER_META: Record<
+  PriceTier,
+  { short: string; label: string; hint: string; badgeClass: string }
+> = {
+  free: {
+    short: "무료",
+    label: "무료",
+    hint: "무료 입장 / 무료 관람",
+    badgeClass: "bg-emerald-50 text-emerald-700",
+  },
+  low: {
+    short: "£",
+    label: "£",
+    hint: "가성비 (£20 이하)",
+    badgeClass: "bg-slate-100 text-slate-700",
+  },
+  mid: {
+    short: "££",
+    label: "££",
+    hint: "보통 (£21 ~ £50)",
+    badgeClass: "bg-amber-50 text-amber-800",
+  },
+  high: {
+    short: "£££",
+    label: "£££",
+    hint: "럭셔리 (£51 이상)",
+    badgeClass: "bg-purple-50 text-purple-800",
+  },
+};
+
 function isFreeSpot(spot: Spot): boolean {
   const price = (spot.priceRange ?? "").toLowerCase();
-  if (price.includes("무료") || price.includes("free")) return true;
-  return spot.tags.some((t) => /무료|free/i.test(t));
+  if ((price.includes("무료") || price.includes("free")) && !/[£€$₩¥฿]\s*[1-9]/.test(price)) {
+    return true;
+  }
+  return false;
 }
 
-function isBudgetSpot(spot: Spot): boolean {
-  if (isFreeSpot(spot)) return true;
-  const price = spot.priceRange ?? "";
-  // Match £, €, $ low-end price <= 20
-  const m = price.match(/[£€$]\s*(\d+(?:\.\d+)?)/);
-  if (m) return Number(m[1]) <= 20;
-  // Match KRW <= 25000
-  const krw = price.match(/₩\s*([\d,]+)/);
-  if (krw) return Number(krw[1].replace(/,/g, "")) <= 25000;
-  return false;
+/** Classify any global spot into 4 price tiers (free / low / mid / high). */
+export function getPriceTier(spot: Spot): PriceTier | null {
+  const p = (spot.priceRange ?? "").trim();
+  if (!p) {
+    return spot.tags.some((t) => /무료|free/i.test(t)) ? "free" : null;
+  }
+  if (isFreeSpot(spot)) return "free";
+
+  // Extract GBP/EUR/USD numeric amounts
+  const western = [...p.matchAll(/[£€$]\s*(\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+  if (western.length > 0) {
+    const avg = western.reduce((a, b) => a + b, 0) / western.length;
+    if (avg <= 20) return "low";
+    if (avg <= 50) return "mid";
+    return "high";
+  }
+
+  // Extract KRW
+  const krw = [...p.matchAll(/₩\s*([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, "")));
+  if (krw.length > 0) {
+    const avg = krw.reduce((a, b) => a + b, 0) / krw.length;
+    if (avg <= 25000) return "low";
+    if (avg <= 70000) return "mid";
+    return "high";
+  }
+
+  // Extract JPY / CNY (¥)
+  const yen = [...p.matchAll(/¥\s*([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, "")));
+  if (yen.length > 0) {
+    const avg = yen.reduce((a, b) => a + b, 0) / yen.length;
+    if (spot.country === "중국") {
+      if (avg <= 150) return "low";
+      if (avg <= 450) return "mid";
+      return "high";
+    }
+    if (avg <= 2500) return "low";
+    if (avg <= 7000) return "mid";
+    return "high";
+  }
+
+  // Extract THB (฿)
+  const thb = [...p.matchAll(/฿\s*([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, "")));
+  if (thb.length > 0) {
+    const avg = thb.reduce((a, b) => a + b, 0) / thb.length;
+    if (avg <= 400) return "low";
+    if (avg <= 1000) return "mid";
+    return "high";
+  }
+
+  if (/무료|free/i.test(p)) return "free";
+  return null;
 }
 
 function isWalkInSpot(spot: Spot): boolean {
@@ -78,8 +153,6 @@ function isWalkInSpot(spot: Spot): boolean {
 }
 
 export const THEME_CHIPS: ThemeChip[] = [
-  { id: "free", label: "무료 입장", match: isFreeSpot },
-  { id: "budget", label: "가성비 £20↓", match: isBudgetSpot },
   { id: "walkin", label: "워크인", match: isWalkInSpot },
   {
     id: "afternoon-tea",

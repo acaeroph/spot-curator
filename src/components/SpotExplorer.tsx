@@ -31,11 +31,14 @@ import {
   estimateWalkMinutes,
   formatDistance,
   formatItineraryText,
+  getPriceTier,
   getSpotSubType,
   haversineMeters,
   optimizeSpotOrder,
+  PRICE_TIER_META,
   THEME_CHIPS,
   type LatLngPoint,
+  type PriceTier,
 } from "@/lib/geo";
 import {
   DEFAULT_ITINERARY,
@@ -82,6 +85,7 @@ export default function SpotExplorer({
   const touchStartYRef = useRef<number | null>(null);
 
   const [categoryFilter, setCategoryFilter] = useState<Category | "all">("all");
+  const [priceFilter, setPriceFilter] = useState<PriceTier | "all">("all");
   const [personalFilter, setPersonalFilter] = useState<PersonalFilter>("all");
   const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
   const [sortByDistance, setSortByDistance] = useState<boolean>(false);
@@ -142,6 +146,15 @@ export default function SpotExplorer({
     if (urlCat === "beauty" || urlCat === "food" || urlCat === "travel") {
       setCategoryFilter(urlCat);
     }
+    const urlPrice = params.get("price");
+    if (
+      urlPrice === "free" ||
+      urlPrice === "low" ||
+      urlPrice === "mid" ||
+      urlPrice === "high"
+    ) {
+      setPriceFilter(urlPrice);
+    }
     const urlSpot = params.get("spot");
     if (urlSpot && initialSpots.some((s) => s.id === urlSpot)) {
       setSelectedSpotId(urlSpot);
@@ -168,6 +181,11 @@ export default function SpotExplorer({
     } else {
       params.delete("cat");
     }
+    if (priceFilter !== "all") {
+      params.set("price", priceFilter);
+    } else {
+      params.delete("price");
+    }
     if (selectedSpotId) {
       params.set("spot", selectedSpotId);
     } else {
@@ -181,7 +199,7 @@ export default function SpotExplorer({
     const qs = params.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
     window.history.replaceState(null, "", nextUrl);
-  }, [urlReady, cityFilter, defaultCity, categoryFilter, selectedSpotId, activeCourseId]);
+  }, [urlReady, cityFilter, defaultCity, categoryFilter, priceFilter, selectedSpotId, activeCourseId]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
@@ -391,6 +409,7 @@ export default function SpotExplorer({
     const q = searchQuery.trim().toLowerCase();
     return spots.filter((s) => {
       if (categoryFilter !== "all" && s.category !== categoryFilter) return false;
+      if (priceFilter !== "all" && getPriceTier(s) !== priceFilter) return false;
       if (personalFilter === "favorites" && !favoriteSet.has(s.id)) return false;
       if (personalFilter === "visited" && !visitedSet.has(s.id)) return false;
       if (activeTheme && !activeTheme.match(s)) return false;
@@ -415,6 +434,7 @@ export default function SpotExplorer({
   }, [
     spots,
     categoryFilter,
+    priceFilter,
     personalFilter,
     favoriteSet,
     visitedSet,
@@ -824,6 +844,42 @@ export default function SpotExplorer({
                   })}
                 </div>
 
+                {/* Price Tier 2nd-Axis Filter (무료 / £ / ££ / £££) */}
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setPriceFilter("all")}
+                    className={`rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+                      priceFilter === "all"
+                        ? "border-slate-800 bg-slate-800 text-white"
+                        : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                    }`}
+                  >
+                    전체 가격
+                  </button>
+                  {(["free", "low", "mid", "high"] as PriceTier[]).map((tier) => {
+                    const meta = PRICE_TIER_META[tier];
+                    const active = priceFilter === tier;
+                    return (
+                      <button
+                        key={tier}
+                        type="button"
+                        title={meta.hint}
+                        onClick={() =>
+                          setPriceFilter((prev) => (prev === tier ? "all" : tier))
+                        }
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                          active
+                            ? "border-slate-900 bg-slate-900 text-white"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {meta.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
@@ -943,6 +999,8 @@ export default function SpotExplorer({
                   listSpots.map((spot) => {
                     const cat = CATEGORY_META[spot.category];
                     const sub = getSpotSubType(spot);
+                    const priceTier = getPriceTier(spot);
+                    const priceMeta = priceTier ? PRICE_TIER_META[priceTier] : null;
                     const isSelected = selectedSpotId === spot.id;
                     const inDraft = draftCourseSpotIds.includes(spot.id);
                     const isFav = favoriteSet.has(spot.id);
@@ -1025,9 +1083,12 @@ export default function SpotExplorer({
                                       {distText}
                                     </span>
                                   )}
-                                  {!hasPhoto && spot.priceRange && (
-                                    <span className="truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                                      {spot.priceRange}
+                                  {priceMeta && (
+                                    <span
+                                      title={spot.priceRange || priceMeta.hint}
+                                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${priceMeta.badgeClass}`}
+                                    >
+                                      {priceMeta.short}
                                     </span>
                                   )}
                                   {!hasPhoto && isVis && (

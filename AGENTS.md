@@ -135,6 +135,17 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-11] Gemini (Antigravity) — 4단계 가격대 2차 필터 (`무료 / £ / ££ / £££`) 추가
+- **현재 데이터**: 총 **721개 스팟** / **12개 추천 코스** (변동 없음; 런던 700)
+- **변경 내역**:
+  1. **다통화 4단계 가격대 자동 분류** (`src/lib/geo.ts`): `PriceTier` (`free | low | mid | high`), `PRICE_TIER_META`, `getPriceTier(spot)` 추가 (GBP·EUR·USD·KRW·JPY·CNY·THB 파싱 지원). 기존 `THEME_CHIPS`에서 중복되는 `무료`·`가성비` 칩 제거.
+  2. **2차 가격대 필터 바 & 카드 배지 & URL 동기화** (`src/components/SpotExplorer.tsx`):
+     - 카테고리(`전체 / 뷰티 / 맛집 / 여행`) 아래에 5단계 가격대 필터(`전체 가격 / 무료 / £ / ££ / £££`) 배치, 2축 조합 필터링 및 `?price=free|low|mid|high` URL 쿼리 동기화 지원.
+     - 각 스팟 카드에 통일된 가격대 티어 배지(`무료`, `£`, `££`, `£££`, 호버 시 상세 금액 표시) 노출.
+- **다음 할 일 (TODO)**:
+  - **구글맵 리뷰 점검**: Chrome으로 `spot-uk-web-*` 등 런던 스팟 평점·폐업 여부 점검 후 오너 보고
+  - **공개 배포 & PWA**: Vercel 배포 후 PWA 추가 (실제 매장 사진 필요 시 Google Places Photos API 검토)
+
 ### [2026-12-11] Gemini (Antigravity) — 지도 핀 겹침 해소 & 사진 없는 카드 리디자인
 - **현재 데이터**: 총 **721개 스팟** / **12개 추천 코스** (변동 없음; 런던 700)
 - **변경 내역**:
