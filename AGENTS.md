@@ -135,6 +135,18 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-11] Gemini (Antigravity) — 동물의 숲(NookPhone) 벡터 지도 스타일 구현 (MapLibre GL + OpenFreeMap)
+- **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음; 런던 686)
+- **변경 내역**:
+  1. **무키 벡터맵 엔진 도입 (`maplibre-gl` + `OpenFreeMap`)** (`src/lib/nookMapStyle.ts`, `src/components/MapView.tsx`):
+     - 조잡한 도트 모자이크 방식을 제거하고, 완전 무료·무키 `OpenFreeMap Liberty` 벡터 스타일을 동물의 숲 NookPhone 팔레트로 실시간 재채색(민트 블루 템스강 `#75dfd1`, 연두 잔디 공원 `#9be070`, 버터크림 땅 `#f5efd6`, 피치 크림 도로 `#fde4a8`, 파스텔 베이지 건물 `#ead8bc`, 코코아 브라운 지명 `#664c36`).
+     - 지저분한 일반 OSM 상점 아이콘(`poi_r1/r7/r20`) 및 3D 빌딩 레이어를 숨겨 PinNote 스팟만 깔끔하게 부각.
+  2. **모동숲 파스텔 스티커 핀 & NookPhone UI** (`src/components/MapView.tsx`, `src/app/globals.css`):
+     - 둥근 크림 테두리(`#fffdf4`) 파스텔 핀, 줌 적응형 클러스터링·Spiderfy, 코스 경로선, 크림 알약형 범례·전환 버튼(`동숲 맵 / 다국어 / 기본 / 위성`)·내 위치 버튼·줌 컨트롤 적용.
+- **다음 할 일 (TODO)**:
+  - 동숲 맵 색감·라벨 밀도 오너 피드백 반영 미세 조정
+  - 공개 배포 & PWA
+
 ### [2026-12-11] Gemini (Antigravity) — 2D 도트(픽셀아트) 지도 모드 추가
 - **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음; 런던 686)
 - **변경 내역**:

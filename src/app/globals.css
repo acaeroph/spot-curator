@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 html,
 body {
@@ -9,16 +9,10 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
-.leaflet-container {
+.maplibregl-map {
   width: 100%;
   height: 100%;
-  z-index: 0;
   font-family: inherit;
-}
-
-.custom-pin-wrapper {
-  background: transparent;
-  border: none;
 }
 
 .pin-marker {
@@ -28,30 +22,90 @@ body {
   border-radius: 9999px;
   color: white;
   font-weight: 700;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.24);
   border: 2.5px solid #ffffff;
+  cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .pin-marker:hover,
 .pin-marker.active {
-  transform: scale(1.18);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.36);
+  transform: scale(1.16);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.34);
 }
 
-.leaflet-tooltip.spot-tooltip {
+/* Animal Crossing (NookPhone) cozy pastel pin & map controls */
+.nook-pin-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #ffffff;
+  font-weight: 800;
+  border: 3px solid #fffdf4;
+  box-shadow: 0 4px 0 rgba(102, 76, 54, 0.24), 0 6px 14px rgba(102, 76, 54, 0.2);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+}
+
+.nook-pin-marker:hover,
+.nook-pin-marker.active {
+  transform: translateY(-2px) scale(1.16);
+  box-shadow: 0 6px 0 rgba(102, 76, 54, 0.28), 0 10px 18px rgba(102, 76, 54, 0.25);
+}
+
+.nook-map-mode .maplibregl-ctrl-group {
+  background: #fffdf4 !important;
+  border: 2px solid #e6d8b8 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 0 rgba(102, 76, 54, 0.14), 0 6px 14px rgba(102, 76, 54, 0.12) !important;
+  overflow: hidden;
+}
+
+.nook-map-mode .maplibregl-ctrl-group button {
+  color: #664c36 !important;
+}
+
+.nook-map-mode .maplibregl-ctrl-group button + button {
+  border-top: 1px solid #efe4c8 !important;
+}
+
+.nook-map-mode .maplibregl-ctrl-group button:hover {
+  background: #faf3dc !important;
+}
+
+.spot-hover-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 2000;
+}
+
+.pin-wrapper:hover .spot-hover-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.nook-map-mode .spot-hover-tooltip {
+  background: #fffdf4;
+  color: #5c4532;
+  border: 2px solid #e3d3ae;
+  box-shadow: 0 4px 12px rgba(102, 76, 54, 0.2);
+}
+
+.standard-map-mode .spot-hover-tooltip {
   background: rgba(15, 23, 42, 0.92);
   color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-}
-
-.leaflet-tooltip.spot-tooltip::before {
-  border-top-color: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
 }
 
 .user-location-dot {
@@ -61,82 +115,4 @@ body {
   background: #2563eb;
   border: 3px solid #ffffff;
   box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25), 0 4px 12px rgba(15, 23, 42, 0.3);
-}
-
-/* =========================================================
-   2D Pixel-Art (Dot) Map Mode
-   ========================================================= */
-.pixel-map-mode canvas.leaflet-tile {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-.pixel-map-mode .leaflet-overlay-pane img.leaflet-tile {
-  image-rendering: auto;
-}
-
-.pixel-map-mode .leaflet-control-zoom {
-  border: 2px solid #1e1b2e !important;
-  border-radius: 0 !important;
-  box-shadow: 3px 3px 0 #1e1b2e !important;
-  overflow: hidden;
-}
-
-.pixel-map-mode .leaflet-control-zoom a {
-  border-radius: 0 !important;
-  background: #fff9e6 !important;
-  color: #1e1b2e !important;
-  font-weight: 900 !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-  border-bottom: 2px solid #1e1b2e !important;
-}
-
-.pixel-map-mode .leaflet-control-zoom a:last-child {
-  border-bottom: none !important;
-}
-
-.pixel-map-mode .leaflet-control-zoom a:hover {
-  background: #fde68a !important;
-}
-
-.pixel-map-mode .leaflet-tooltip.spot-tooltip {
-  background: #1e1b2e;
-  color: #fff9e6;
-  border: 2px solid #fbbf24;
-  border-radius: 0;
-  box-shadow: 3px 3px 0 rgba(30, 27, 46, 0.85);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-.pixel-map-mode .leaflet-tooltip.spot-tooltip::before {
-  border-top-color: #fbbf24;
-}
-
-.pixel-pin-marker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-weight: 900;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  border: 2px solid #1e1b2e;
-  border-radius: 2px;
-  box-shadow: 2px 2px 0 #1e1b2e, inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.22);
-  image-rendering: pixelated;
-  transition: transform 0.1s steps(2);
-}
-
-.pixel-pin-marker:hover,
-.pixel-pin-marker.active {
-  transform: translate(-1px, -3px) scale(1.16);
-  box-shadow: 4px 5px 0 #1e1b2e, inset 2px 2px 0 rgba(255, 255, 255, 0.45);
-}
-
-.pixel-user-dot {
-  width: 16px;
-  height: 16px;
-  background: #38bdf8;
-  border: 2px solid #1e1b2e;
-  border-radius: 2px;
-  box-shadow: 2px 2px 0 #1e1b2e, inset 2px 2px 0 #e0f2fe;
 }

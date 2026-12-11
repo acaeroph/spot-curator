@@ -2,186 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
+import * as maplibregl from "maplibre-gl";
 import { Loader2, LocateFixed } from "lucide-react";
 import type { Course, Spot } from "@/types";
 import type { LatLngPoint } from "@/lib/geo";
 import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
+import {
+  getNookMapStyle,
+  getRasterMapStyle,
+  MAP_STYLE_LABELS,
+  type MapStyle,
+} from "@/lib/nookMapStyle";
 
-type MapStyle = "pixel" | "esri" | "osm" | "satellite";
-
-const TILE_PROVIDERS: Record<
-  MapStyle,
-  { label: string; url: string; attribution: string; maxZoom: number }
-> = {
-  pixel: {
-    label: "도트 맵",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 19,
-  },
-  esri: {
-    label: "다국어",
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Tiles &copy; Esri",
-    maxZoom: 19,
-  },
-  osm: {
-    label: "기본",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    maxZoom: 19,
-  },
-  satellite: {
-    label: "위성",
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Tiles &copy; Esri",
-    maxZoom: 18,
-  },
+const NOOK_CATEGORY_COLORS: Record<Spot["category"], string> = {
+  beauty: "#f472b6", // soft pastel rose
+  food: "#fb923c",   // warm apricot orange
+  travel: "#6366f1", // cozy periwinkle
 };
 
-// Clean 9-color pastel 2D pixel-art palette (zero dark noise speckles)
-const PIXEL_PALETTE: [number, number, number][] = [
-  [126, 200, 248], // Thames / sky-blue water
-  [164, 219, 252], // shallow water edge
-  [140, 209, 122], // lush park green
-  [178, 228, 152], // light meadow green
-  [255, 253, 245], // crisp cream street
-  [255, 232, 163], // golden main avenue
-  [250, 204, 138], // warm highway
-  [244, 239, 228], // clean light land
-  [226, 219, 204], // soft urban building block
-];
-
-function quantizePixelRgb(r: number, g: number, b: number): [number, number, number] {
-  // Gently boost saturation so parks and rivers stay vibrant without dark artifacts
-  const avg = (r + g + b) / 3;
-  const sr = Math.min(255, Math.max(0, avg + (r - avg) * 1.35));
-  const sg = Math.min(255, Math.max(0, avg + (g - avg) * 1.35));
-  const sb = Math.min(255, Math.max(0, avg + (b - avg) * 1.35));
-
-  let best = PIXEL_PALETTE[0];
-  let bestDist = Infinity;
-  for (let i = 0; i < PIXEL_PALETTE.length; i++) {
-    const p = PIXEL_PALETTE[i];
-    const dr = sr - p[0];
-    const dg = sg - p[1];
-    const db = sb - p[2];
-    const d = dr * dr + dg * dg + db * db;
-    if (d < bestDist) {
-      bestDist = d;
-      best = p;
-    }
-  }
-  return best;
-}
-
-function createPixelTileLayer(): L.GridLayer {
-  const PixelGrid = L.GridLayer.extend({
-    createTile(coords: L.Coords, done: L.DoneCallback) {
-      const tile = document.createElement("canvas");
-      const size = this.getTileSize();
-      tile.width = size.x;
-      tile.height = size.y;
-      tile.style.imageRendering = "pixelated";
-
-      const ctx = tile.getContext("2d");
-      if (!ctx) {
-        done(undefined, tile);
-        return tile;
-      }
-
-      ctx.fillStyle = "#f4efe4";
-      ctx.fillRect(0, 0, size.x, size.y);
-
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        try {
-          // Use verified keyless Esri World Street Map (note {z}/{y}/{x})
-          // Smooth-downsample to 85x85 first to eliminate tiny text speckles, then upscale crisp 3x3 pixel blocks
-          const grid = 85;
-          const off = document.createElement("canvas");
-          off.width = grid;
-          off.height = grid;
-          const octx = off.getContext("2d");
-          if (octx) {
-            octx.imageSmoothingEnabled = true;
-            octx.imageSmoothingQuality = "medium";
-            octx.drawImage(img, 0, 0, grid, grid);
-            const imgData = octx.getImageData(0, 0, grid, grid);
-            const data = imgData.data;
-            for (let i = 0; i < data.length; i += 4) {
-              const [qr, qg, qb] = quantizePixelRgb(data[i], data[i + 1], data[i + 2]);
-              data[i] = qr;
-              data[i + 1] = qg;
-              data[i + 2] = qb;
-            }
-            octx.putImageData(imgData, 0, 0);
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(off, 0, 0, size.x, size.y);
-          }
-        } catch {
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(img, 0, 0, size.x, size.y);
-        }
-        done(undefined, tile);
-      };
-      img.onerror = () => {
-        done(undefined, tile);
-      };
-      img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${coords.z}/${coords.y}/${coords.x}`;
-      return tile;
-    },
-  });
-
-  const layer = new (PixelGrid as unknown as new (opts: L.GridLayerOptions) => L.GridLayer)({
-    attribution: "Tiles &copy; Esri",
-    maxZoom: TILE_PROVIDERS.pixel.maxZoom,
-  });
-  return layer;
-}
-
-// Hand-crafted 12x12 SVG pixel-art sprites (crispEdges) for 2D Dot Map mode
-function getPixelSpriteSvg(category: Spot["category"], isVisited: boolean): string {
-  if (isVisited) {
-    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-      <rect x="2" y="6" width="2" height="2" fill="#fff"/>
-      <rect x="4" y="8" width="2" height="2" fill="#fff"/>
-      <rect x="6" y="6" width="2" height="2" fill="#fff"/>
-      <rect x="8" y="4" width="2" height="2" fill="#fff"/>
-      <rect x="9" y="2" width="2" height="2" fill="#fff"/>
-    </svg>`;
-  }
-  if (category === "beauty") {
-    // Pixel perfume / potion bottle
-    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-      <rect x="4" y="1" width="4" height="2" fill="#fde047"/>
-      <rect x="5" y="3" width="2" height="1" fill="#fff"/>
-      <rect x="3" y="4" width="6" height="6" fill="#fff"/>
-      <rect x="4" y="5" width="4" height="4" fill="#fda4af"/>
-      <rect x="4" y="5" width="1" height="2" fill="#fff"/>
-    </svg>`;
-  }
-  if (category === "food") {
-    // Pixel burger / pastry
-    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-      <rect x="3" y="2" width="6" height="2" fill="#fde68a"/>
-      <rect x="2" y="4" width="8" height="1" fill="#f59e0b"/>
-      <rect x="2" y="5" width="8" height="1" fill="#4ade80"/>
-      <rect x="2" y="6" width="8" height="2" fill="#7c2d12"/>
-      <rect x="3" y="8" width="6" height="2" fill="#fde68a"/>
-    </svg>`;
-  }
-  // Travel: pixel landmark flag / star
-  return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="1" width="2" height="2" fill="#fde047"/>
-    <rect x="4" y="3" width="4" height="2" fill="#fde047"/>
-    <rect x="1" y="4" width="10" height="2" fill="#fde047"/>
-    <rect x="3" y="6" width="6" height="2" fill="#facc15"/>
-    <rect x="2" y="8" width="3" height="2" fill="#facc15"/>
-    <rect x="7" y="8" width="3" height="2" fill="#facc15"/>
-  </svg>`;
-}
+const ROUTE_SOURCE_ID = "pinnote-course-route";
+const ROUTE_LAYER_ID = "pinnote-course-route-line";
 
 interface MapViewProps {
   spots: Spot[];
@@ -223,67 +63,139 @@ export default function MapView({
   onPickCoords,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const tileLayerRef = useRef<L.GridLayer | null>(null);
-  const markersLayerRef = useRef<L.LayerGroup | null>(null);
-  const routeLayerRef = useRef<L.LayerGroup | null>(null);
-  const pickMarkerRef = useRef<L.Marker | null>(null);
-  const userMarkerRef = useRef<L.Marker | null>(null);
-  const [mapStyle, setMapStyle] = useState<MapStyle>("pixel");
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const pickMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+
+  const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
+  const [mapReady, setMapReady] = useState(false);
+  const [styleRevision, setStyleRevision] = useState(0);
   const [mapZoom, setMapZoom] = useState<number>(3);
+
   const spotsRef = useRef<Spot[]>(spots);
   spotsRef.current = spots;
   const onBoundsChangeRef = useRef(onBoundsChange);
   onBoundsChangeRef.current = onBoundsChange;
   const onCenterChangeRef = useRef(onCenterChange);
   onCenterChangeRef.current = onCenterChange;
+  const pickModeRef = useRef(pickMode);
+  pickModeRef.current = pickMode;
+  const onPickCoordsRef = useRef(onPickCoords);
+  onPickCoordsRef.current = onPickCoords;
 
-  // Initialize Leaflet map once
+  // Initialize MapLibre GL map once with Animal Crossing (NookPhone) style
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
+    let cancelled = false;
 
-    const map = L.map(containerRef.current, {
-      center: [34.5, 118.0],
-      zoom: 3,
-      zoomControl: false,
-      worldCopyJump: true,
-    });
+    const init = async () => {
+      let initialStyle;
+      try {
+        initialStyle = await getNookMapStyle();
+      } catch {
+        initialStyle = getRasterMapStyle("esri");
+      }
+      if (cancelled || !containerRef.current) return;
 
-    tileLayerRef.current = createPixelTileLayer().addTo(map);
+      const map = new maplibregl.Map({
+        container: containerRef.current,
+        style: initialStyle,
+        center: [-0.1276, 51.5074],
+        zoom: 12,
+        pitchWithRotate: false,
+        dragRotate: false,
+      });
 
-    L.control.zoom({ position: "bottomright" }).addTo(map);
+      map.addControl(
+        new maplibregl.NavigationControl({ showCompass: false }),
+        "bottom-right"
+      );
 
-    markersLayerRef.current = L.layerGroup().addTo(map);
-    routeLayerRef.current = L.layerGroup().addTo(map);
-    mapRef.current = map;
+      const reportViewport = () => {
+        const b = map.getBounds();
+        const sw = b.getSouthWest();
+        const ne = b.getNorthEast();
+        onBoundsChangeRef.current?.(L.latLngBounds([sw.lat, sw.lng], [ne.lat, ne.lng]));
+        const c = map.getCenter();
+        onCenterChangeRef.current?.({ lat: c.lat, lng: c.lng });
+      };
 
-    const handleZoomEnd = () => {
-      setMapZoom(map.getZoom());
+      map.on("load", () => {
+        setMapZoom(Math.round(map.getZoom()));
+        setMapReady(true);
+        setStyleRevision((r) => r + 1);
+        reportViewport();
+      });
+
+      map.on("style.load", () => {
+        setStyleRevision((r) => r + 1);
+      });
+
+      map.on("zoomend", () => {
+        setMapZoom(Math.round(map.getZoom()));
+      });
+
+      map.on("moveend", reportViewport);
+
+      map.on("click", (e) => {
+        if (pickModeRef.current && onPickCoordsRef.current) {
+          onPickCoordsRef.current(
+            Number(e.lngLat.lat.toFixed(5)),
+            Number(e.lngLat.lng.toFixed(5))
+          );
+        }
+      });
+
+      mapRef.current = map;
     };
-    map.on("zoomend", handleZoomEnd);
 
-    // Report visible area and center so the list can follow the map viewport
-    const handleMoveEnd = () => {
-      onBoundsChangeRef.current?.(map.getBounds());
-      const c = map.getCenter();
-      onCenterChangeRef.current?.({ lat: c.lat, lng: c.lng });
-    };
-    map.on("moveend", handleMoveEnd);
+    init();
 
     return () => {
-      map.off("zoomend", handleZoomEnd);
-      map.off("moveend", handleMoveEnd);
-      map.remove();
-      mapRef.current = null;
-      tileLayerRef.current = null;
+      cancelled = true;
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+      pickMarkerRef.current?.remove();
+      pickMarkerRef.current = null;
+      userMarkerRef.current?.remove();
       userMarkerRef.current = null;
+      mapRef.current?.remove();
+      mapRef.current = null;
+      setMapReady(false);
     };
   }, []);
+
+  // Switch map style (NookPhone vector vs Esri / OSM / Satellite raster)
+  const initializedStyleRef = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    if (!initializedStyleRef.current) {
+      initializedStyleRef.current = true;
+      return;
+    }
+
+    let cancelled = false;
+    const applyStyle = async () => {
+      const nextStyle =
+        mapStyle === "nook"
+          ? await getNookMapStyle().catch(() => getRasterMapStyle("esri"))
+          : getRasterMapStyle(mapStyle);
+      if (!cancelled && mapRef.current) {
+        mapRef.current.setStyle(nextStyle);
+      }
+    };
+    applyStyle();
+    return () => {
+      cancelled = true;
+    };
+  }, [mapStyle, mapReady]);
 
   // Render blue pulsing dot for user's current geolocation
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !mapReady) return;
 
     if (userMarkerRef.current) {
       userMarkerRef.current.remove();
@@ -291,75 +203,30 @@ export default function MapView({
     }
 
     if (userLocation && !pickMode) {
-      const icon = L.divIcon({
-        className: "custom-pin-wrapper",
-        html: `<div class="${mapStyle === "pixel" ? "pixel-user-dot" : "user-location-dot"}"></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
-      });
-      userMarkerRef.current = L.marker([userLocation.lat, userLocation.lng], {
-        icon,
-        zIndexOffset: 1200,
-      })
-        .bindTooltip("내 위치", {
-          direction: "top",
-          offset: [0, -10],
-          className: "spot-tooltip",
-        })
+      const el = document.createElement("div");
+      el.className = "pin-wrapper relative";
+      el.innerHTML = `<div class="user-location-dot"></div><div class="spot-hover-tooltip">내 위치</div>`;
+      userMarkerRef.current = new maplibregl.Marker({ element: el, anchor: "center" })
+        .setLngLat([userLocation.lng, userLocation.lat])
         .addTo(map);
     }
-  }, [userLocation, pickMode, mapStyle]);
+  }, [userLocation, pickMode, mapReady]);
 
   // Fly to user's geolocation when explicitly requested
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !userLocation || !locateRequestKey || pickMode) return;
-    map.flyTo([userLocation.lat, userLocation.lng], Math.max(map.getZoom(), 14), {
-      duration: 0.8,
+    if (!map || !mapReady || !userLocation || !locateRequestKey || pickMode) return;
+    map.flyTo({
+      center: [userLocation.lng, userLocation.lat],
+      zoom: Math.max(map.getZoom(), 14),
+      duration: 800,
     });
-  }, [locateRequestKey, userLocation, pickMode]);
-
-  // Switch tile layer when mapStyle changes
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    if (tileLayerRef.current) {
-      tileLayerRef.current.remove();
-      tileLayerRef.current = null;
-    }
-    if (mapStyle === "pixel") {
-      tileLayerRef.current = createPixelTileLayer().addTo(map);
-    } else {
-      const provider = TILE_PROVIDERS[mapStyle];
-      tileLayerRef.current = L.tileLayer(provider.url, {
-        attribution: provider.attribution,
-        maxZoom: provider.maxZoom,
-      }).addTo(map);
-    }
-  }, [mapStyle]);
-
-  // Handle click-to-pick coordinates when in pickMode
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    const handleClick = (e: L.LeafletMouseEvent) => {
-      if (pickMode && onPickCoords) {
-        onPickCoords(Number(e.latlng.lat.toFixed(5)), Number(e.latlng.lng.toFixed(5)));
-      }
-    };
-
-    map.on("click", handleClick);
-    return () => {
-      map.off("click", handleClick);
-    };
-  }, [pickMode, onPickCoords]);
+  }, [locateRequestKey, userLocation, pickMode, mapReady]);
 
   // Render picked marker in pickMode
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !mapReady) return;
 
     if (pickMarkerRef.current) {
       pickMarkerRef.current.remove();
@@ -367,28 +234,38 @@ export default function MapView({
     }
 
     if (pickMode && pickedCoords) {
-      const icon = L.divIcon({
-        className: "custom-pin-wrapper",
-        html: `<div class="pin-marker active" style="width:34px;height:34px;background:#0f172a;font-size:15px;">📍</div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-      });
-      pickMarkerRef.current = L.marker([pickedCoords.lat, pickedCoords.lng], { icon }).addTo(map);
-      map.flyTo([pickedCoords.lat, pickedCoords.lng], Math.max(map.getZoom(), 13), {
-        duration: 0.6,
+      const el = document.createElement("div");
+      el.className = "pin-marker active";
+      el.style.width = "34px";
+      el.style.height = "34px";
+      el.style.background = "#0f172a";
+      el.style.fontSize = "15px";
+      el.textContent = "📍";
+      pickMarkerRef.current = new maplibregl.Marker({ element: el, anchor: "center" })
+        .setLngLat([pickedCoords.lng, pickedCoords.lat])
+        .addTo(map);
+      map.flyTo({
+        center: [pickedCoords.lng, pickedCoords.lat],
+        zoom: Math.max(map.getZoom(), 13),
+        duration: 600,
       });
     }
-  }, [pickMode, pickedCoords]);
+  }, [pickMode, pickedCoords, mapReady]);
 
-  // Render spot pins and active course route
+  // Render spot pins, clusters, spiderfy, and active course route
   useEffect(() => {
     const map = mapRef.current;
-    const markersLayer = markersLayerRef.current;
-    const routeLayer = routeLayerRef.current;
-    if (!map || !markersLayer || !routeLayer) return;
+    if (!map || !mapReady) return;
 
-    markersLayer.clearLayers();
-    routeLayer.clearLayers();
+    // Clear previous markers
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+
+    // Clear previous route layer/source if present
+    if (map.isStyleLoaded()) {
+      if (map.getLayer(ROUTE_LAYER_ID)) map.removeLayer(ROUTE_LAYER_ID);
+      if (map.getSource(ROUTE_SOURCE_ID)) map.removeSource(ROUTE_SOURCE_ID);
+    }
 
     const courseOrderMap = new Map<string, number>();
     const courseSpots: Spot[] = [];
@@ -403,79 +280,107 @@ export default function MapView({
     }
 
     const displaySpots = activeCourse ? courseSpots : spots;
+    const isNook = mapStyle === "nook";
 
-    // Draw polyline if course is active
-    if (activeCourse && courseSpots.length >= 2) {
-      const latlngs: L.LatLngExpression[] = courseSpots.map((s) => [s.lat, s.lng]);
-      L.polyline(latlngs, {
-        color: "#0f172a",
-        weight: 3.5,
-        opacity: 0.78,
-        dashArray: "8, 8",
-      }).addTo(routeLayer);
+    // Draw course route line
+    if (activeCourse && courseSpots.length >= 2 && map.isStyleLoaded()) {
+      const coords = courseSpots.map((s) => [s.lng, s.lat] as [number, number]);
+      map.addSource(ROUTE_SOURCE_ID, {
+        type: "geojson",
+        data: {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "LineString",
+            coordinates: coords,
+          },
+        },
+      });
+      map.addLayer({
+        id: ROUTE_LAYER_ID,
+        type: "line",
+        source: ROUTE_SOURCE_ID,
+        layout: {
+          "line-join": "round",
+          "line-cap": "round",
+        },
+        paint: {
+          "line-color": isNook ? "#664c36" : "#0f172a",
+          "line-width": 4,
+          "line-opacity": 0.8,
+          "line-dasharray": [2, 2],
+        },
+      });
 
-      const bounds = L.latLngBounds(latlngs);
-      map.fitBounds(bounds.pad(0.28), { maxZoom: 15, animate: true });
+      const bounds = new maplibregl.LngLatBounds();
+      coords.forEach((c) => bounds.extend(c));
+      map.fitBounds(bounds, { padding: 70, maxZoom: 15, duration: 700 });
     }
 
-    const isPixel = mapStyle === "pixel";
-    const renderSinglePin = (spot: Spot, overrideLatLng?: [number, number]) => {
+    const renderSinglePin = (spot: Spot, overrideLngLat?: [number, number]) => {
       const meta = CATEGORY_META[spot.category];
       const isSelected = spot.id === selectedSpotId;
       const isFav = favoriteIds?.has(spot.id) ?? false;
       const isVisited = visitedIds?.has(spot.id) ?? false;
       const orderNum = courseOrderMap.get(spot.id);
-      const size = isSelected ? 38 : orderNum ? 34 : mapZoom >= 17 ? 30 : 26;
-      const inner = orderNum
-        ? `${orderNum}`
-        : isPixel
-          ? getPixelSpriteSvg(spot.category, isVisited)
-          : isVisited
-            ? "✓"
-            : meta.emoji;
+      const size = isSelected ? 38 : orderNum ? 34 : mapZoom >= 17 ? 32 : 28;
+      const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
       const bg = orderNum
-        ? "#1e1b2e"
+        ? isNook
+          ? "#664c36"
+          : "#0f172a"
         : isVisited
-          ? isPixel
-            ? "#16a34a"
+          ? isNook
+            ? "#34d399"
             : "#475569"
-          : meta.color;
-      const opacityStyle = isVisited && !isSelected && !orderNum ? "opacity:0.85;" : "";
-      const favBadge =
-        isFav && !orderNum
-          ? `<span style="position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:${isPixel ? "2px" : "9999px"};background:#e11d48;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid ${isPixel ? "#1e1b2e" : "#fff"};">♥</span>`
-          : "";
+          : isNook
+            ? NOOK_CATEGORY_COLORS[spot.category]
+            : meta.color;
 
-      const pinClass = isPixel ? "pixel-pin-marker" : "pin-marker";
-      const icon = L.divIcon({
-        className: "custom-pin-wrapper",
-        html: `<div class="${pinClass} ${isSelected ? "active" : ""}" style="position:relative;width:${size}px;height:${size}px;background:${bg};font-size:${orderNum || isVisited ? "13px" : size <= 26 ? "12px" : "14px"};${opacityStyle}">${inner}${favBadge}</div>`,
-        iconSize: [size, size],
-        iconAnchor: [size / 2, size / 2],
-      });
-
-      const pos: L.LatLngExpression = overrideLatLng ?? [spot.lat, spot.lng];
-      const marker = L.marker(pos, {
-        icon,
-        zIndexOffset: isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 0,
-      });
-
-      marker.bindTooltip(
-        `${orderNum ? `${orderNum}. ` : ""}${isVisited ? "✓ " : ""}${spot.title} · ${spot.district || spot.city}`,
-        {
-          direction: "top",
-          offset: [0, -Math.round(size / 2) - 2],
-          className: "spot-tooltip",
-        }
+      const wrapper = document.createElement("div");
+      wrapper.className = "pin-wrapper relative";
+      wrapper.style.zIndex = String(
+        isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 10
       );
 
-      marker.on("click", () => {
-        if (!pickMode) {
+      const pinEl = document.createElement("div");
+      pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
+      pinEl.style.width = `${size}px`;
+      pinEl.style.height = `${size}px`;
+      pinEl.style.background = bg;
+      pinEl.style.fontSize =
+        orderNum || isVisited ? "13px" : size <= 28 ? "13px" : "15px";
+      if (isVisited && !isSelected && !orderNum) {
+        pinEl.style.opacity = "0.88";
+      }
+      pinEl.textContent = inner;
+
+      if (isFav && !orderNum) {
+        const fav = document.createElement("span");
+        fav.style.cssText =
+          "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffdf4;";
+        fav.textContent = "♥";
+        pinEl.appendChild(fav);
+      }
+
+      const tooltip = document.createElement("div");
+      tooltip.className = "spot-hover-tooltip";
+      tooltip.textContent = `${orderNum ? `${orderNum}. ` : ""}${isVisited ? "✓ " : ""}${spot.title} · ${spot.district || spot.city}`;
+
+      wrapper.appendChild(pinEl);
+      wrapper.appendChild(tooltip);
+      wrapper.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!pickModeRef.current) {
           onSelectSpot(spot);
         }
       });
 
-      marker.addTo(markersLayer);
+      const pos: [number, number] = overrideLngLat ?? [spot.lng, spot.lat];
+      const marker = new maplibregl.Marker({ element: wrapper, anchor: "center" })
+        .setLngLat(pos)
+        .addTo(map);
+      markersRef.current.push(marker);
     };
 
     const shouldCluster = !activeCourse && !pickMode && displaySpots.length > 1;
@@ -483,16 +388,15 @@ export default function MapView({
     if (!shouldCluster) {
       displaySpots.forEach((s) => renderSinglePin(s));
     } else {
-      // Zoom-adaptive pixel clustering so pins NEVER overlap in dense districts (Soho, Covent Garden, etc.)
       const CLUSTER_RADIUS =
         mapZoom <= 12
-          ? 54
+          ? 52
           : mapZoom <= 14
-            ? 46
+            ? 44
             : mapZoom <= 16
-              ? 38
+              ? 36
               : mapZoom === 17
-                ? 32
+                ? 30
                 : 24;
 
       const clusters: { x: number; y: number; spots: Spot[] }[] = [];
@@ -502,7 +406,7 @@ export default function MapView({
           renderSinglePin(spot);
           continue;
         }
-        const pt = map.project([spot.lat, spot.lng], mapZoom);
+        const pt = map.project([spot.lng, spot.lat]);
         let matched = null;
         for (const c of clusters) {
           const dx = c.x - pt.x;
@@ -528,18 +432,17 @@ export default function MapView({
           continue;
         }
 
-        // At max street zoom (>= 18), fan out co-located pins cleanly in a small ring so every shop is clickable
+        // At max street zoom (>= 18), fan out co-located pins in a clean ring
         if (mapZoom >= 18 && cluster.spots.length <= 8) {
           const count = cluster.spots.length;
           const ringPx = count <= 4 ? 22 : 28;
           cluster.spots.forEach((sp, idx) => {
             const angle = (2 * Math.PI * idx) / count - Math.PI / 2;
-            const offsetPt = L.point(
+            const ll = map.unproject([
               cluster.x + Math.cos(angle) * ringPx,
-              cluster.y + Math.sin(angle) * ringPx
-            );
-            const latlng = map.unproject(offsetPt, mapZoom);
-            renderSinglePin(sp, [latlng.lat, latlng.lng]);
+              cluster.y + Math.sin(angle) * ringPx,
+            ]);
+            renderSinglePin(sp, [ll.lng, ll.lat]);
           });
           continue;
         }
@@ -547,125 +450,184 @@ export default function MapView({
         const count = cluster.spots.length;
         const avgLat = cluster.spots.reduce((sum, s) => sum + s.lat, 0) / count;
         const avgLng = cluster.spots.reduce((sum, s) => sum + s.lng, 0) / count;
-        const size = count >= 50 ? 44 : count >= 15 ? 38 : 32;
-        const bg = count >= 30 ? "#e11d48" : count >= 10 ? "#1e1b2e" : "#334155";
+        const size = count >= 50 ? 44 : count >= 15 ? 38 : 34;
+        const bg = isNook
+          ? count >= 30
+            ? "#f472b6"
+            : count >= 10
+              ? "#664c36"
+              : "#8c6f52"
+          : count >= 30
+            ? "#e11d48"
+            : count >= 10
+              ? "#0f172a"
+              : "#334155";
 
-        const icon = L.divIcon({
-          className: "custom-pin-wrapper",
-          html: isPixel
-            ? `<div class="pixel-pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:13px;">${count}</div>`
-            : `<div class="pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:12px;box-shadow:0 0 0 4px rgba(15,23,42,0.14),0 4px 12px rgba(15,23,42,0.28);">${count}</div>`,
-          iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2],
-        });
+        const wrapper = document.createElement("div");
+        wrapper.className = "pin-wrapper relative";
+        wrapper.style.zIndex = "200";
 
-        const marker = L.marker([avgLat, avgLng], { icon, zIndexOffset: 200 });
-        marker.bindTooltip(`${count}개 스팟 (클릭해서 확대)`, {
-          direction: "top",
-          offset: [0, -size / 2],
-          className: "spot-tooltip",
-        });
-        marker.on("click", () => {
-          const bounds = L.latLngBounds(
-            cluster.spots.map((s) => [s.lat, s.lng] as L.LatLngExpression)
-          );
-          if (bounds.getNorthEast().equals(bounds.getSouthWest()) || mapZoom >= 17) {
-            map.flyTo([avgLat, avgLng], Math.min(mapZoom + 2, 18), { duration: 0.55 });
+        const pinEl = document.createElement("div");
+        pinEl.className = isNook ? "nook-pin-marker" : "pin-marker";
+        pinEl.style.width = `${size}px`;
+        pinEl.style.height = `${size}px`;
+        pinEl.style.background = bg;
+        pinEl.style.fontSize = "12px";
+        pinEl.textContent = String(count);
+
+        const tooltip = document.createElement("div");
+        tooltip.className = "spot-hover-tooltip";
+        tooltip.textContent = `${count}개 스팟 (클릭해서 확대)`;
+
+        wrapper.appendChild(pinEl);
+        wrapper.appendChild(tooltip);
+        wrapper.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const bounds = new maplibregl.LngLatBounds();
+          cluster.spots.forEach((s) => bounds.extend([s.lng, s.lat]));
+          if (
+            bounds.getNorthEast().lat === bounds.getSouthWest().lat &&
+            bounds.getNorthEast().lng === bounds.getSouthWest().lng
+          ) {
+            map.flyTo({
+              center: [avgLng, avgLat],
+              zoom: Math.min(map.getZoom() + 2, 18),
+              duration: 550,
+            });
           } else {
-            map.fitBounds(bounds.pad(0.28), {
-              maxZoom: Math.min(Math.max(mapZoom + 2, 17), 18),
-              animate: true,
+            map.fitBounds(bounds, {
+              padding: 70,
+              maxZoom: Math.min(Math.max(map.getZoom() + 2, 17), 18),
+              duration: 550,
             });
           }
         });
-        marker.addTo(markersLayer);
+
+        const marker = new maplibregl.Marker({ element: wrapper, anchor: "center" })
+          .setLngLat([avgLng, avgLat])
+          .addTo(map);
+        markersRef.current.push(marker);
       }
     }
-  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode, mapZoom, favoriteIds, visitedIds, mapStyle]);
+  }, [
+    spots,
+    selectedSpotId,
+    activeCourse,
+    allSpotsById,
+    onSelectSpot,
+    pickMode,
+    mapZoom,
+    favoriteIds,
+    visitedIds,
+    mapStyle,
+    mapReady,
+    styleRevision,
+  ]);
 
   // Fly to selected city when focusCity changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || activeCourse || pickMode) return;
+    if (!map || !mapReady || activeCourse || pickMode) return;
 
     const preset = CITY_COORDS[focusCity];
     if (preset) {
-      map.flyTo([preset.lat, preset.lng], preset.zoom, { duration: 0.9 });
+      map.flyTo({
+        center: [preset.lng, preset.lat],
+        zoom: preset.zoom,
+        duration: 900,
+      });
       return;
     }
 
     const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
     if (citySpots.length > 0) {
-      const bounds = L.latLngBounds(citySpots.map((s) => [s.lat, s.lng] as L.LatLngExpression));
-      map.fitBounds(bounds.pad(0.3), { maxZoom: 14, animate: true });
+      const bounds = new maplibregl.LngLatBounds();
+      citySpots.forEach((s) => bounds.extend([s.lng, s.lat]));
+      map.fitBounds(bounds, { padding: 70, maxZoom: 14, duration: 900 });
     }
-  }, [focusCity, activeCourse, pickMode]);
+  }, [focusCity, activeCourse, pickMode, mapReady]);
 
   // Fly gently to selected spot
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !selectedSpotId || pickMode) return;
+    if (!map || !mapReady || !selectedSpotId || pickMode) return;
     const spot = allSpotsById[selectedSpotId];
     if (spot) {
-      map.flyTo([spot.lat, spot.lng], Math.max(map.getZoom(), 14), { duration: 0.7 });
+      map.flyTo({
+        center: [spot.lng, spot.lat],
+        zoom: Math.max(map.getZoom(), 14),
+        duration: 700,
+      });
     }
-  }, [selectedSpotId, allSpotsById, pickMode]);
+  }, [selectedSpotId, allSpotsById, pickMode, mapReady]);
 
-  const isPixelMode = mapStyle === "pixel";
+  const isNook = mapStyle === "nook";
 
   return (
-    <div className={`relative h-full w-full ${isPixelMode ? "pixel-map-mode" : ""}`}>
+    <div
+      className={`relative h-full w-full ${
+        isNook ? "nook-map-mode bg-[#f5efd6]" : "standard-map-mode bg-slate-100"
+      }`}
+    >
       <div ref={containerRef} className="h-full w-full" />
       {!pickMode && (
         <>
           <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap gap-1.5">
             <span
               className={
-                isPixelMode
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 border-2 border-[#1e1b2e] bg-[#fff9e6] px-2.5 py-1 font-mono text-xs font-black text-[#1e1b2e] shadow-[2px_2px_0_#1e1b2e]"
+                isNook
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
                   : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
-              <span className={`h-2.5 w-2.5 bg-rose-600 ${isPixelMode ? "border border-[#1e1b2e]" : "rounded-full"}`} /> 뷰티
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ background: isNook ? "#f472b6" : "#e11d48" }}
+              />{" "}
+              뷰티
             </span>
             <span
               className={
-                isPixelMode
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 border-2 border-[#1e1b2e] bg-[#fff9e6] px-2.5 py-1 font-mono text-xs font-black text-[#1e1b2e] shadow-[2px_2px_0_#1e1b2e]"
+                isNook
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
                   : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
-              <span className={`h-2.5 w-2.5 bg-orange-600 ${isPixelMode ? "border border-[#1e1b2e]" : "rounded-full"}`} /> 맛집
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ background: isNook ? "#fb923c" : "#ea580c" }}
+              />{" "}
+              맛집
             </span>
             <span
               className={
-                isPixelMode
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 border-2 border-[#1e1b2e] bg-[#fff9e6] px-2.5 py-1 font-mono text-xs font-black text-[#1e1b2e] shadow-[2px_2px_0_#1e1b2e]"
+                isNook
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
                   : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
-              <span className={`h-2.5 w-2.5 bg-indigo-600 ${isPixelMode ? "border border-[#1e1b2e]" : "rounded-full"}`} /> 여행
+              <span className="h-2.5 w-2.5 rounded-full bg-indigo-500" /> 여행
             </span>
           </div>
 
           <div
             className={
-              isPixelMode
-                ? "absolute right-3 top-3 z-[400] flex items-center gap-1 border-2 border-[#1e1b2e] bg-[#fff9e6] p-1 shadow-[3px_3px_0_#1e1b2e]"
+              isNook
+                ? "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] p-1 shadow-[0_3px_0_rgba(102,76,54,0.14)]"
                 : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
             }
           >
-            {(["pixel", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
+            {(["nook", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
               <button
                 key={styleKey}
                 type="button"
                 onClick={() => setMapStyle(styleKey)}
                 className={
-                  isPixelMode
-                    ? `px-2.5 py-1 font-mono text-xs font-black transition ${
+                  isNook
+                    ? `rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
                         mapStyle === styleKey
-                          ? "bg-[#1e1b2e] text-[#fde047]"
-                          : "text-[#1e1b2e] hover:bg-[#fde68a]"
+                          ? "bg-[#72c757] text-white shadow-sm"
+                          : "text-[#664c36] hover:bg-[#f6efd8]"
                       }`
                     : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                         mapStyle === styleKey
@@ -674,7 +636,7 @@ export default function MapView({
                       }`
                 }
               >
-                {TILE_PROVIDERS[styleKey].label}
+                {MAP_STYLE_LABELS[styleKey]}
               </button>
             ))}
           </div>
@@ -687,9 +649,9 @@ export default function MapView({
               title="내 위치로 이동"
               aria-label="내 위치로 이동"
               className={
-                isPixelMode
-                  ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center border-2 border-[#1e1b2e] bg-[#fff9e6] shadow-[3px_3px_0_#1e1b2e] transition hover:bg-[#fde68a] md:bottom-24 ${
-                      userLocation ? "text-blue-600" : "text-[#1e1b2e]"
+                isNook
+                  ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] shadow-[0_3px_0_rgba(102,76,54,0.14)] transition hover:bg-[#faf3dc] md:bottom-24 ${
+                      userLocation ? "text-[#2ea399]" : "text-[#664c36]"
                     }`
                   : `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
                       userLocation ? "text-blue-600" : "text-slate-700"
