@@ -86,7 +86,7 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
         "#e6f6e1",
         "#e6f4fc",
       ];
-      paint["fill-extrusion-opacity"] = 0.82;
+      paint["fill-extrusion-opacity"] = 0.52;
       paint["fill-extrusion-vertical-gradient"] = true;
     } else if (layer.type === "line") {
       if (id.startsWith("waterway")) {

@@ -347,7 +347,7 @@ export default function MapView({
       if (isNook && !orderNum) {
         const spriteKey = getLondonSpriteKey(spot);
         const spriteMeta = LONDON_SPRITE_META[spriteKey];
-        const baseW = isSelected ? 56 : mapZoom >= 17 ? 46 : mapZoom >= 15 ? 42 : 36;
+        const baseW = isSelected ? 64 : mapZoom >= 17 ? 54 : mapZoom >= 15 ? 48 : 42;
         const imgW = Math.round(baseW * spriteMeta.widthScale);
 
         const pinEl = document.createElement("div");
