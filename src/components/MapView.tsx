@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
+import { Loader2, LocateFixed } from "lucide-react";
 import type { Course, Spot } from "@/types";
+import type { LatLngPoint } from "@/lib/geo";
 import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
 
 type MapStyle = "osm" | "esri" | "satellite";
@@ -39,6 +41,13 @@ interface MapViewProps {
   focusCity: string;
   onSelectSpot: (spot: Spot) => void;
   onBoundsChange?: (bounds: L.LatLngBounds) => void;
+  onCenterChange?: (center: LatLngPoint) => void;
+  userLocation?: LatLngPoint | null;
+  locateRequestKey?: number;
+  isLocating?: boolean;
+  onRequestLocation?: () => void;
+  favoriteIds?: Set<string>;
+  visitedIds?: Set<string>;
   pickMode?: boolean;
   pickedCoords?: { lat: number; lng: number } | null;
   onPickCoords?: (lat: number, lng: number) => void;
@@ -52,6 +61,13 @@ export default function MapView({
   focusCity,
   onSelectSpot,
   onBoundsChange,
+  onCenterChange,
+  userLocation = null,
+  locateRequestKey = 0,
+  isLocating = false,
+  onRequestLocation,
+  favoriteIds,
+  visitedIds,
   pickMode = false,
   pickedCoords = null,
   onPickCoords,
@@ -62,12 +78,15 @@ export default function MapView({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const pickMarkerRef = useRef<L.Marker | null>(null);
+  const userMarkerRef = useRef<L.Marker | null>(null);
   const [mapStyle, setMapStyle] = useState<MapStyle>("esri");
   const [mapZoom, setMapZoom] = useState<number>(3);
   const spotsRef = useRef<Spot[]>(spots);
   spotsRef.current = spots;
   const onBoundsChangeRef = useRef(onBoundsChange);
   onBoundsChangeRef.current = onBoundsChange;
+  const onCenterChangeRef = useRef(onCenterChange);
+  onCenterChangeRef.current = onCenterChange;
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -97,9 +116,11 @@ export default function MapView({
     };
     map.on("zoomend", handleZoomEnd);
 
-    // Report visible area so the list can follow the map viewport
+    // Report visible area and center so the list can follow the map viewport
     const handleMoveEnd = () => {
       onBoundsChangeRef.current?.(map.getBounds());
+      const c = map.getCenter();
+      onCenterChangeRef.current?.({ lat: c.lat, lng: c.lng });
     };
     map.on("moveend", handleMoveEnd);
 
@@ -109,8 +130,48 @@ export default function MapView({
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
+      userMarkerRef.current = null;
     };
   }, []);
+
+  // Render blue pulsing dot for user's current geolocation
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (userMarkerRef.current) {
+      userMarkerRef.current.remove();
+      userMarkerRef.current = null;
+    }
+
+    if (userLocation && !pickMode) {
+      const icon = L.divIcon({
+        className: "custom-pin-wrapper",
+        html: `<div class="user-location-dot"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      });
+      userMarkerRef.current = L.marker([userLocation.lat, userLocation.lng], {
+        icon,
+        zIndexOffset: 1200,
+      })
+        .bindTooltip("내 위치", {
+          direction: "top",
+          offset: [0, -10],
+          className: "spot-tooltip",
+        })
+        .addTo(map);
+    }
+  }, [userLocation, pickMode]);
+
+  // Fly to user's geolocation when explicitly requested
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !userLocation || !locateRequestKey || pickMode) return;
+    map.flyTo([userLocation.lat, userLocation.lng], Math.max(map.getZoom(), 14), {
+      duration: 0.8,
+    });
+  }, [locateRequestKey, userLocation, pickMode]);
 
   // Switch tile layer when mapStyle changes
   useEffect(() => {
@@ -209,25 +270,32 @@ export default function MapView({
     const renderSinglePin = (spot: Spot) => {
       const meta = CATEGORY_META[spot.category];
       const isSelected = spot.id === selectedSpotId;
+      const isFav = favoriteIds?.has(spot.id) ?? false;
+      const isVisited = visitedIds?.has(spot.id) ?? false;
       const orderNum = courseOrderMap.get(spot.id);
       const size = isSelected ? 40 : orderNum ? 36 : 32;
-      const inner = orderNum ? `${orderNum}` : meta.emoji;
-      const bg = orderNum ? "#0f172a" : meta.color;
+      const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
+      const bg = orderNum ? "#0f172a" : isVisited ? "#475569" : meta.color;
+      const opacityStyle = isVisited && !isSelected && !orderNum ? "opacity:0.78;" : "";
+      const favBadge =
+        isFav && !orderNum
+          ? `<span style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#e11d48;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;">♥</span>`
+          : "";
 
       const icon = L.divIcon({
         className: "custom-pin-wrapper",
-        html: `<div class="pin-marker ${isSelected ? "active" : ""}" style="width:${size}px;height:${size}px;background:${bg};font-size:${orderNum ? "14px" : "15px"};">${inner}</div>`,
+        html: `<div class="pin-marker ${isSelected ? "active" : ""}" style="position:relative;width:${size}px;height:${size}px;background:${bg};font-size:${orderNum || isVisited ? "14px" : "15px"};${opacityStyle}">${inner}${favBadge}</div>`,
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
       });
 
       const marker = L.marker([spot.lat, spot.lng], {
         icon,
-        zIndexOffset: isSelected ? 1000 : orderNum ? 500 : 0,
+        zIndexOffset: isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 0,
       });
 
       marker.bindTooltip(
-        `${orderNum ? `${orderNum}. ` : ""}${spot.title} · ${spot.district || spot.city}`,
+        `${orderNum ? `${orderNum}. ` : ""}${isVisited ? "✓ " : ""}${spot.title} · ${spot.district || spot.city}`,
         {
           direction: "top",
           offset: [0, -18],
@@ -318,7 +386,7 @@ export default function MapView({
         marker.addTo(markersLayer);
       }
     }
-  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode, mapZoom]);
+  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode, mapZoom, favoriteIds, visitedIds]);
 
   // Fly to selected city when focusCity changes
   useEffect(() => {
@@ -381,6 +449,25 @@ export default function MapView({
               </button>
             ))}
           </div>
+
+          {onRequestLocation && (
+            <button
+              type="button"
+              onClick={onRequestLocation}
+              disabled={isLocating}
+              title="내 위치로 이동"
+              aria-label="내 위치로 이동"
+              className={`absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
+                userLocation ? "text-blue-600" : "text-slate-700"
+              }`}
+            >
+              {isLocating ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <LocateFixed className="h-4 w-4" />
+              )}
+            </button>
+          )}
         </>
       )}
     </div>

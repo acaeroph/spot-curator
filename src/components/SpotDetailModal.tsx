@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import {
   Check,
+  CheckCircle2,
+  Heart,
   ImagePlus,
   Lightbulb,
   MapPin,
   Navigation,
+  NotebookPen,
   Plus,
   Sparkles,
   Tag,
@@ -20,18 +23,31 @@ import CategoryPlaceholder from "./CategoryPlaceholder";
 interface SpotDetailModalProps {
   spot: Spot | null;
   isInDraftCourse: boolean;
+  isFavorite: boolean;
+  isVisited: boolean;
+  note: string;
+  distanceLabel?: string;
   onClose: () => void;
   onToggleDraftCourse: (spotId: string) => void;
+  onToggleFavorite: (spotId: string) => void;
+  onToggleVisited: (spotId: string) => void;
+  onSaveNote: (spotId: string, note: string) => void;
   onDeleteSpot?: (spotId: string) => void;
   onUpdateSpotImage?: (spotId: string, imageUrl: string) => Promise<void>;
 }
 
-
 export default function SpotDetailModal({
   spot,
   isInDraftCourse,
+  isFavorite,
+  isVisited,
+  note,
+  distanceLabel,
   onClose,
   onToggleDraftCourse,
+  onToggleFavorite,
+  onToggleVisited,
+  onSaveNote,
   onDeleteSpot,
   onUpdateSpotImage,
 }: SpotDetailModalProps) {
@@ -39,12 +55,16 @@ export default function SpotDetailModal({
   const [editingImage, setEditingImage] = useState(false);
   const [imageDraft, setImageDraft] = useState("");
   const [savingImage, setSavingImage] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [noteSaved, setNoteSaved] = useState(false);
 
   useEffect(() => {
     setImgFailed(false);
     setEditingImage(false);
     setImageDraft(spot?.imageUrl ?? "");
-  }, [spot?.id, spot?.imageUrl]);
+    setNoteDraft(note);
+    setNoteSaved(false);
+  }, [spot?.id, spot?.imageUrl, note]);
 
   if (!spot) return null;
 
@@ -90,19 +110,38 @@ export default function SpotDetailModal({
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md backdrop-blur transition hover:bg-white"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="absolute right-4 top-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(spot.id)}
+              aria-label={isFavorite ? "찜 해제" : "찜하기"}
+              className={`flex h-9 w-9 items-center justify-center rounded-full shadow-md backdrop-blur transition ${
+                isFavorite
+                  ? "bg-rose-600 text-white hover:bg-rose-700"
+                  : "bg-white/90 text-slate-700 hover:bg-white"
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="닫기"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow-md backdrop-blur transition hover:bg-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
           <div className="absolute left-4 top-4 flex items-center gap-2">
             <span className="rounded-full border bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800">
               {cat.emoji} {cat.label}
             </span>
+            {isVisited && (
+              <span className="rounded-full bg-emerald-600/95 px-2.5 py-1 text-xs font-bold text-white shadow">
+                ✓ 다녀옴
+              </span>
+            )}
           </div>
 
           <div className="absolute bottom-4 left-4 right-4 text-white">
@@ -112,6 +151,11 @@ export default function SpotDetailModal({
                 {spot.country} · {spot.city}
                 {spot.district ? ` ${spot.district}` : ""}
               </span>
+              {distanceLabel && (
+                <span className="ml-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold backdrop-blur-xs">
+                  {distanceLabel}
+                </span>
+              )}
             </div>
             <h2 className="mt-1 text-xl font-bold leading-snug">{spot.title}</h2>
             {spot.subtitle && (
@@ -127,25 +171,88 @@ export default function SpotDetailModal({
             <button
               type="button"
               onClick={() => onToggleDraftCourse(spot.id)}
-              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:text-sm ${
                 isInDraftCourse
                   ? "bg-slate-900 text-white"
                   : "bg-slate-100 text-slate-800 hover:bg-slate-200"
               }`}
             >
               {isInDraftCourse ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              {isInDraftCourse ? "내 코스에 담김" : "내 코스에 담기"}
+              {isInDraftCourse ? "코스 담김" : "코스 담기"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleVisited(spot.id)}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition sm:text-sm ${
+                isVisited
+                  ? "border-emerald-600 bg-emerald-600 text-white"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              {isVisited ? "다녀옴" : "가본 곳"}
             </button>
             <a
               href={googleMapsUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
             >
               <Navigation className="h-4 w-4" />
               구글 지도
             </a>
           </div>
+
+          {/* Personal 1-line Note (localStorage) */}
+          <section className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="spot-personal-note"
+                className="flex items-center gap-1.5 text-xs font-bold text-slate-700"
+              >
+                <NotebookPen className="h-3.5 w-3.5 text-slate-500" />
+                나만의 한 줄 메모
+              </label>
+              {noteSaved && (
+                <span className="text-[11px] font-semibold text-emerald-600">저장됨 ✓</span>
+              )}
+            </div>
+            <div className="mt-2 flex gap-1.5">
+              <input
+                id="spot-personal-note"
+                type="text"
+                value={noteDraft}
+                onChange={(e) => {
+                  setNoteDraft(e.target.value);
+                  setNoteSaved(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    onSaveNote(spot.id, noteDraft);
+                    setNoteSaved(true);
+                  }
+                }}
+                onBlur={() => {
+                  if (noteDraft.trim() !== note.trim()) {
+                    onSaveNote(spot.id, noteDraft);
+                    setNoteSaved(true);
+                  }
+                }}
+                placeholder="예: 화요일 14시 예약 완료, 선물용 향수 구매..."
+                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-slate-900"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  onSaveNote(spot.id, noteDraft);
+                  setNoteSaved(true);
+                }}
+                className="shrink-0 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800"
+              >
+                저장
+              </button>
+            </div>
+          </section>
 
           {/* 3-line Summary */}
           <section>

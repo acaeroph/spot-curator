@@ -53,3 +53,12 @@ body {
 .leaflet-tooltip.spot-tooltip::before {
   border-top-color: rgba(15, 23, 42, 0.92);
 }
+
+.user-location-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25), 0 4px 12px rgba(15, 23, 42, 0.3);
+}

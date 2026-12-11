@@ -1,14 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import CategoryPlaceholder from "./CategoryPlaceholder";
 import {
+  ArrowUpDown,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Compass,
-  List,
-  Map as MapIcon,
+  Heart,
   MapPin,
+  NotebookPen,
   Plus,
   Route,
   Search,
@@ -17,7 +21,21 @@ import {
 } from "lucide-react";
 import type { LatLngBounds } from "leaflet";
 import type { Category, Course, Spot } from "@/types";
-import { CATEGORY_META } from "@/lib/constants";
+import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
+import {
+  formatDistance,
+  haversineMeters,
+  THEME_CHIPS,
+  type LatLngPoint,
+} from "@/lib/geo";
+import {
+  loadFavorites,
+  loadNotes,
+  loadVisited,
+  saveFavorites,
+  saveNotes,
+  saveVisited,
+} from "@/lib/userState";
 import SpotDetailModal from "@/components/SpotDetailModal";
 import IngestModal from "@/components/IngestModal";
 
@@ -29,6 +47,9 @@ const MapView = dynamic(() => import("@/components/MapView"), {
     </div>
   ),
 });
+
+type SheetSnap = "peek" | "half" | "full";
+type PersonalFilter = "all" | "favorites" | "visited";
 
 interface SpotExplorerProps {
   initialSpots: Spot[];
@@ -43,20 +64,44 @@ export default function SpotExplorer({
   const [courses, setCourses] = useState<Course[]>(initialCourses);
 
   const [sidebarTab, setSidebarTab] = useState<"spots" | "courses">("spots");
-  const [mobileView, setMobileView] = useState<"map" | "list">("map");
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
+  const touchStartYRef = useRef<number | null>(null);
 
   const [categoryFilter, setCategoryFilter] = useState<Category | "all">("all");
-  const [cityFilter, setCityFilter] = useState<string>(() =>
-    initialSpots.some((s) => s.city === "런던") ? "런던" : "전체"
-  );
+  const [personalFilter, setPersonalFilter] = useState<PersonalFilter>("all");
+  const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
+  const [sortByDistance, setSortByDistance] = useState<boolean>(false);
+
+  const defaultCity = initialSpots.some((s) => s.city === "런던") ? "런던" : "전체";
+  const [cityFilter, setCityFilter] = useState<string>(defaultCity);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [mapBounds, setMapBounds] = useState<LatLngBounds | null>(null);
+  const [mapCenter, setMapCenter] = useState<LatLngPoint>(() => {
+    const preset = CITY_COORDS[defaultCity];
+    return preset ? { lat: preset.lat, lng: preset.lng } : { lat: 51.5115, lng: -0.125 };
+  });
+
+  // Geolocation state
+  const [userLocation, setUserLocation] = useState<LatLngPoint | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locateRequestKey, setLocateRequestKey] = useState(0);
+
+  // Client-persisted personal state (favorites, visited, 1-line notes)
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [visitedIds, setVisitedIds] = useState<string[]>([]);
+  const [notesById, setNotesById] = useState<Record<string, string>>({});
+
   const [isAdmin, setIsAdmin] = useState(false);
 
-  // Admin tools (upload / photo / delete) only via ?admin in the URL
   useEffect(() => {
     setIsAdmin(new URLSearchParams(window.location.search).has("admin"));
+    setFavoriteIds(loadFavorites());
+    setVisitedIds(loadVisited());
+    setNotesById(loadNotes());
   }, []);
+
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
 
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
@@ -70,6 +115,68 @@ export default function SpotExplorer({
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(null), 3200);
+  }
+
+  function handleRequestLocation() {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      showToast("이 브라우저에서는 위치 기능을 지원하지 않습니다.");
+      return;
+    }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const nextLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserLocation(nextLoc);
+        setSortByDistance(true);
+        setLocateRequestKey((k) => k + 1);
+        setIsLocating(false);
+        const distToView = haversineMeters(nextLoc, mapCenter);
+        if (distToView > 50_000) {
+          showToast("내 위치로 이동했습니다. 다른 도시를 볼 때는 지도 중심 기준으로 거리를 계산합니다.");
+        } else {
+          showToast("내 위치 기준으로 가까운 순 정렬했습니다.");
+        }
+      },
+      () => {
+        setIsLocating(false);
+        showToast("위치 권한이 거부되었습니다. 지도 중심 기준으로 가까운 순을 사용할 수 있습니다.");
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+    );
+  }
+
+  function toggleFavorite(spotId: string) {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(spotId)
+        ? prev.filter((id) => id !== spotId)
+        : [spotId, ...prev];
+      saveFavorites(next);
+      return next;
+    });
+  }
+
+  function toggleVisited(spotId: string) {
+    setVisitedIds((prev) => {
+      const next = prev.includes(spotId)
+        ? prev.filter((id) => id !== spotId)
+        : [spotId, ...prev];
+      saveVisited(next);
+      return next;
+    });
+  }
+
+  function handleSaveNote(spotId: string, text: string) {
+    const trimmed = text.trim();
+    setNotesById((prev) => {
+      const next = { ...prev };
+      if (trimmed) {
+        next[spotId] = trimmed;
+      } else {
+        delete next[spotId];
+      }
+      saveNotes(next);
+      return next;
+    });
   }
 
   const allSpotsById = useMemo(() => {
@@ -91,11 +198,26 @@ export default function SpotExplorer({
     [cityCounts]
   );
 
+  // Use user's real location when within 50km of current map view; otherwise fall back to map center
+  const isUserNearMap = useMemo(() => {
+    if (!userLocation) return false;
+    return haversineMeters(userLocation, mapCenter) <= 50_000;
+  }, [userLocation, mapCenter]);
+
+  const distanceOrigin = isUserNearMap && userLocation ? userLocation : mapCenter;
+
+  const activeTheme = useMemo(
+    () => THEME_CHIPS.find((t) => t.id === activeThemeId) ?? null,
+    [activeThemeId]
+  );
 
   const filteredSpots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return spots.filter((s) => {
       if (categoryFilter !== "all" && s.category !== categoryFilter) return false;
+      if (personalFilter === "favorites" && !favoriteSet.has(s.id)) return false;
+      if (personalFilter === "visited" && !visitedSet.has(s.id)) return false;
+      if (activeTheme && !activeTheme.match(s)) return false;
       if (q) {
         const hay = [
           s.title,
@@ -104,6 +226,7 @@ export default function SpotExplorer({
           s.country,
           s.district ?? "",
           s.address,
+          notesById[s.id] ?? "",
           ...s.summary,
           ...s.tags,
         ]
@@ -113,14 +236,39 @@ export default function SpotExplorer({
       }
       return true;
     });
-  }, [spots, categoryFilter, searchQuery]);
+  }, [
+    spots,
+    categoryFilter,
+    personalFilter,
+    favoriteSet,
+    visitedSet,
+    activeTheme,
+    searchQuery,
+    notesById,
+  ]);
 
-  // List follows the map: only spots inside the visible area (search ignores the area)
+  // List follows the map viewport (except when searching or viewing saved/visited list)
   const isSearching = searchQuery.trim().length > 0;
-  const listSpots = useMemo(() => {
-    if (isSearching || !mapBounds) return filteredSpots;
-    return filteredSpots.filter((s) => mapBounds.contains([s.lat, s.lng]));
-  }, [filteredSpots, mapBounds, isSearching]);
+  const ignoreBounds = isSearching || personalFilter !== "all";
+
+  const { listSpots, distanceById } = useMemo(() => {
+    const base =
+      ignoreBounds || !mapBounds
+        ? filteredSpots
+        : filteredSpots.filter((s) => mapBounds.contains([s.lat, s.lng]));
+
+    const distMap: Record<string, number> = {};
+    for (const s of base) {
+      distMap[s.id] = haversineMeters(distanceOrigin, { lat: s.lat, lng: s.lng });
+    }
+
+    const sorted =
+      sortByDistance || isUserNearMap
+        ? [...base].sort((a, b) => distMap[a.id] - distMap[b.id])
+        : base;
+
+    return { listSpots: sorted, distanceById: distMap };
+  }, [filteredSpots, mapBounds, ignoreBounds, distanceOrigin, sortByDistance, isUserNearMap]);
 
   const handleSelectSpotOnMap = useCallback((spot: Spot) => {
     setSelectedSpotId(spot.id);
@@ -130,6 +278,15 @@ export default function SpotExplorer({
   const activeCourse = activeCourseId
     ? courses.find((c) => c.id === activeCourseId) ?? null
     : null;
+
+  const selectedDistanceLabel = useMemo(() => {
+    if (!selectedSpot) return "";
+    const meters = haversineMeters(distanceOrigin, {
+      lat: selectedSpot.lat,
+      lng: selectedSpot.lng,
+    });
+    return formatDistance(meters);
+  }, [selectedSpot, distanceOrigin]);
 
   function toggleDraftCourseSpot(spotId: string) {
     setDraftCourseSpotIds((prev) =>
@@ -163,6 +320,7 @@ export default function SpotExplorer({
         setNewCourseTitle("");
         setSidebarTab("courses");
         setActiveCourseId(data.course.id);
+        setSheetSnap("peek");
         showToast(`"${data.course.title}" 코스가 저장되었습니다!`);
       }
     } finally {
@@ -192,14 +350,44 @@ export default function SpotExplorer({
       setSpots((prev) =>
         prev.map((s) => (s.id === spotId ? { ...s, imageUrl } : s))
       );
-      showToast(imageUrl ? "사진이 업데이트되었습니다." : "기본 에디토리얼 카드로 변경되었습니다.");
+      showToast(imageUrl ? "사진이 업데이트되었습니다." : "기본 카드로 변경되었습니다.");
     }
   }
+
+  // Mobile bottom sheet drag & tap handlers
+  function handleSheetTouchStart(e: React.TouchEvent) {
+    touchStartYRef.current = e.touches[0].clientY;
+  }
+
+  function handleSheetTouchEnd(e: React.TouchEvent) {
+    if (touchStartYRef.current === null) return;
+    const deltaY = e.changedTouches[0].clientY - touchStartYRef.current;
+    touchStartYRef.current = null;
+    if (Math.abs(deltaY) < 28) return;
+    if (deltaY < 0) {
+      // Swipe up
+      setSheetSnap((prev) => (prev === "peek" ? "half" : "full"));
+    } else {
+      // Swipe down
+      setSheetSnap((prev) => (prev === "full" ? "half" : "peek"));
+    }
+  }
+
+  function cycleSheetSnap() {
+    setSheetSnap((prev) => (prev === "peek" ? "half" : prev === "half" ? "full" : "peek"));
+  }
+
+  const mobileSheetHeightClass =
+    sheetSnap === "peek"
+      ? "h-[74px]"
+      : sheetSnap === "half"
+        ? "h-[52%]"
+        : "h-[88%]";
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
       {/* Top Header */}
-      <header className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3 sm:px-6">
+      <header className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 bg-white px-4 py-2.5 sm:px-6 sm:py-3">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff2442] via-rose-500 to-indigo-600 text-white shadow-sm">
             <Compass className="h-5 w-5" />
@@ -216,7 +404,7 @@ export default function SpotExplorer({
           </div>
         </div>
 
-        {/* Search */}
+        {/* City Dropdown + Search */}
         <div className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:min-w-[320px] md:min-w-[400px]">
           <select
             value={cityFilter}
@@ -239,8 +427,13 @@ export default function SpotExplorer({
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="장소, 동네, #태그, 메뉴 검색"
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (e.target.value.trim() && sheetSnap === "peek") {
+                  setSheetSnap("half");
+                }
+              }}
+              placeholder="장소, 동네, #태그, 메뉴, 내 메모 검색"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm outline-none transition focus:border-slate-900 focus:bg-white"
             />
             {searchQuery && (
@@ -255,31 +448,64 @@ export default function SpotExplorer({
           </div>
         </div>
 
-        {/* CTA */}
+        {/* Admin CTA */}
         {isAdmin && (
-        <div className="order-2 flex items-center gap-2 sm:order-3">
-          <button
-            type="button"
-            onClick={() => setIsIngestOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800 sm:px-4 sm:text-sm"
-          >
-            <Plus className="h-4 w-4" />
-            <span>정보 올리기</span>
-          </button>
-        </div>
+          <div className="order-2 flex items-center gap-2 sm:order-3">
+            <button
+              type="button"
+              onClick={() => setIsIngestOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800 sm:px-4 sm:text-sm"
+            >
+              <Plus className="h-4 w-4" />
+              <span>정보 올리기</span>
+            </button>
+          </div>
         )}
       </header>
 
-      {/* Main Split Workspace */}
+      {/* Main Split Workspace (Desktop) / Full-Screen Map + Draggable Bottom Sheet (Mobile) */}
       <div className="relative flex flex-1 overflow-hidden">
-        {/* Left Sidebar */}
+        {/* Desktop Sidebar / Mobile Bottom Sheet */}
         <aside
-          className={`${
-            mobileView === "list" ? "flex" : "hidden"
-          } z-10 h-full w-full shrink-0 flex-col border-r border-slate-200/80 bg-white md:flex md:w-[390px] lg:w-[420px]`}
+          className={`fixed inset-x-0 bottom-0 z-[450] flex flex-col rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-[height] duration-200 ease-out md:static md:z-10 md:h-full md:w-[395px] md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none lg:w-[425px] ${mobileSheetHeightClass}`}
         >
+          {/* Mobile Drag Handle Bar */}
+          <div
+            onTouchStart={handleSheetTouchStart}
+            onTouchEnd={handleSheetTouchEnd}
+            onClick={cycleSheetSnap}
+            className="flex shrink-0 cursor-pointer flex-col items-center border-b border-slate-100 px-4 pb-2.5 pt-2 md:hidden"
+          >
+            <div className="h-1.5 w-11 rounded-full bg-slate-300" />
+            <div className="mt-2 flex w-full items-center justify-between text-xs font-bold text-slate-800">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-rose-500" />
+                {sidebarTab === "spots"
+                  ? `스팟 ${listSpots.length}개${
+                      sortByDistance || isUserNearMap
+                        ? isUserNearMap
+                          ? " · 내 위치 가까운 순"
+                          : " · 가까운 순"
+                        : ""
+                    }`
+                  : `추천 코스 ${courses.length}개`}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                {sheetSnap === "full" ? (
+                  <>
+                    지도 보기 <ChevronDown className="h-3.5 w-3.5" />
+                  </>
+                ) : (
+                  <>
+                    목록 펼치기 <ChevronUp className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+
           {/* Mode Tabs */}
-          <div className="grid grid-cols-2 gap-1.5 border-b border-slate-100 p-3">
+          <div className="grid shrink-0 grid-cols-2 gap-1.5 border-b border-slate-100 p-3">
             <button
               type="button"
               onClick={() => {
@@ -311,9 +537,10 @@ export default function SpotExplorer({
 
           {sidebarTab === "spots" ? (
             <>
-              {/* Category Filter Pills */}
-              <div className="space-y-2 border-b border-slate-100 px-3 py-2.5">
-                <div className="flex flex-wrap gap-1.5">
+              {/* Category, Personal (Heart/Visited), Distance Sort & Theme Chips */}
+              <div className="shrink-0 space-y-2 border-b border-slate-100 px-3 py-2.5">
+                {/* Row 1: Category Pills */}
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setCategoryFilter("all")}
@@ -345,10 +572,97 @@ export default function SpotExplorer({
                   })}
                 </div>
 
+                {/* Row 2: Favorites, Visited, and Distance Sort */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPersonalFilter((p) => (p === "favorites" ? "all" : "favorites"))
+                    }
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                      personalFilter === "favorites"
+                        ? "border-rose-600 bg-rose-600 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Heart
+                      className={`h-3 w-3 ${
+                        personalFilter === "favorites" ? "fill-current" : "text-rose-500"
+                      }`}
+                    />
+                    찜한 곳 {favoriteIds.length > 0 && `(${favoriteIds.length})`}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPersonalFilter((p) => (p === "visited" ? "all" : "visited"))
+                    }
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                      personalFilter === "visited"
+                        ? "border-emerald-600 bg-emerald-600 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <CheckCircle2
+                      className={`h-3 w-3 ${
+                        personalFilter === "visited" ? "text-white" : "text-emerald-600"
+                      }`}
+                    />
+                    가본 곳 {visitedIds.length > 0 && `(${visitedIds.length})`}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSortByDistance((v) => !v)}
+                    className={`ml-auto inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                      sortByDistance || isUserNearMap
+                        ? "border-blue-600 bg-blue-50 text-blue-700"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <ArrowUpDown className="h-3 w-3" />
+                    {isUserNearMap ? "내 위치 가까운 순" : "가까운 순"}
+                  </button>
+                </div>
+
+                {/* Row 3: Theme & Budget Quick Filter Chips */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {THEME_CHIPS.map((chip) => {
+                    const active = activeThemeId === chip.id;
+                    return (
+                      <button
+                        key={chip.id}
+                        type="button"
+                        onClick={() =>
+                          setActiveThemeId((prev) => (prev === chip.id ? null : chip.id))
+                        }
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                          active
+                            ? "bg-slate-900 text-white"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                        }`}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <p className="text-[11px] font-medium text-slate-500">
-                  {isSearching
-                    ? `검색 결과 ${listSpots.length}개`
-                    : `지도에 보이는 스팟 ${listSpots.length}개 · 지도를 움직이면 목록이 바뀝니다`}
+                  {personalFilter === "favorites"
+                    ? `찜한 스팟 ${listSpots.length}개`
+                    : personalFilter === "visited"
+                      ? `다녀온 스팟 ${listSpots.length}개`
+                      : isSearching
+                        ? `검색 결과 ${listSpots.length}개`
+                        : `지도 영역 스팟 ${listSpots.length}개${
+                            sortByDistance || isUserNearMap
+                              ? isUserNearMap
+                                ? " · 내 위치 기준 거리순"
+                                : " · 지도 중심 기준 거리순"
+                              : " · 지도를 움직이면 목록이 바뀝니다"
+                          }`}
                 </p>
               </div>
 
@@ -358,12 +672,20 @@ export default function SpotExplorer({
                   <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-12 text-center">
                     <Sparkles className="h-8 w-8 text-slate-300" />
                     <p className="mt-2 text-sm font-semibold text-slate-700">
-                      {isSearching ? "검색 결과가 없습니다" : "이 지도 영역에는 스팟이 없습니다"}
+                      {personalFilter === "favorites"
+                        ? "아직 찜한 스팟이 없습니다"
+                        : personalFilter === "visited"
+                          ? "아직 체크한 방문 스팟이 없습니다"
+                          : isSearching || activeTheme
+                            ? "조건에 맞는 스팟이 없습니다"
+                            : "이 지도 영역에는 스팟이 없습니다"}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {isSearching
-                        ? "다른 검색어를 입력해 보세요."
-                        : "지도를 이동하거나 축소해 보세요."}
+                      {personalFilter === "favorites"
+                        ? "마음에 드는 스팟의 하트(♡)를 눌러 모아보세요."
+                        : personalFilter === "visited"
+                          ? "상세 화면에서 '가본 곳'을 체크해 기록해 보세요."
+                          : "필터를 해제하거나 지도를 이동·축소해 보세요."}
                     </p>
                   </div>
                 ) : (
@@ -371,13 +693,20 @@ export default function SpotExplorer({
                     const cat = CATEGORY_META[spot.category];
                     const isSelected = selectedSpotId === spot.id;
                     const inDraft = draftCourseSpotIds.includes(spot.id);
+                    const isFav = favoriteSet.has(spot.id);
+                    const isVis = visitedSet.has(spot.id);
+                    const hasNote = Boolean(notesById[spot.id]);
+                    const distText =
+                      sortByDistance || isUserNearMap
+                        ? formatDistance(distanceById[spot.id] ?? Infinity)
+                        : "";
 
                     return (
                       <article
                         key={spot.id}
                         onClick={() => {
                           setSelectedSpotId(spot.id);
-                          setMobileView("map");
+                          setSheetSnap("peek");
                         }}
                         className={`group cursor-pointer overflow-hidden rounded-2xl border bg-white transition ${
                           isSelected
@@ -392,21 +721,53 @@ export default function SpotExplorer({
                                 src={spot.imageUrl}
                                 alt={spot.title}
                                 loading="lazy"
-                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                className={`h-full w-full object-cover transition duration-300 group-hover:scale-105 ${
+                                  isVis ? "opacity-80" : ""
+                                }`}
                               />
                             ) : (
                               <CategoryPlaceholder category={spot.category} />
+                            )}
+
+                            {/* Quick Heart Button */}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFavorite(spot.id);
+                              }}
+                              aria-label={isFav ? "찜 해제" : "찜하기"}
+                              className={`absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full shadow-xs backdrop-blur-xs transition ${
+                                isFav
+                                  ? "bg-rose-600 text-white"
+                                  : "bg-white/85 text-slate-600 hover:bg-white"
+                              }`}
+                            >
+                              <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-current" : ""}`} />
+                            </button>
+
+                            {isVis && (
+                              <span className="absolute bottom-1.5 left-1.5 rounded-md bg-emerald-600/95 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                                ✓ 다녀옴
+                              </span>
                             )}
                           </div>
 
                           <div className="flex min-w-0 flex-1 flex-col justify-between">
                             <div>
                               <div className="flex items-center justify-between gap-2">
-                                <span
-                                  className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${cat.badgeClass}`}
-                                >
-                                  {cat.emoji} {cat.label}
-                                </span>
+                                <div className="flex items-center gap-1">
+                                  <span
+                                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${cat.badgeClass}`}
+                                  >
+                                    {cat.emoji} {cat.label}
+                                  </span>
+                                  {distText && (
+                                    <span className="rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">
+                                      {distText}
+                                    </span>
+                                  )}
+                                </div>
                                 <span className="truncate text-[11px] font-medium text-slate-400">
                                   {spot.city}
                                   {spot.district ? ` · ${spot.district}` : ""}
@@ -421,7 +782,15 @@ export default function SpotExplorer({
                             </div>
 
                             <div className="mt-2 flex items-center justify-between gap-2">
-                              <div className="flex gap-1 overflow-hidden">
+                              <div className="flex items-center gap-1 overflow-hidden">
+                                {hasNote && (
+                                  <span
+                                    title={notesById[spot.id]}
+                                    className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800"
+                                  >
+                                    <NotebookPen className="h-2.5 w-2.5" /> 메모
+                                  </span>
+                                )}
                                 {spot.tags.slice(0, 2).map((tag) => (
                                   <span
                                     key={tag}
@@ -464,7 +833,7 @@ export default function SpotExplorer({
 
               {/* Draft Custom Course Builder Bar */}
               {draftCourseSpotIds.length > 0 && (
-                <div className="border-t border-slate-200 bg-slate-900 p-3 text-white">
+                <div className="shrink-0 border-t border-slate-200 bg-slate-900 p-3 text-white">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold">
                       내 코스 담기 ({draftCourseSpotIds.length}개 선택)
@@ -482,7 +851,7 @@ export default function SpotExplorer({
                       type="text"
                       value={newCourseTitle}
                       onChange={(e) => setNewCourseTitle(e.target.value)}
-                      placeholder="코스 이름 (예: 도쿄 1일 뷰티 코스)"
+                      placeholder="코스 이름 (예: 런던 1일 뷰티 코스)"
                       className="min-w-0 flex-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs text-white placeholder:text-slate-400 outline-none focus:bg-white/15"
                     />
                     <button
@@ -516,7 +885,7 @@ export default function SpotExplorer({
                     key={course.id}
                     onClick={() => {
                       setActiveCourseId(isActive ? null : course.id);
-                      setMobileView("map");
+                      setSheetSnap("peek");
                     }}
                     className={`cursor-pointer rounded-2xl border p-4 transition ${
                       isActive
@@ -560,6 +929,7 @@ export default function SpotExplorer({
                             e.stopPropagation();
                             setActiveCourseId(course.id);
                             setSelectedSpotId(sp.id);
+                            setSheetSnap("peek");
                           }}
                           className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
                             isActive
@@ -590,12 +960,8 @@ export default function SpotExplorer({
           )}
         </aside>
 
-        {/* Right Interactive Map */}
-        <main
-          className={`${
-            mobileView === "map" ? "block" : "hidden"
-          } relative flex-1 md:block`}
-        >
+        {/* Right Interactive Map (Always full-screen on mobile behind bottom sheet) */}
+        <main className="relative flex-1">
           <MapView
             spots={filteredSpots}
             selectedSpotId={selectedSpotId}
@@ -604,11 +970,18 @@ export default function SpotExplorer({
             focusCity={cityFilter}
             onSelectSpot={handleSelectSpotOnMap}
             onBoundsChange={setMapBounds}
+            onCenterChange={setMapCenter}
+            userLocation={userLocation}
+            locateRequestKey={locateRequestKey}
+            isLocating={isLocating}
+            onRequestLocation={handleRequestLocation}
+            favoriteIds={favoriteSet}
+            visitedIds={visitedSet}
           />
 
           {/* Active Course Banner on Map */}
           {activeCourse && (
-            <div className="absolute bottom-5 left-1/2 z-[400] flex w-[92%] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-slate-900/95 px-4 py-3 text-white shadow-xl backdrop-blur">
+            <div className="absolute bottom-24 left-1/2 z-[400] flex w-[92%] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl bg-slate-900/95 px-4 py-3 text-white shadow-xl backdrop-blur md:bottom-5">
               <div className="min-w-0">
                 <p className="text-[11px] font-bold text-rose-300">
                   코스 경로 표시 중 · {activeCourse.spotIds.length}개 스팟
@@ -625,33 +998,21 @@ export default function SpotExplorer({
             </div>
           )}
         </main>
-
-        {/* Mobile Floating Toggle (Map <-> List) */}
-        <div className="fixed bottom-5 right-4 z-[450] md:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileView(mobileView === "map" ? "list" : "map")}
-            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-lg"
-          >
-            {mobileView === "map" ? (
-              <>
-                <List className="h-4 w-4" /> 목록 보기
-              </>
-            ) : (
-              <>
-                <MapIcon className="h-4 w-4" /> 지도 보기
-              </>
-            )}
-          </button>
-        </div>
       </div>
 
       {/* Spot Detail Drawer */}
       <SpotDetailModal
         spot={selectedSpot}
         isInDraftCourse={selectedSpot ? draftCourseSpotIds.includes(selectedSpot.id) : false}
+        isFavorite={selectedSpot ? favoriteSet.has(selectedSpot.id) : false}
+        isVisited={selectedSpot ? visitedSet.has(selectedSpot.id) : false}
+        note={selectedSpot ? notesById[selectedSpot.id] ?? "" : ""}
+        distanceLabel={selectedDistanceLabel}
         onClose={() => setSelectedSpotId(null)}
         onToggleDraftCourse={toggleDraftCourseSpot}
+        onToggleFavorite={toggleFavorite}
+        onToggleVisited={toggleVisited}
+        onSaveNote={handleSaveNote}
         onDeleteSpot={isAdmin ? handleDeleteSpot : undefined}
         onUpdateSpotImage={isAdmin ? handleUpdateSpotImage : undefined}
       />
