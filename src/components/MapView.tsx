@@ -13,58 +13,10 @@ import {
   MAP_STYLE_LABELS,
   type MapStyle,
 } from "@/lib/nookMapStyle";
+import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
-
-/**
- * Hand-crafted cute Animal Crossing illustrated house / cafe / tower SVGs
- * matching the rounded-roof pastel village aesthetic.
- */
-function getNookHouseSvg(
-  category: Spot["category"],
-  isVisited: boolean,
-  size: number
-): string {
-  if (category === "travel" && !isVisited) {
-    // Cute Big Ben / Golden Landmark Mini-Tower
-    const w = Math.round(size * 0.82);
-    const h = Math.round(size * 1.12);
-    return `<svg width="${w}" height="${h}" viewBox="0 0 28 38" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="14" cy="35" rx="10" ry="3" fill="rgba(92,69,50,0.22)"/>
-      <rect x="6" y="12" width="16" height="22" rx="3" fill="#f5d78c" stroke="#5c4532" stroke-width="2"/>
-      <path d="M4 13 L14 2 L24 13 Z" fill="#475569" stroke="#5c4532" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="14" cy="19" r="4.6" fill="#fffdf4" stroke="#b45309" stroke-width="1.6"/>
-      <line x1="14" y1="19" x2="14" y2="16.5" stroke="#5c4532" stroke-width="1.4" stroke-linecap="round"/>
-      <line x1="14" y1="19" x2="16.2" y2="19" stroke="#5c4532" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M11 34 V28 A3 3 0 0 1 17 28 V34 Z" fill="#8d5b38"/>
-    </svg>`;
-  }
-
-  const roof = isVisited
-    ? "#34d399"
-    : category === "beauty"
-      ? "#f472b6"
-      : "#fb923c";
-  const wall = isVisited
-    ? "#ecfdf5"
-    : category === "beauty"
-      ? "#fff8f2"
-      : "#fef9e7";
-  const w = Math.round(size * 1.08);
-  const h = Math.round(size * 1.02);
-
-  return `<svg width="${w}" height="${h}" viewBox="0 0 36 34" xmlns="http://www.w3.org/2000/svg">
-    <ellipse cx="18" cy="31" rx="13" ry="3" fill="rgba(92,69,50,0.22)"/>
-    <rect x="23" y="4" width="4.5" height="8" rx="1.5" fill="#c9866b" stroke="#5c4532" stroke-width="1.6"/>
-    <rect x="6" y="13" width="24" height="17" rx="4" fill="${wall}" stroke="#5c4532" stroke-width="2"/>
-    <path d="M3 15 Q18 1 33 15 Z" fill="${roof}" stroke="#5c4532" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M15 30 V22 A3 3 0 0 1 21 22 V30 Z" fill="#8d5b38"/>
-    <rect x="9" y="18" width="4.5" height="4.5" rx="1.2" fill="#93c5fd" stroke="#fffdf4" stroke-width="1.2"/>
-    <rect x="22.5" y="18" width="4.5" height="4.5" rx="1.2" fill="#93c5fd" stroke="#fffdf4" stroke-width="1.2"/>
-    ${isVisited ? `<circle cx="18" cy="10" r="3.6" fill="#fffdf4"/><path d="M16.4 10 L17.6 11.2 L19.8 8.8" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
-  </svg>`;
-}
 
 interface MapViewProps {
   spots: Spot[];
@@ -112,7 +64,7 @@ export default function MapView({
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
-  const [is25d, setIs25d] = useState<boolean>(true);
+  const [is25d, setIs25d] = useState<boolean>(false);
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
   const [mapZoom, setMapZoom] = useState<number>(12);
@@ -149,9 +101,9 @@ export default function MapView({
         style: initialStyle,
         center: [-0.1276, 51.5074],
         zoom: 13,
-        pitch: 46,
-        bearing: -10,
-        maxPitch: 60,
+        pitch: 0,
+        bearing: 0,
+        maxPitch: 55,
         pitchWithRotate: true,
         dragRotate: true,
       });
@@ -393,18 +345,28 @@ export default function MapView({
       );
 
       if (isNook && !orderNum) {
-        const houseEl = document.createElement("div");
-        houseEl.className = `nook-house-pin ${isSelected ? "active" : ""}`;
-        houseEl.innerHTML = getNookHouseSvg(spot.category, isVisited, size);
+        const spriteKey = getLondonSpriteKey(spot);
+        const spriteMeta = LONDON_SPRITE_META[spriteKey];
+        const baseW = isSelected ? 74 : mapZoom >= 17 ? 62 : mapZoom >= 15 ? 54 : 46;
+        const imgW = Math.round(baseW * spriteMeta.widthScale);
+
+        const pinEl = document.createElement("div");
+        pinEl.className = `atlas-sprite-pin ${isSelected ? "active" : ""}`;
+        pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="atlas-sprite-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.82;" : ""}" />`;
+
+        // Tiny subtle category accent dot at bottom-right of diamond base
+        const dot = document.createElement("span");
+        dot.style.cssText = `position:absolute;bottom:2px;right:2px;width:11px;height:11px;border-radius:9999px;background:${isVisited ? "#16a34a" : meta.color};border:2px solid #faf6eb;box-shadow:0 1px 3px rgba(0,0,0,0.28);`;
+        pinEl.appendChild(dot);
 
         if (isFav) {
           const fav = document.createElement("span");
           fav.style.cssText =
-            "position:absolute;top:-2px;right:-2px;width:15px;height:15px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffdf4;";
+            "position:absolute;top:0px;right:0px;width:16px;height:16px;border-radius:9999px;background:#e11d48;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;border:1.5px solid #faf6eb;box-shadow:0 1px 4px rgba(0,0,0,0.25);";
           fav.textContent = "♥";
-          houseEl.appendChild(fav);
+          pinEl.appendChild(fav);
         }
-        wrapper.appendChild(houseEl);
+        wrapper.appendChild(pinEl);
       } else {
         const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
         const bg = orderNum
@@ -527,15 +489,22 @@ export default function MapView({
         wrapper.style.zIndex = "200";
 
         if (isNook) {
-          // Cute Animal Crossing cream-pill village cluster badge
-          const pill = document.createElement("div");
-          pill.className = "nook-village-cluster";
+          // Illustrated London building cluster with parchment district/count badge
+          const repKey = getLondonSpriteKey(cluster.spots[0]);
+          const repMeta = LONDON_SPRITE_META[repKey];
           const topDistrict =
             mapZoom <= 6
               ? cluster.spots[0].city
               : (cluster.spots[0].district || cluster.spots[0].city).split("·")[0].trim();
-          pill.innerHTML = `<span>🏡</span><span>${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>`;
-          wrapper.appendChild(pill);
+          const clusterW = count >= 30 ? 58 : count >= 10 ? 50 : 44;
+
+          const cEl = document.createElement("div");
+          cEl.className = "atlas-cluster-pin";
+          cEl.innerHTML = `
+            <img src="${repMeta.src}" alt="" class="atlas-sprite-img" style="width:${clusterW}px;height:auto;" />
+            <span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>
+          `;
+          wrapper.appendChild(cEl);
         } else {
           const size = count >= 50 ? 44 : count >= 15 ? 38 : 34;
           const bg = count >= 30 ? "#e11d48" : count >= 10 ? "#0f172a" : "#334155";
@@ -639,7 +608,7 @@ export default function MapView({
   return (
     <div
       className={`relative h-full w-full ${
-        isNook ? "nook-map-mode bg-[#6ad3d8]" : "standard-map-mode bg-slate-100"
+        isNook ? "nook-map-mode bg-[#e8ede2]" : "standard-map-mode bg-slate-100"
       }`}
     >
       <div ref={containerRef} className="h-full w-full" />

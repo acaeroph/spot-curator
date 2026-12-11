@@ -3,24 +3,22 @@ import type { StyleSpecification } from "maplibre-gl";
 export type MapStyle = "nook" | "esri" | "osm" | "satellite";
 
 export const MAP_STYLE_LABELS: Record<MapStyle, string> = {
-  nook: "동숲 맵",
+  nook: "일러스트",
   esri: "다국어",
   osm: "기본",
   satellite: "위성",
 };
 
-let cachedNookStyle: StyleSpecification | null = null;
+let cachedAtlasStyle: StyleSpecification | null = null;
 
 /**
- * Transforms OpenFreeMap's keyless Liberty vector style into a seamless
- * global Animal Crossing illustrated world map:
- * - Lush green continents & islands (#8fdc65)
- * - Turquoise-mint ocean & rivers (#6ad3d8) with warm sandy beach coastlines (#f7e3a8)
- * - Soft cream island paths (#fff8e6)
- * - Rigid gray building polygons & generic OSM shop clutter hidden
+ * Transforms OpenFreeMap's keyless Liberty vector style into a calm, warm
+ * European watercolor-and-ink illustrated atlas palette (#e8ede2 sage land,
+ * #c4d8b2 botanical parks, #9ec7d1 Thames slate-aqua, #faf6eb ivory streets)
+ * designed specifically to showcase isometric watercolor building sprites.
  */
 export async function getNookMapStyle(): Promise<StyleSpecification> {
-  if (cachedNookStyle) return cachedNookStyle;
+  if (cachedAtlasStyle) return cachedAtlasStyle;
 
   const res = await fetch("https://tiles.openfreemap.org/styles/liberty");
   if (!res.ok) {
@@ -45,40 +43,40 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
     const paint = { ...(layer.paint as Record<string, unknown> | undefined) };
 
     if (layer.type === "background") {
-      paint["background-color"] = "#8fdc65";
+      paint["background-color"] = "#e8ede2";
     } else if (layer.type === "fill") {
       if (id === "water") {
-        paint["fill-color"] = "#6ad3d8";
+        paint["fill-color"] = "#9ec7d1";
       } else if (
         id === "park" ||
         id === "landcover_grass" ||
         id === "landuse_pitch" ||
         id === "landuse_track"
       ) {
-        paint["fill-color"] = "#73cc58";
+        paint["fill-color"] = "#c4d8b2";
         if ("fill-outline-color" in paint) {
-          paint["fill-outline-color"] = "#5eb846";
+          paint["fill-outline-color"] = "#9cb887";
         }
       } else if (id === "landcover_wood") {
-        paint["fill-color"] = "#5cb84c";
+        paint["fill-color"] = "#aec998";
       } else if (id === "landuse_cemetery") {
-        paint["fill-color"] = "#7fd164";
+        paint["fill-color"] = "#cddcbc";
       } else if (id === "landcover_sand") {
-        paint["fill-color"] = "#f7e3a8";
+        paint["fill-color"] = "#e8dcb8";
       } else if (id === "landuse_residential") {
-        paint["fill-color"] = "#a3e278";
+        paint["fill-color"] = "#edf0e5";
       } else if (id === "landuse_school" || id === "landuse_hospital") {
-        paint["fill-color"] = "#cdeba0";
+        paint["fill-color"] = "#efe7d8";
       } else if (id === "aeroway_fill") {
-        paint["fill-color"] = "#dff0b8";
+        paint["fill-color"] = "#e5e3d6";
       }
     } else if (layer.type === "line") {
       if (id.startsWith("waterway")) {
-        paint["line-color"] = "#6ad3d8";
+        paint["line-color"] = "#9ec7d1";
       } else if (id === "park_outline") {
-        paint["line-color"] = "#5eb846";
+        paint["line-color"] = "#9cb887";
       } else if (id.includes("rail")) {
-        paint["line-color"] = "#c2b086";
+        paint["line-color"] = "#bfb4a0";
       } else if (id.includes("casing")) {
         if (
           id.includes("motorway") ||
@@ -87,59 +85,59 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
           id.includes("secondary") ||
           id.includes("link")
         ) {
-          paint["line-color"] = "#d4b378";
+          paint["line-color"] = "#cbb898";
         } else {
-          paint["line-color"] = "#d8c494";
+          paint["line-color"] = "#d4cbb8";
         }
       } else if (id.includes("motorway")) {
-        paint["line-color"] = "#fce3a0";
+        paint["line-color"] = "#e6ca99";
       } else if (
         id.includes("trunk") ||
         id.includes("primary") ||
         id.includes("secondary") ||
         id.includes("link")
       ) {
-        paint["line-color"] = "#fef0bd";
+        paint["line-color"] = "#efe0be";
       } else if (
         id.includes("minor") ||
         id.includes("street") ||
         id.includes("service") ||
         id.includes("pedestrian")
       ) {
-        paint["line-color"] = "#fff8e6";
+        paint["line-color"] = "#faf6eb";
       } else if (id.startsWith("boundary")) {
-        paint["line-color"] = "rgba(92, 69, 50, 0.25)";
+        paint["line-color"] = "rgba(92, 74, 56, 0.25)";
       }
     } else if (layer.type === "symbol") {
       if (id.includes("water")) {
-        paint["text-color"] = "#247d82";
-        paint["text-halo-color"] = "#e8fbfc";
-        paint["text-halo-width"] = 1.8;
-      } else if (id === "poi_transit") {
-        paint["text-color"] = "#3b768f";
-        paint["text-halo-color"] = "#fffdf4";
+        paint["text-color"] = "#456e78";
+        paint["text-halo-color"] = "#eef6f8";
         paint["text-halo-width"] = 1.6;
+      } else if (id === "poi_transit") {
+        paint["text-color"] = "#4e6d7d";
+        paint["text-halo-color"] = "#f7f3e8";
+        paint["text-halo-width"] = 1.5;
       } else {
-        paint["text-color"] = "#5c4532";
-        paint["text-halo-color"] = "#fffdf4";
-        paint["text-halo-width"] = 2;
+        paint["text-color"] = "#4a3b2c";
+        paint["text-halo-color"] = "#f7f3e8";
+        paint["text-halo-width"] = 1.8;
       }
     }
 
-    // Add warm Animal Crossing sandy beach border right behind water fill!
+    // Subtle warm limestone embankment along river & coastlines
     if (id === "water" && layer.type === "fill" && "source" in layer) {
       const waterSource = layer.source;
       const waterSourceLayer =
         "source-layer" in layer ? (layer["source-layer"] as string) : "water";
       layers.push({
-        id: "nook-coast-sand",
+        id: "atlas-water-bank",
         type: "line",
         source: waterSource,
         "source-layer": waterSourceLayer,
         paint: {
-          "line-color": "#f7e3a8",
-          "line-width": ["interpolate", ["linear"], ["zoom"], 2, 4, 8, 8, 14, 10],
-          "line-opacity": 0.95,
+          "line-color": "#dfd3bc",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 2, 2.5, 10, 4.5, 15, 6],
+          "line-opacity": 0.9,
         },
       } as StyleSpecification["layers"][number]);
     }
@@ -148,31 +146,13 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
       ...layer,
       paint,
     } as StyleSpecification["layers"][number]);
-
-    // Add soft sparkling aqua foam edge right on top of water fill
-    if (id === "water" && layer.type === "fill" && "source" in layer) {
-      const waterSource = layer.source;
-      const waterSourceLayer =
-        "source-layer" in layer ? (layer["source-layer"] as string) : "water";
-      layers.push({
-        id: "nook-coast-foam",
-        type: "line",
-        source: waterSource,
-        "source-layer": waterSourceLayer,
-        paint: {
-          "line-color": "#c7f5f7",
-          "line-width": ["interpolate", ["linear"], ["zoom"], 2, 1.2, 10, 2.2, 15, 2.6],
-          "line-opacity": 0.8,
-        },
-      } as StyleSpecification["layers"][number]);
-    }
   }
 
-  cachedNookStyle = {
+  cachedAtlasStyle = {
     ...raw,
     layers,
   };
-  return cachedNookStyle;
+  return cachedAtlasStyle;
 }
 
 export function getRasterMapStyle(
