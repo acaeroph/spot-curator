@@ -62,3 +62,78 @@ body {
   border: 3px solid #ffffff;
   box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25), 0 4px 12px rgba(15, 23, 42, 0.3);
 }
+
+/* =========================================================
+   2D Pixel-Art (Dot) Map Mode
+   ========================================================= */
+.pixel-map-mode .leaflet-tile,
+.pixel-map-mode canvas.leaflet-tile {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.pixel-map-mode .leaflet-control-zoom {
+  border: 2px solid #1e1b2e !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 #1e1b2e !important;
+  overflow: hidden;
+}
+
+.pixel-map-mode .leaflet-control-zoom a {
+  border-radius: 0 !important;
+  background: #fff9e6 !important;
+  color: #1e1b2e !important;
+  font-weight: 900 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  border-bottom: 2px solid #1e1b2e !important;
+}
+
+.pixel-map-mode .leaflet-control-zoom a:last-child {
+  border-bottom: none !important;
+}
+
+.pixel-map-mode .leaflet-control-zoom a:hover {
+  background: #fde68a !important;
+}
+
+.pixel-map-mode .leaflet-tooltip.spot-tooltip {
+  background: #1e1b2e;
+  color: #fff9e6;
+  border: 2px solid #fbbf24;
+  border-radius: 0;
+  box-shadow: 3px 3px 0 rgba(30, 27, 46, 0.85);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.pixel-map-mode .leaflet-tooltip.spot-tooltip::before {
+  border-top-color: #fbbf24;
+}
+
+.pixel-pin-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 900;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  border: 2px solid #1e1b2e;
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 #1e1b2e, inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.22);
+  image-rendering: pixelated;
+  transition: transform 0.1s steps(2);
+}
+
+.pixel-pin-marker:hover,
+.pixel-pin-marker.active {
+  transform: translate(-1px, -3px) scale(1.16);
+  box-shadow: 4px 5px 0 #1e1b2e, inset 2px 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.pixel-user-dot {
+  width: 16px;
+  height: 16px;
+  background: #38bdf8;
+  border: 2px solid #1e1b2e;
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 #1e1b2e, inset 2px 2px 0 #e0f2fe;
+}

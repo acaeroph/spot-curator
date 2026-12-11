@@ -7,22 +7,28 @@ import type { Course, Spot } from "@/types";
 import type { LatLngPoint } from "@/lib/geo";
 import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
 
-type MapStyle = "osm" | "esri" | "satellite";
+type MapStyle = "pixel" | "esri" | "osm" | "satellite";
 
 const TILE_PROVIDERS: Record<
   MapStyle,
   { label: string; url: string; attribution: string; maxZoom: number }
 > = {
-  osm: {
-    label: "기본 지도",
+  pixel: {
+    label: "도트 맵",
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
   },
   esri: {
-    label: "다국어 지도",
+    label: "다국어",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     attribution: "Tiles &copy; Esri",
+    maxZoom: 19,
+  },
+  osm: {
+    label: "기본",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
   },
   satellite: {
@@ -32,6 +38,154 @@ const TILE_PROVIDERS: Record<
     maxZoom: 18,
   },
 };
+
+// 16-bit Stardew / Pokemon GBA-inspired pixel-art map palette [R, G, B]
+const PIXEL_PALETTE: [number, number, number][] = [
+  [74, 168, 240],  // Thames / water blue
+  [120, 200, 255], // shallow water
+  [92, 184, 78],   // lush park green
+  [146, 212, 92],  // bright meadow green
+  [68, 138, 62],   // deep tree green
+  [255, 248, 224], // cream main road
+  [255, 214, 102], // golden avenue
+  [250, 168, 86],  // highway orange
+  [234, 221, 198], // light city block
+  [212, 194, 166], // warm stone building
+  [184, 162, 136], // darker block / roof
+  [242, 190, 196], // soft plaza / pink-beige
+  [120, 114, 128], // rail / medium ink
+  [54, 48, 68],    // dark pixel outline / label ink
+];
+
+function quantizePixelRgb(r: number, g: number, b: number): [number, number, number] {
+  // Boost saturation slightly so OSM pastel tiles pop like 16-bit pixel art
+  const avg = (r + g + b) / 3;
+  const sr = Math.min(255, Math.max(0, avg + (r - avg) * 1.45));
+  const sg = Math.min(255, Math.max(0, avg + (g - avg) * 1.45));
+  const sb = Math.min(255, Math.max(0, avg + (b - avg) * 1.45));
+
+  let best = PIXEL_PALETTE[0];
+  let bestDist = Infinity;
+  for (let i = 0; i < PIXEL_PALETTE.length; i++) {
+    const p = PIXEL_PALETTE[i];
+    const dr = sr - p[0];
+    const dg = sg - p[1];
+    const db = sb - p[2];
+    const d = dr * dr + dg * dg + db * db;
+    if (d < bestDist) {
+      bestDist = d;
+      best = p;
+    }
+  }
+  return best;
+}
+
+function createPixelTileLayer(): L.GridLayer {
+  const PixelGrid = L.GridLayer.extend({
+    createTile(coords: L.Coords, done: L.DoneCallback) {
+      const tile = document.createElement("canvas");
+      const size = this.getTileSize();
+      tile.width = size.x;
+      tile.height = size.y;
+      tile.style.imageRendering = "pixelated";
+
+      const ctx = tile.getContext("2d");
+      if (!ctx) {
+        done(undefined, tile);
+        return tile;
+      }
+
+      // Soft warm cream base while loading
+      ctx.fillStyle = "#eadcc6";
+      ctx.fillRect(0, 0, size.x, size.y);
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          // Downsample 256x256 -> 64x64 (4x4 chunky pixel blocks)
+          const grid = 64;
+          const off = document.createElement("canvas");
+          off.width = grid;
+          off.height = grid;
+          const octx = off.getContext("2d");
+          if (octx) {
+            octx.imageSmoothingEnabled = false;
+            octx.drawImage(img, 0, 0, grid, grid);
+            const imgData = octx.getImageData(0, 0, grid, grid);
+            const data = imgData.data;
+            for (let i = 0; i < data.length; i += 4) {
+              const [qr, qg, qb] = quantizePixelRgb(data[i], data[i + 1], data[i + 2]);
+              data[i] = qr;
+              data[i + 1] = qg;
+              data[i + 2] = qb;
+            }
+            octx.putImageData(imgData, 0, 0);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(off, 0, 0, size.x, size.y);
+          }
+        } catch {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, 0, 0, size.x, size.y);
+        }
+        done(undefined, tile);
+      };
+      img.onerror = () => {
+        done(undefined, tile);
+      };
+      img.src = `https://tile.openstreetmap.org/${coords.z}/${coords.x}/${coords.y}.png`;
+      return tile;
+    },
+  });
+
+  const layer = new (PixelGrid as unknown as new (opts: L.GridLayerOptions) => L.GridLayer)({
+    attribution: TILE_PROVIDERS.pixel.attribution,
+    maxZoom: TILE_PROVIDERS.pixel.maxZoom,
+  });
+  return layer;
+}
+
+// Hand-crafted 12x12 SVG pixel-art sprites (crispEdges) for 2D Dot Map mode
+function getPixelSpriteSvg(category: Spot["category"], isVisited: boolean): string {
+  if (isVisited) {
+    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="6" width="2" height="2" fill="#fff"/>
+      <rect x="4" y="8" width="2" height="2" fill="#fff"/>
+      <rect x="6" y="6" width="2" height="2" fill="#fff"/>
+      <rect x="8" y="4" width="2" height="2" fill="#fff"/>
+      <rect x="9" y="2" width="2" height="2" fill="#fff"/>
+    </svg>`;
+  }
+  if (category === "beauty") {
+    // Pixel perfume / potion bottle
+    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="1" width="4" height="2" fill="#fde047"/>
+      <rect x="5" y="3" width="2" height="1" fill="#fff"/>
+      <rect x="3" y="4" width="6" height="6" fill="#fff"/>
+      <rect x="4" y="5" width="4" height="4" fill="#fda4af"/>
+      <rect x="4" y="5" width="1" height="2" fill="#fff"/>
+    </svg>`;
+  }
+  if (category === "food") {
+    // Pixel burger / pastry
+    return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="2" width="6" height="2" fill="#fde68a"/>
+      <rect x="2" y="4" width="8" height="1" fill="#f59e0b"/>
+      <rect x="2" y="5" width="8" height="1" fill="#4ade80"/>
+      <rect x="2" y="6" width="8" height="2" fill="#7c2d12"/>
+      <rect x="3" y="8" width="6" height="2" fill="#fde68a"/>
+    </svg>`;
+  }
+  // Travel: pixel landmark flag / star
+  return `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="1" width="2" height="2" fill="#fde047"/>
+    <rect x="4" y="3" width="4" height="2" fill="#fde047"/>
+    <rect x="1" y="4" width="10" height="2" fill="#fde047"/>
+    <rect x="3" y="6" width="6" height="2" fill="#facc15"/>
+    <rect x="2" y="8" width="3" height="2" fill="#facc15"/>
+    <rect x="7" y="8" width="3" height="2" fill="#facc15"/>
+  </svg>`;
+}
 
 interface MapViewProps {
   spots: Spot[];
@@ -74,12 +228,12 @@ export default function MapView({
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const tileLayerRef = useRef<L.GridLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const pickMarkerRef = useRef<L.Marker | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
-  const [mapStyle, setMapStyle] = useState<MapStyle>("esri");
+  const [mapStyle, setMapStyle] = useState<MapStyle>("pixel");
   const [mapZoom, setMapZoom] = useState<number>(3);
   const spotsRef = useRef<Spot[]>(spots);
   spotsRef.current = spots;
@@ -99,11 +253,7 @@ export default function MapView({
       worldCopyJump: true,
     });
 
-    const initialProvider = TILE_PROVIDERS.esri;
-    tileLayerRef.current = L.tileLayer(initialProvider.url, {
-      attribution: initialProvider.attribution,
-      maxZoom: initialProvider.maxZoom,
-    }).addTo(map);
+    tileLayerRef.current = createPixelTileLayer().addTo(map);
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
@@ -147,7 +297,7 @@ export default function MapView({
     if (userLocation && !pickMode) {
       const icon = L.divIcon({
         className: "custom-pin-wrapper",
-        html: `<div class="user-location-dot"></div>`,
+        html: `<div class="${mapStyle === "pixel" ? "pixel-user-dot" : "user-location-dot"}"></div>`,
         iconSize: [16, 16],
         iconAnchor: [8, 8],
       });
@@ -162,7 +312,7 @@ export default function MapView({
         })
         .addTo(map);
     }
-  }, [userLocation, pickMode]);
+  }, [userLocation, pickMode, mapStyle]);
 
   // Fly to user's geolocation when explicitly requested
   useEffect(() => {
@@ -181,11 +331,15 @@ export default function MapView({
     if (tileLayerRef.current) {
       tileLayerRef.current.remove();
     }
-    const provider = TILE_PROVIDERS[mapStyle];
-    tileLayerRef.current = L.tileLayer(provider.url, {
-      attribution: provider.attribution,
-      maxZoom: provider.maxZoom,
-    }).addTo(map);
+    if (mapStyle === "pixel") {
+      tileLayerRef.current = createPixelTileLayer().addTo(map);
+    } else {
+      const provider = TILE_PROVIDERS[mapStyle];
+      tileLayerRef.current = L.tileLayer(provider.url, {
+        attribution: provider.attribution,
+        maxZoom: provider.maxZoom,
+      }).addTo(map);
+    }
   }, [mapStyle]);
 
   // Handle click-to-pick coordinates when in pickMode
@@ -267,6 +421,7 @@ export default function MapView({
       map.fitBounds(bounds.pad(0.28), { maxZoom: 15, animate: true });
     }
 
+    const isPixel = mapStyle === "pixel";
     const renderSinglePin = (spot: Spot, overrideLatLng?: [number, number]) => {
       const meta = CATEGORY_META[spot.category];
       const isSelected = spot.id === selectedSpotId;
@@ -274,17 +429,30 @@ export default function MapView({
       const isVisited = visitedIds?.has(spot.id) ?? false;
       const orderNum = courseOrderMap.get(spot.id);
       const size = isSelected ? 38 : orderNum ? 34 : mapZoom >= 17 ? 30 : 26;
-      const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
-      const bg = orderNum ? "#0f172a" : isVisited ? "#475569" : meta.color;
-      const opacityStyle = isVisited && !isSelected && !orderNum ? "opacity:0.8;" : "";
+      const inner = orderNum
+        ? `${orderNum}`
+        : isPixel
+          ? getPixelSpriteSvg(spot.category, isVisited)
+          : isVisited
+            ? "✓"
+            : meta.emoji;
+      const bg = orderNum
+        ? "#1e1b2e"
+        : isVisited
+          ? isPixel
+            ? "#16a34a"
+            : "#475569"
+          : meta.color;
+      const opacityStyle = isVisited && !isSelected && !orderNum ? "opacity:0.85;" : "";
       const favBadge =
         isFav && !orderNum
-          ? `<span style="position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:9999px;background:#e11d48;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;">♥</span>`
+          ? `<span style="position:absolute;top:-5px;right:-5px;width:13px;height:13px;border-radius:${isPixel ? "2px" : "9999px"};background:#e11d48;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid ${isPixel ? "#1e1b2e" : "#fff"};">♥</span>`
           : "";
 
+      const pinClass = isPixel ? "pixel-pin-marker" : "pin-marker";
       const icon = L.divIcon({
         className: "custom-pin-wrapper",
-        html: `<div class="pin-marker ${isSelected ? "active" : ""}" style="position:relative;width:${size}px;height:${size}px;background:${bg};font-size:${orderNum || isVisited ? "13px" : size <= 26 ? "12px" : "14px"};${opacityStyle}">${inner}${favBadge}</div>`,
+        html: `<div class="${pinClass} ${isSelected ? "active" : ""}" style="position:relative;width:${size}px;height:${size}px;background:${bg};font-size:${orderNum || isVisited ? "13px" : size <= 26 ? "12px" : "14px"};${opacityStyle}">${inner}${favBadge}</div>`,
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
       });
@@ -383,11 +551,13 @@ export default function MapView({
         const avgLat = cluster.spots.reduce((sum, s) => sum + s.lat, 0) / count;
         const avgLng = cluster.spots.reduce((sum, s) => sum + s.lng, 0) / count;
         const size = count >= 50 ? 44 : count >= 15 ? 38 : 32;
-        const bg = count >= 30 ? "#e11d48" : count >= 10 ? "#0f172a" : "#334155";
+        const bg = count >= 30 ? "#e11d48" : count >= 10 ? "#1e1b2e" : "#334155";
 
         const icon = L.divIcon({
           className: "custom-pin-wrapper",
-          html: `<div class="pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:12px;box-shadow:0 0 0 4px rgba(15,23,42,0.14),0 4px 12px rgba(15,23,42,0.28);">${count}</div>`,
+          html: isPixel
+            ? `<div class="pixel-pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:13px;">${count}</div>`
+            : `<div class="pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:12px;box-shadow:0 0 0 4px rgba(15,23,42,0.14),0 4px 12px rgba(15,23,42,0.28);">${count}</div>`,
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
         });
@@ -414,7 +584,7 @@ export default function MapView({
         marker.addTo(markersLayer);
       }
     }
-  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode, mapZoom, favoriteIds, visitedIds]);
+  }, [spots, selectedSpotId, activeCourse, allSpotsById, onSelectSpot, pickMode, mapZoom, favoriteIds, visitedIds, mapStyle]);
 
   // Fly to selected city when focusCity changes
   useEffect(() => {
@@ -444,34 +614,68 @@ export default function MapView({
     }
   }, [selectedSpotId, allSpotsById, pickMode]);
 
+  const isPixelMode = mapStyle === "pixel";
+
   return (
-    <div className="relative h-full w-full">
+    <div className={`relative h-full w-full ${isPixelMode ? "pixel-map-mode" : ""}`}>
       <div ref={containerRef} className="h-full w-full" />
       {!pickMode && (
         <>
           <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap gap-1.5">
-            <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> 뷰티
+            <span
+              className={
+                isPixelMode
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 border-2 border-[#1e1b2e] bg-[#fff9e6] px-2.5 py-1 font-mono text-xs font-black text-[#1e1b2e] shadow-[2px_2px_0_#1e1b2e]"
+                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+              }
+            >
+              <span className={`h-2.5 w-2.5 bg-rose-600 ${isPixelMode ? "border border-[#1e1b2e]" : "rounded-full"}`} /> 뷰티
             </span>
-            <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
-              <span className="h-2.5 w-2.5 rounded-full bg-orange-600" /> 맛집
+            <span
+              className={
+                isPixelMode
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 border-2 border-[#1e1b2e] bg-[#fff9e6] px-2.5 py-1 font-mono text-xs font-black text-[#1e1b2e] shadow-[2px_2px_0_#1e1b2e]"
+                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+              }
+            >
+              <span className={`h-2.5 w-2.5 bg-orange-600 ${isPixelMode ? "border border-[#1e1b2e]" : "rounded-full"}`} /> 맛집
             </span>
-            <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
-              <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" /> 여행
+            <span
+              className={
+                isPixelMode
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 border-2 border-[#1e1b2e] bg-[#fff9e6] px-2.5 py-1 font-mono text-xs font-black text-[#1e1b2e] shadow-[2px_2px_0_#1e1b2e]"
+                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+              }
+            >
+              <span className={`h-2.5 w-2.5 bg-indigo-600 ${isPixelMode ? "border border-[#1e1b2e]" : "rounded-full"}`} /> 여행
             </span>
           </div>
 
-          <div className="absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur">
-            {(["esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
+          <div
+            className={
+              isPixelMode
+                ? "absolute right-3 top-3 z-[400] flex items-center gap-1 border-2 border-[#1e1b2e] bg-[#fff9e6] p-1 shadow-[3px_3px_0_#1e1b2e]"
+                : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
+            }
+          >
+            {(["pixel", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
               <button
                 key={styleKey}
                 type="button"
                 onClick={() => setMapStyle(styleKey)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                  mapStyle === styleKey
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
+                className={
+                  isPixelMode
+                    ? `px-2.5 py-1 font-mono text-xs font-black transition ${
+                        mapStyle === styleKey
+                          ? "bg-[#1e1b2e] text-[#fde047]"
+                          : "text-[#1e1b2e] hover:bg-[#fde68a]"
+                      }`
+                    : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                        mapStyle === styleKey
+                          ? "bg-slate-900 text-white"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`
+                }
               >
                 {TILE_PROVIDERS[styleKey].label}
               </button>
@@ -485,9 +689,15 @@ export default function MapView({
               disabled={isLocating}
               title="내 위치로 이동"
               aria-label="내 위치로 이동"
-              className={`absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
-                userLocation ? "text-blue-600" : "text-slate-700"
-              }`}
+              className={
+                isPixelMode
+                  ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center border-2 border-[#1e1b2e] bg-[#fff9e6] shadow-[3px_3px_0_#1e1b2e] transition hover:bg-[#fde68a] md:bottom-24 ${
+                      userLocation ? "text-blue-600" : "text-[#1e1b2e]"
+                    }`
+                  : `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
+                      userLocation ? "text-blue-600" : "text-slate-700"
+                    }`
+              }
             >
               {isLocating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
