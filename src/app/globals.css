@@ -66,10 +66,13 @@ body {
 /* =========================================================
    2D Pixel-Art (Dot) Map Mode
    ========================================================= */
-.pixel-map-mode .leaflet-tile,
 .pixel-map-mode canvas.leaflet-tile {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+.pixel-map-mode .leaflet-overlay-pane img.leaflet-tile {
+  image-rendering: auto;
 }
 
 .pixel-map-mode .leaflet-control-zoom {

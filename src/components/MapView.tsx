@@ -39,30 +39,25 @@ const TILE_PROVIDERS: Record<
   },
 };
 
-// 16-bit Stardew / Pokemon GBA-inspired pixel-art map palette [R, G, B]
+// Clean 9-color pastel 2D pixel-art palette (zero dark noise speckles)
 const PIXEL_PALETTE: [number, number, number][] = [
-  [74, 168, 240],  // Thames / water blue
-  [120, 200, 255], // shallow water
-  [92, 184, 78],   // lush park green
-  [146, 212, 92],  // bright meadow green
-  [68, 138, 62],   // deep tree green
-  [255, 248, 224], // cream main road
-  [255, 214, 102], // golden avenue
-  [250, 168, 86],  // highway orange
-  [234, 221, 198], // light city block
-  [212, 194, 166], // warm stone building
-  [184, 162, 136], // darker block / roof
-  [242, 190, 196], // soft plaza / pink-beige
-  [120, 114, 128], // rail / medium ink
-  [54, 48, 68],    // dark pixel outline / label ink
+  [126, 200, 248], // Thames / sky-blue water
+  [164, 219, 252], // shallow water edge
+  [140, 209, 122], // lush park green
+  [178, 228, 152], // light meadow green
+  [255, 253, 245], // crisp cream street
+  [255, 232, 163], // golden main avenue
+  [250, 204, 138], // warm highway
+  [244, 239, 228], // clean light land
+  [226, 219, 204], // soft urban building block
 ];
 
 function quantizePixelRgb(r: number, g: number, b: number): [number, number, number] {
-  // Boost saturation slightly so OSM pastel tiles pop like 16-bit pixel art
+  // Gently boost saturation so parks and rivers stay vibrant without dark artifacts
   const avg = (r + g + b) / 3;
-  const sr = Math.min(255, Math.max(0, avg + (r - avg) * 1.45));
-  const sg = Math.min(255, Math.max(0, avg + (g - avg) * 1.45));
-  const sb = Math.min(255, Math.max(0, avg + (b - avg) * 1.45));
+  const sr = Math.min(255, Math.max(0, avg + (r - avg) * 1.35));
+  const sg = Math.min(255, Math.max(0, avg + (g - avg) * 1.35));
+  const sb = Math.min(255, Math.max(0, avg + (b - avg) * 1.35));
 
   let best = PIXEL_PALETTE[0];
   let bestDist = Infinity;
@@ -95,16 +90,17 @@ function createPixelTileLayer(): L.GridLayer {
         return tile;
       }
 
-      // Soft warm cream base while loading
-      ctx.fillStyle = "#eadcc6";
+      ctx.fillStyle = "#f4efe4";
       ctx.fillRect(0, 0, size.x, size.y);
 
+      const subdomains = ["a", "b", "c", "d"];
+      const sub = subdomains[Math.abs(coords.x + coords.y) % subdomains.length];
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => {
         try {
-          // Downsample 256x256 -> 64x64 (4x4 chunky pixel blocks)
-          const grid = 64;
+          // Use label-free Carto Voyager tiles at 85x85 (~3x3px clean dot blocks)
+          const grid = 85;
           const off = document.createElement("canvas");
           off.width = grid;
           off.height = grid;
@@ -133,16 +129,28 @@ function createPixelTileLayer(): L.GridLayer {
       img.onerror = () => {
         done(undefined, tile);
       };
-      img.src = `https://tile.openstreetmap.org/${coords.z}/${coords.x}/${coords.y}.png`;
+      img.src = `https://${sub}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/${coords.z}/${coords.x}/${coords.y}.png`;
       return tile;
     },
   });
 
   const layer = new (PixelGrid as unknown as new (opts: L.GridLayerOptions) => L.GridLayer)({
-    attribution: TILE_PROVIDERS.pixel.attribution,
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
     maxZoom: TILE_PROVIDERS.pixel.maxZoom,
   });
   return layer;
+}
+
+function createCleanLabelLayer(): L.TileLayer {
+  return L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}.png",
+    {
+      subdomains: "abcd",
+      maxZoom: 19,
+      opacity: 0.9,
+      pane: "overlayPane",
+    }
+  );
 }
 
 // Hand-crafted 12x12 SVG pixel-art sprites (crispEdges) for 2D Dot Map mode
@@ -229,6 +237,7 @@ export default function MapView({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.GridLayer | null>(null);
+  const labelLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const routeLayerRef = useRef<L.LayerGroup | null>(null);
   const pickMarkerRef = useRef<L.Marker | null>(null);
@@ -254,6 +263,7 @@ export default function MapView({
     });
 
     tileLayerRef.current = createPixelTileLayer().addTo(map);
+    labelLayerRef.current = createCleanLabelLayer().addTo(map);
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
@@ -280,6 +290,7 @@ export default function MapView({
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
+      labelLayerRef.current = null;
       userMarkerRef.current = null;
     };
   }, []);
@@ -330,9 +341,15 @@ export default function MapView({
 
     if (tileLayerRef.current) {
       tileLayerRef.current.remove();
+      tileLayerRef.current = null;
+    }
+    if (labelLayerRef.current) {
+      labelLayerRef.current.remove();
+      labelLayerRef.current = null;
     }
     if (mapStyle === "pixel") {
       tileLayerRef.current = createPixelTileLayer().addTo(map);
+      labelLayerRef.current = createCleanLabelLayer().addTo(map);
     } else {
       const provider = TILE_PROVIDERS[mapStyle];
       tileLayerRef.current = L.tileLayer(provider.url, {
