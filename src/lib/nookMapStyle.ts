@@ -30,8 +30,6 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
     "poi_r1",
     "poi_r7",
     "poi_r20",
-    "building",
-    "building-3d",
   ]);
 
   const layers: StyleSpecification["layers"] = [];
@@ -69,7 +67,27 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
         paint["fill-color"] = "#ffeef2";
       } else if (id === "aeroway_fill") {
         paint["fill-color"] = "#f7f0e6";
+      } else if (id === "building") {
+        paint["fill-color"] = "#f9ecdc";
+        paint["fill-outline-color"] = "#ebd8c3";
       }
+    } else if (layer.type === "fill-extrusion" && id === "building-3d") {
+      // Soft marshmallow-pastel 3D blocks (zero stretched textures)
+      paint["fill-extrusion-color"] = [
+        "match",
+        ["%", ["to-number", ["round", ["coalesce", ["get", "render_height"], 10]]], 5],
+        0,
+        "#fff1dc",
+        1,
+        "#ffe8ef",
+        2,
+        "#fff6cf",
+        3,
+        "#e6f6e1",
+        "#e6f4fc",
+      ];
+      paint["fill-extrusion-opacity"] = 0.82;
+      paint["fill-extrusion-vertical-gradient"] = true;
     } else if (layer.type === "line") {
       if (id.startsWith("waterway")) {
         paint["line-color"] = "#b7e5f8";
@@ -149,6 +167,12 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
 
   cachedPastelStyle = {
     ...raw,
+    light: {
+      anchor: "viewport",
+      color: "#fff8eb",
+      intensity: 0.38,
+      position: [1.2, 135, 40],
+    },
     layers,
   };
   return cachedPastelStyle;

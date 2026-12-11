@@ -140,9 +140,9 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 - **변경 내역**:
   1. **손그림 파스텔 스티커 6종 투명 PNG 제작** (`public/sprites/kawaii/*.png`):
      - 복잡한 세밀 건축 일러스트(`public/sprites/london/`)를 제거하고, 작은 지도 핀에서도 선명하고 귀여운 손그림 크레파스풍 6종 스티커(`perfume` 핑크 향수병 · `croissant` 크루아상 · `latte` 하트 라떼컵 · `pudding` 체리 푸딩 · `star` 구름 별 · `clocktower` 동글 시계탑)로 교체.
-  2. **밀크크림·파스텔 그림책 벡터맵 & 브라운 손그림 UI** (`src/lib/nookMapStyle.ts`, `src/lib/londonSprites.ts`, `src/components/MapView.tsx`, `src/app/globals.css`):
-     - 밀크크림 땅(`#fffaf2`) · 파스텔 연두 공원(`#cdeeb8`) · 아기 하늘색 템스강(`#b7e5f8`) · 레몬버터 도로(`#fff0b8`) · 코코아 브라운 지명(`#5a4236`) 팔레트 적용.
-     - 지도 위 클러스터 배지·범례·버튼·줌 컨트롤·툴팁을 크림 배경(`#fffcf5`) + 부드러운 초코브라운 테두리(`#6b4e3d`) + 파스텔 핑크(`#f9a8d4`) 포인트로 통일 (`파스텔 / 다국어 / 기본 / 위성`).
+  2. **2.5D 파스텔 마시멜로 3D 건물 + 밀크크림 그림책 벡터맵 & 브라운 손그림 UI** (`src/lib/nookMapStyle.ts`, `src/lib/londonSprites.ts`, `src/components/MapView.tsx`, `src/app/globals.css`):
+     - 밀크크림 땅(`#fffaf2`) · 파스텔 연두 공원(`#cdeeb8`) · 아기 하늘색 템스강(`#b7e5f8`) · 레몬버터 도로(`#fff0b8`) 위에 **5색 파스텔 마시멜로 3D 건물(`building-3d`: 크림·베이비핑크·버터·민트·스카이, 텍스처 없이 부드러운 단색 그라데이션 + 따뜻한 조명)**과 **2.5D 기본 카메라(`pitch 48°`, `bearing -12°`)** 적용.
+     - 바닥 그림자(`.kawaii-ground-shadow`) 위 수직 손그림 스티커 핀, 클러스터 배지, 범례, 전환 버튼(`2.5D/2D` + `파스텔 / 다국어 / 기본 / 위성`), 줌 컨트롤·툴팁을 크림 + 초코브라운 테두리 + 파스텔 핑크 포인트로 통일.
 - **다음 할 일 (TODO)**:
   - 파스텔 지도 최종 확인 및 미세 조정
   - 공개 배포 & PWA

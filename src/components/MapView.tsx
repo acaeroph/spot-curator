@@ -64,7 +64,7 @@ export default function MapView({
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
-  const [is25d, setIs25d] = useState<boolean>(false);
+  const [is25d, setIs25d] = useState<boolean>(true);
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
   const [mapZoom, setMapZoom] = useState<number>(12);
@@ -100,10 +100,10 @@ export default function MapView({
         container: containerRef.current,
         style: initialStyle,
         center: [-0.1276, 51.5074],
-        zoom: 13,
-        pitch: 0,
-        bearing: 0,
-        maxPitch: 55,
+        zoom: 14,
+        pitch: 48,
+        bearing: -12,
+        maxPitch: 60,
         pitchWithRotate: true,
         dragRotate: true,
       });
@@ -352,7 +352,7 @@ export default function MapView({
 
         const pinEl = document.createElement("div");
         pinEl.className = `atlas-sprite-pin ${isSelected ? "active" : ""}`;
-        pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="atlas-sprite-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.78;" : ""}" />`;
+        pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="atlas-sprite-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.78;" : ""}" /><span class="kawaii-ground-shadow"></span>`;
 
         if (isVisited) {
           const check = document.createElement("span");

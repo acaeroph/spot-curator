@@ -58,6 +58,16 @@ body {
   user-select: none;
 }
 
+.kawaii-ground-shadow {
+  width: 24px;
+  height: 7px;
+  margin-top: -2px;
+  border-radius: 9999px;
+  background: rgba(90, 66, 54, 0.2);
+  filter: blur(1.5px);
+  pointer-events: none;
+}
+
 .atlas-cluster-pin {
   position: relative;
   display: inline-flex;
