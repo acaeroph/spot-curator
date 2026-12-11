@@ -98,6 +98,8 @@ export default function MapView({
       }
       if (cancelled || !containerRef.current) return;
 
+      maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
+
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: initialStyle,
