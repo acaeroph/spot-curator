@@ -347,22 +347,25 @@ export default function MapView({
       if (isNook && !orderNum) {
         const spriteKey = getLondonSpriteKey(spot);
         const spriteMeta = LONDON_SPRITE_META[spriteKey];
-        const baseW = isSelected ? 74 : mapZoom >= 17 ? 62 : mapZoom >= 15 ? 54 : 46;
+        const baseW = isSelected ? 56 : mapZoom >= 17 ? 46 : mapZoom >= 15 ? 42 : 36;
         const imgW = Math.round(baseW * spriteMeta.widthScale);
 
         const pinEl = document.createElement("div");
         pinEl.className = `atlas-sprite-pin ${isSelected ? "active" : ""}`;
-        pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="atlas-sprite-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.82;" : ""}" />`;
+        pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="atlas-sprite-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.78;" : ""}" />`;
 
-        // Tiny subtle category accent dot at bottom-right of diamond base
-        const dot = document.createElement("span");
-        dot.style.cssText = `position:absolute;bottom:2px;right:2px;width:11px;height:11px;border-radius:9999px;background:${isVisited ? "#16a34a" : meta.color};border:2px solid #faf6eb;box-shadow:0 1px 3px rgba(0,0,0,0.28);`;
-        pinEl.appendChild(dot);
+        if (isVisited) {
+          const check = document.createElement("span");
+          check.style.cssText =
+            "position:absolute;bottom:-2px;right:-2px;width:15px;height:15px;border-radius:9999px;background:#4ade80;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #5a4236;";
+          check.textContent = "✓";
+          pinEl.appendChild(check);
+        }
 
         if (isFav) {
           const fav = document.createElement("span");
           fav.style.cssText =
-            "position:absolute;top:0px;right:0px;width:16px;height:16px;border-radius:9999px;background:#e11d48;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;border:1.5px solid #faf6eb;box-shadow:0 1px 4px rgba(0,0,0,0.25);";
+            "position:absolute;top:-2px;right:-2px;width:15px;height:15px;border-radius:9999px;background:#f472b6;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #5a4236;";
           fav.textContent = "♥";
           pinEl.appendChild(fav);
         }
@@ -489,19 +492,18 @@ export default function MapView({
         wrapper.style.zIndex = "200";
 
         if (isNook) {
-          // Illustrated London building cluster with parchment district/count badge
+          // Cute kawaii pastel cream pill with mini sticker + count
           const repKey = getLondonSpriteKey(cluster.spots[0]);
           const repMeta = LONDON_SPRITE_META[repKey];
           const topDistrict =
             mapZoom <= 6
               ? cluster.spots[0].city
               : (cluster.spots[0].district || cluster.spots[0].city).split("·")[0].trim();
-          const clusterW = count >= 30 ? 58 : count >= 10 ? 50 : 44;
 
           const cEl = document.createElement("div");
           cEl.className = "atlas-cluster-pin";
           cEl.innerHTML = `
-            <img src="${repMeta.src}" alt="" class="atlas-sprite-img" style="width:${clusterW}px;height:auto;" />
+            <img src="${repMeta.src}" alt="" class="atlas-sprite-img" style="width:22px;height:22px;" />
             <span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>
           `;
           wrapper.appendChild(cEl);
@@ -608,7 +610,7 @@ export default function MapView({
   return (
     <div
       className={`relative h-full w-full ${
-        isNook ? "nook-map-mode bg-[#e8ede2]" : "standard-map-mode bg-slate-100"
+        isNook ? "nook-map-mode bg-[#fffaf2]" : "standard-map-mode bg-slate-100"
       }`}
     >
       <div ref={containerRef} className="h-full w-full" />
@@ -618,7 +620,7 @@ export default function MapView({
             <span
               className={
                 isNook
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.16)]"
                   : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
@@ -631,26 +633,26 @@ export default function MapView({
             <span
               className={
                 isNook
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.16)]"
                   : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: isNook ? "#fb923c" : "#ea580c" }}
+                style={{ background: isNook ? "#fbbf24" : "#ea580c" }}
               />{" "}
               맛집
             </span>
             <span
               className={
                 isNook
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] px-3 py-1 text-xs font-extrabold text-[#5c4532] shadow-[0_3px_0_rgba(102,76,54,0.14)]"
+                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.16)]"
                   : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
               }
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
-                style={{ background: isNook ? "#eab308" : "#4f46e5" }}
+                style={{ background: isNook ? "#60a5fa" : "#4f46e5" }}
               />{" "}
               여행
             </span>
@@ -659,7 +661,7 @@ export default function MapView({
           <div
             className={
               isNook
-                ? "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] p-1 shadow-[0_3px_0_rgba(102,76,54,0.14)]"
+                ? "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] p-1 shadow-[0_3px_0_rgba(107,78,61,0.16)]"
                 : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
             }
           >
@@ -671,8 +673,8 @@ export default function MapView({
                 isNook
                   ? `rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
                       is25d
-                        ? "bg-[#2ea399] text-white shadow-sm"
-                        : "text-[#664c36] hover:bg-[#f6efd8]"
+                        ? "bg-[#93c5fd] text-[#5a4236] shadow-sm"
+                        : "text-[#5a4236] hover:bg-[#fff2f6]"
                     }`
                   : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                       is25d
@@ -683,7 +685,7 @@ export default function MapView({
             >
               {is25d ? "2.5D" : "2D"}
             </button>
-            <span className={isNook ? "h-4 w-px bg-[#e6d8b8]" : "h-4 w-px bg-slate-200"} />
+            <span className={isNook ? "h-4 w-px bg-[#eadbc8]" : "h-4 w-px bg-slate-200"} />
             {(["nook", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
               <button
                 key={styleKey}
@@ -693,8 +695,8 @@ export default function MapView({
                   isNook
                     ? `rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
                         mapStyle === styleKey
-                          ? "bg-[#72c757] text-white shadow-sm"
-                          : "text-[#664c36] hover:bg-[#f6efd8]"
+                          ? "bg-[#f9a8d4] text-[#5a4236] shadow-sm"
+                          : "text-[#5a4236] hover:bg-[#fff2f6]"
                       }`
                     : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
                         mapStyle === styleKey
@@ -717,8 +719,8 @@ export default function MapView({
               aria-label="내 위치로 이동"
               className={
                 isNook
-                  ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#e6d8b8] bg-[#fffdf4] shadow-[0_3px_0_rgba(102,76,54,0.14)] transition hover:bg-[#faf3dc] md:bottom-24 ${
-                      userLocation ? "text-[#2ea399]" : "text-[#664c36]"
+                  ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] shadow-[0_3px_0_rgba(107,78,61,0.16)] transition hover:bg-[#fff2f6] md:bottom-24 ${
+                      userLocation ? "text-[#38bdf8]" : "text-[#5a4236]"
                     }`
                   : `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
                       userLocation ? "text-blue-600" : "text-slate-700"

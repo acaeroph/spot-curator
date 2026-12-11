@@ -34,7 +34,7 @@ body {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.34);
 }
 
-/* Illustrated London Isometric Watercolor Building Pins & Clusters */
+/* Kawaii Pastel Hand-Drawn Sticker Pins & Cloud Clusters */
 .atlas-sprite-pin {
   position: relative;
   display: flex;
@@ -42,13 +42,13 @@ body {
   align-items: center;
   cursor: pointer;
   transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
-  filter: drop-shadow(0 4px 6px rgba(74, 59, 44, 0.24));
+  filter: drop-shadow(0 3px 5px rgba(90, 66, 54, 0.2));
 }
 
 .atlas-sprite-pin:hover,
 .atlas-sprite-pin.active {
-  transform: translateY(-4px) scale(1.16);
-  filter: drop-shadow(0 8px 14px rgba(74, 59, 44, 0.34));
+  transform: translateY(-4px) scale(1.18);
+  filter: drop-shadow(0 6px 12px rgba(90, 66, 54, 0.28));
 }
 
 .atlas-sprite-img {
@@ -60,29 +60,29 @@ body {
 
 .atlas-cluster-pin {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 9999px;
+  background: #fffcf5;
+  border: 2px solid #6b4e3d;
+  color: #5a4236;
   cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
-  filter: drop-shadow(0 4px 6px rgba(74, 59, 44, 0.22));
+  box-shadow: 0 3px 0 rgba(107, 78, 61, 0.18), 0 5px 12px rgba(107, 78, 61, 0.12);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.14s ease;
 }
 
 .atlas-cluster-pin:hover {
-  transform: translateY(-3px) scale(1.1);
+  transform: translateY(-2px) scale(1.08);
+  background: #fff4f8;
 }
 
 .atlas-cluster-badge {
-  margin-top: -6px;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background: #faf6eb;
-  border: 1.5px solid #bfa988;
-  color: #4a3b2c;
   font-size: 11px;
   font-weight: 800;
+  color: #5a4236;
   white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(74, 59, 44, 0.18);
 }
 
 .nook-pin-marker {
@@ -105,23 +105,23 @@ body {
 }
 
 .nook-map-mode .maplibregl-ctrl-group {
-  background: #fffdf4 !important;
-  border: 2px solid #e6d8b8 !important;
+  background: #fffcf5 !important;
+  border: 2px solid #6b4e3d !important;
   border-radius: 16px !important;
-  box-shadow: 0 4px 0 rgba(102, 76, 54, 0.14), 0 6px 14px rgba(102, 76, 54, 0.12) !important;
+  box-shadow: 0 3px 0 rgba(107, 78, 61, 0.18) !important;
   overflow: hidden;
 }
 
 .nook-map-mode .maplibregl-ctrl-group button {
-  color: #664c36 !important;
+  color: #5a4236 !important;
 }
 
 .nook-map-mode .maplibregl-ctrl-group button + button {
-  border-top: 1px solid #efe4c8 !important;
+  border-top: 1px solid #eadbc8 !important;
 }
 
 .nook-map-mode .maplibregl-ctrl-group button:hover {
-  background: #faf3dc !important;
+  background: #fff2f6 !important;
 }
 
 .spot-hover-tooltip {
@@ -146,10 +146,10 @@ body {
 }
 
 .nook-map-mode .spot-hover-tooltip {
-  background: #fffdf4;
-  color: #5c4532;
-  border: 2px solid #e3d3ae;
-  box-shadow: 0 4px 12px rgba(102, 76, 54, 0.2);
+  background: #fffcf5;
+  color: #5a4236;
+  border: 2px solid #6b4e3d;
+  box-shadow: 0 3px 0 rgba(107, 78, 61, 0.18);
 }
 
 .standard-map-mode .spot-hover-tooltip {
