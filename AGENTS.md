@@ -135,6 +135,20 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-11] Gemini (Antigravity) — 데이터 신뢰성 점검 및 정제 (폐업·중복 정리, 우편번호 100%, 이미지 통일)
+- **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (런던 686, 기타 7개 도시 21)
+- **변경 내역**:
+  1. **폐업·비존재·백화점 중복 포인터 14곳 삭제** (`data/db.json`):
+     - 완전 폐업/브랜드 종료: `REN Clean Skincare`(2025 Q3 브랜드 종료), `Morphe`(영국 오프라인 매장 전원 폐점), `Content Beauty & Wellbeing`(오프라인 폐점·온라인 전환), `Dum Dum Donutterie`(Boxpark Shoreditch 폐점), `Floral Street`(코벤트가든 플래그십 폐점).
+     - 단독 매장 부재·중복 포인터: `Ostens`, `Vyrao`, `Lush Spa Soho`(옥스퍼드 플래그십 중복), `REFY`, `VIEVE`, `Pai Skincare`, `Liz Earle`, `Aromatherapy Associates`, `Acqua di Parma(ID/주소 불일치)` 정리.
+  2. **모호 주소·이전 매장 9곳 실주소·좌표 확정** (`data/db.json`):
+     - `Dolce VyTA`(46 The Market, Covent Garden WC2E 8RD), `The Eclectic Collection`(491 Garratt Ln SW18 4SW), `Pierre Marcolini`(56 Regent St W1B 4DY), `Panadera Bakery`(켄티시타운 폐점 → 소호 3 Hopkins St W1F 0HS 정식 이전), `Soft Serve Society`(Boxpark 폐점 → 코벤트가든 33 Earlham St WC2H 9LA 이전), `Jorum Studio`(2 Marylebone St W1G 8JQ), `Maya Njie`(91A Rivington St EC2A 3AY 예약제 워크숍 명시), `Chin Chin Labs`(캠든 마켓 49-50 Camden Lock Pl NW1 8AF), `Floatworks`(Vauxhall 폐점 → 엔젤 21 Essex Rd N1 2SA 이전).
+  3. **런던 우편번호(UK Postcode) 100% 보강**: `postcodes.io`(영국 ONS 공식 오픈데이터) 역지오코딩으로 누락 257곳 + 대형 공원 5곳 공식 우편번호 보완 (런던 686/686 = 100%).
+  4. **기타 도시 18곳 Unsplash 이미지 정리**: 서울·도쿄·상하이·파리·방콕·뉴욕 초기 시드 18곳의 범용 Unsplash URL을 빈 값(`""`)으로 통일해 전 도시 저작권·실장소 정책(Rule 4.1) 일원화.
+- **다음 할 일 (TODO)**:
+  - **구글맵 실시간 평점·리뷰 수 전수 점검**: Chrome으로 잔여 런던 매장 평점/폐업 추가 모니터링
+  - **공개 배포 & PWA**: Vercel 배포 후 PWA 추가
+
 ### [2026-12-11] Gemini (Antigravity) — 4단계 가격대 2차 필터 (`무료 / £ / ££ / £££`) 추가
 - **현재 데이터**: 총 **721개 스팟** / **12개 추천 코스** (변동 없음; 런던 700)
 - **변경 내역**:
