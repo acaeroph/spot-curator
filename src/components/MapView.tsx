@@ -267,29 +267,30 @@ export default function MapView({
       map.fitBounds(bounds.pad(0.28), { maxZoom: 15, animate: true });
     }
 
-    const renderSinglePin = (spot: Spot) => {
+    const renderSinglePin = (spot: Spot, overrideLatLng?: [number, number]) => {
       const meta = CATEGORY_META[spot.category];
       const isSelected = spot.id === selectedSpotId;
       const isFav = favoriteIds?.has(spot.id) ?? false;
       const isVisited = visitedIds?.has(spot.id) ?? false;
       const orderNum = courseOrderMap.get(spot.id);
-      const size = isSelected ? 40 : orderNum ? 36 : 32;
+      const size = isSelected ? 38 : orderNum ? 34 : mapZoom >= 17 ? 30 : 26;
       const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
       const bg = orderNum ? "#0f172a" : isVisited ? "#475569" : meta.color;
-      const opacityStyle = isVisited && !isSelected && !orderNum ? "opacity:0.78;" : "";
+      const opacityStyle = isVisited && !isSelected && !orderNum ? "opacity:0.8;" : "";
       const favBadge =
         isFav && !orderNum
-          ? `<span style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#e11d48;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;">♥</span>`
+          ? `<span style="position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:9999px;background:#e11d48;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;">♥</span>`
           : "";
 
       const icon = L.divIcon({
         className: "custom-pin-wrapper",
-        html: `<div class="pin-marker ${isSelected ? "active" : ""}" style="position:relative;width:${size}px;height:${size}px;background:${bg};font-size:${orderNum || isVisited ? "14px" : "15px"};${opacityStyle}">${inner}${favBadge}</div>`,
+        html: `<div class="pin-marker ${isSelected ? "active" : ""}" style="position:relative;width:${size}px;height:${size}px;background:${bg};font-size:${orderNum || isVisited ? "13px" : size <= 26 ? "12px" : "14px"};${opacityStyle}">${inner}${favBadge}</div>`,
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
       });
 
-      const marker = L.marker([spot.lat, spot.lng], {
+      const pos: L.LatLngExpression = overrideLatLng ?? [spot.lat, spot.lng];
+      const marker = L.marker(pos, {
         icon,
         zIndexOffset: isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 0,
       });
@@ -298,7 +299,7 @@ export default function MapView({
         `${orderNum ? `${orderNum}. ` : ""}${isVisited ? "✓ " : ""}${spot.title} · ${spot.district || spot.city}`,
         {
           direction: "top",
-          offset: [0, -18],
+          offset: [0, -Math.round(size / 2) - 2],
           className: "spot-tooltip",
         }
       );
@@ -312,13 +313,23 @@ export default function MapView({
       marker.addTo(markersLayer);
     };
 
-    const shouldCluster = !activeCourse && !pickMode && mapZoom < 16 && displaySpots.length > 14;
+    const shouldCluster = !activeCourse && !pickMode && displaySpots.length > 1;
 
     if (!shouldCluster) {
-      displaySpots.forEach(renderSinglePin);
+      displaySpots.forEach((s) => renderSinglePin(s));
     } else {
-      // Pixel-distance clustering for dense cities (e.g. 300+ London spots)
-      const CLUSTER_RADIUS = mapZoom <= 11 ? 46 : 42;
+      // Zoom-adaptive pixel clustering so pins NEVER overlap in dense districts (Soho, Covent Garden, etc.)
+      const CLUSTER_RADIUS =
+        mapZoom <= 12
+          ? 54
+          : mapZoom <= 14
+            ? 46
+            : mapZoom <= 16
+              ? 38
+              : mapZoom === 17
+                ? 32
+                : 24;
+
       const clusters: { x: number; y: number; spots: Spot[] }[] = [];
 
       for (const spot of displaySpots) {
@@ -351,15 +362,32 @@ export default function MapView({
           renderSinglePin(cluster.spots[0]);
           continue;
         }
+
+        // At max street zoom (>= 18), fan out co-located pins cleanly in a small ring so every shop is clickable
+        if (mapZoom >= 18 && cluster.spots.length <= 8) {
+          const count = cluster.spots.length;
+          const ringPx = count <= 4 ? 22 : 28;
+          cluster.spots.forEach((sp, idx) => {
+            const angle = (2 * Math.PI * idx) / count - Math.PI / 2;
+            const offsetPt = L.point(
+              cluster.x + Math.cos(angle) * ringPx,
+              cluster.y + Math.sin(angle) * ringPx
+            );
+            const latlng = map.unproject(offsetPt, mapZoom);
+            renderSinglePin(sp, [latlng.lat, latlng.lng]);
+          });
+          continue;
+        }
+
         const count = cluster.spots.length;
         const avgLat = cluster.spots.reduce((sum, s) => sum + s.lat, 0) / count;
         const avgLng = cluster.spots.reduce((sum, s) => sum + s.lng, 0) / count;
-        const size = count >= 50 ? 48 : count >= 15 ? 42 : 36;
+        const size = count >= 50 ? 44 : count >= 15 ? 38 : 32;
         const bg = count >= 30 ? "#e11d48" : count >= 10 ? "#0f172a" : "#334155";
 
         const icon = L.divIcon({
           className: "custom-pin-wrapper",
-          html: `<div class="pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:13px;box-shadow:0 0 0 5px rgba(15,23,42,0.16),0 6px 16px rgba(15,23,42,0.3);">${count}</div>`,
+          html: `<div class="pin-marker" style="width:${size}px;height:${size}px;background:${bg};font-size:12px;box-shadow:0 0 0 4px rgba(15,23,42,0.14),0 4px 12px rgba(15,23,42,0.28);">${count}</div>`,
           iconSize: [size, size],
           iconAnchor: [size / 2, size / 2],
         });
@@ -374,11 +402,11 @@ export default function MapView({
           const bounds = L.latLngBounds(
             cluster.spots.map((s) => [s.lat, s.lng] as L.LatLngExpression)
           );
-          if (bounds.getNorthEast().equals(bounds.getSouthWest())) {
-            map.flyTo([avgLat, avgLng], Math.min(mapZoom + 3, 17), { duration: 0.6 });
+          if (bounds.getNorthEast().equals(bounds.getSouthWest()) || mapZoom >= 17) {
+            map.flyTo([avgLat, avgLng], Math.min(mapZoom + 2, 18), { duration: 0.55 });
           } else {
-            map.fitBounds(bounds.pad(0.25), {
-              maxZoom: Math.max(mapZoom + 2, 16),
+            map.fitBounds(bounds.pad(0.28), {
+              maxZoom: Math.min(Math.max(mapZoom + 2, 17), 18),
               animate: true,
             });
           }
