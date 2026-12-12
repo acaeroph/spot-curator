@@ -68,6 +68,7 @@ import {
 import type { ConnectedCityNode } from "@/components/MapView";
 import SpotDetailModal, { type NearbySpotItem } from "@/components/SpotDetailModal";
 import IngestModal from "@/components/IngestModal";
+import WorldPuzzleMap from "@/components/WorldPuzzleMap";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
@@ -1802,24 +1803,22 @@ export default function SpotExplorer({
                     🧭 여행 루트 ({connectedCityNodes.length}개 도시)
                   </span>
                   <div className="flex items-center gap-1">
-                    {connectedCityNodes.length >= 2 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveCourseId(null);
-                          setShowDayOnMap(false);
-                          setMultiCityMapMode((v) => !v);
-                          setSheetSnap("peek");
-                        }}
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
-                          multiCityMapMode
-                            ? "bg-rose-600 text-white"
-                            : "bg-white text-rose-700 shadow-2xs hover:bg-rose-50"
-                        }`}
-                      >
-                        {multiCityMapMode ? "연결 지도 ON" : "🗺️ 연결 지도 보기"}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveCourseId(null);
+                        setShowDayOnMap(false);
+                        setMultiCityMapMode((v) => !v);
+                        setSheetSnap("peek");
+                      }}
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
+                        multiCityMapMode
+                          ? "bg-rose-600 text-white"
+                          : "bg-white text-rose-700 shadow-2xs hover:bg-rose-50"
+                      }`}
+                    >
+                      {multiCityMapMode ? "🧩 퍼즐 지도 ON" : "🧩 퍼즐 지도"}
+                    </button>
                     {connectedCityNodes.length >= 2 && (
                       <button
                         type="button"
@@ -2281,55 +2280,77 @@ export default function SpotExplorer({
           )}
         </aside>
 
-        {/* Right Interactive Map */}
+        {/* Right Interactive Map (Single-City Island Map or World Jigsaw Puzzle Board) */}
         <main className="relative flex-1">
-          <MapView
-            spots={filteredSpots}
-            plannedSpots={autoConnectDay ? activeDaySpots : []}
-            allPlannedSpots={allItinerarySpots}
-            multiCityView={multiCityMapMode && connectedCityNodes.length >= 2}
-            connectedCities={connectedCityNodes}
-            onSelectCityFromMap={(city) => {
-              setMultiCityMapMode(false);
-              setCityFilter(city);
-            }}
-            selectedSpotId={selectedSpotId}
-            activeCourse={activeCourse}
-            allSpotsById={allSpotsById}
-            focusCity={cityFilter}
-            onSelectSpot={handleSelectSpotOnMap}
-            onBoundsChange={setMapBounds}
-            onCenterChange={setMapCenter}
-            userLocation={userLocation}
-            locateRequestKey={locateRequestKey}
-            isLocating={isLocating}
-            onRequestLocation={handleRequestLocation}
-            favoriteIds={favoriteSet}
-            visitedIds={visitedSet}
-          />
+          {multiCityMapMode && !activeCourse ? (
+            <WorldPuzzleMap
+              connectedCities={connectedCityNodes}
+              allPlannedSpots={allItinerarySpots}
+              activeCity={cityFilter}
+              onSelectCity={(city) => {
+                setMultiCityMapMode(false);
+                setSelectedSpotId(null);
+                setActiveCourseId(null);
+                setShowDayOnMap(false);
+                setCityFilter(city);
+              }}
+              onSelectSpot={(spot) => {
+                setSelectedSpotId(spot.id);
+              }}
+              onCycleTransport={(city) => {
+                const target = connectedCityNodes.find((c) => c.city === city);
+                if (target && !tripRoute.some((l) => l.city === city)) {
+                  addCityToTripRoute(target.city, target.country, true);
+                }
+                cycleCityTransport(city);
+              }}
+              onClosePuzzle={() => setMultiCityMapMode(false)}
+            />
+          ) : (
+            <>
+              <MapView
+                spots={filteredSpots}
+                plannedSpots={autoConnectDay ? activeDaySpots : []}
+                allPlannedSpots={allItinerarySpots}
+                multiCityView={false}
+                connectedCities={connectedCityNodes}
+                onSelectCityFromMap={(city) => {
+                  setMultiCityMapMode(false);
+                  setCityFilter(city);
+                }}
+                selectedSpotId={selectedSpotId}
+                activeCourse={activeCourse}
+                allSpotsById={allSpotsById}
+                focusCity={cityFilter}
+                onSelectSpot={handleSelectSpotOnMap}
+                onBoundsChange={setMapBounds}
+                onCenterChange={setMapCenter}
+                userLocation={userLocation}
+                locateRequestKey={locateRequestKey}
+                isLocating={isLocating}
+                onRequestLocation={handleRequestLocation}
+                favoriteIds={favoriteSet}
+                visitedIds={visitedSet}
+              />
 
-          {/* Floating Multi-City Connected Islands Toggle on Map */}
-          {connectedCityNodes.length >= 2 && !activeCourse && (
-            <div className="absolute left-1/2 top-3 z-[400] -translate-x-1/2">
-              <button
-                type="button"
-                onClick={() => setMultiCityMapMode((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold shadow-[0_3px_0_rgba(107,78,61,0.18)] transition ${
-                  multiCityMapMode
-                    ? "border-[#6b4e3d] bg-[#f43f5e] text-white hover:bg-rose-600"
-                    : "border-[#6b4e3d] bg-[#fffcf5] text-[#5a4236] hover:bg-[#fff2f6]"
-                }`}
-              >
-                {multiCityMapMode ? (
-                  <>🔍 {cityFilter} 섬만 확대 보기</>
-                ) : (
-                  <>
-                    🗺️ 연결 도시 함께 보기 (
-                    {connectedCityNodes.map((c) => c.city).join(" ↔ ")})
-                  </>
-                )}
-              </button>
-            </div>
+              {/* Floating World Puzzle Map Toggle Pill */}
+              {!activeCourse && (
+                <div className="absolute left-1/2 top-3 z-[400] -translate-x-1/2">
+                  <button
+                    type="button"
+                    onClick={() => setMultiCityMapMode(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3.5 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+                  >
+                    🧩 퍼즐 세계지도 보기
+                    {connectedCityNodes.length > 0 && (
+                      <span className="rounded-full bg-[#f43f5e] px-1.5 py-0.5 text-[10px] font-black text-white">
+                        {connectedCityNodes.length}/8
+                      </span>
+                    )}
+                  </button>
+                </div>
+              )}
+            </>
           )}
 
           {/* Active Course / Day Route Banner on Map */}
