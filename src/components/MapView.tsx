@@ -251,16 +251,19 @@ export default function MapView({
     map.addSource(ISLAND_BORDER_SOURCE, { type: "geojson", data: border });
     map.addSource(ISLAND_RIPPLE_SOURCE, { type: "geojson", data: ripple });
 
-    // Place mask & storybook island rim cleanly above roads/land but below labels if needed
-    map.addLayer({
-      id: ISLAND_MASK_LAYER,
-      type: "fill",
-      source: ISLAND_MASK_SOURCE,
-      paint: {
-        "fill-color": "#b7e5f8",
-        "fill-opacity": 1,
-      },
-    });
+    // Place storybook sea mask only in single-city isolated mode;
+    // in multi-city overview keep pastel continents visible so cross-country/ocean routes make sense!
+    if (!isMulti) {
+      map.addLayer({
+        id: ISLAND_MASK_LAYER,
+        type: "fill",
+        source: ISLAND_MASK_SOURCE,
+        paint: {
+          "fill-color": "#b7e5f8",
+          "fill-opacity": 1,
+        },
+      });
+    }
 
     map.addLayer({
       id: ISLAND_RIPPLE_LAYER,
@@ -413,7 +416,12 @@ export default function MapView({
           geometry: { type: "LineString", coordinates: coords },
         });
 
-        const mode: TransportMode = nodeA.transportToNext ?? "train";
+        const rawKm = haversineMeters(
+          { lng: anchorA[0], lat: anchorA[1] },
+          { lng: anchorB[0], lat: anchorB[1] }
+        ) / 1000;
+        const mode: TransportMode =
+          nodeA.transportToNext ?? (rawKm > 900 ? "flight" : "train");
         const meta = TRANSPORT_META[mode];
         const travel = estimateInterCityTravel(
           { lng: anchorA[0], lat: anchorA[1] },
@@ -422,14 +430,22 @@ export default function MapView({
           mode === "flight"
         );
 
-        const badge = document.createElement("div");
-        badge.style.cssText =
-          "pointer-events:none;background:#fffcf5;color:#5a4236;border:2px solid #f43f5e;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 8px rgba(90,66,54,0.2);";
-        badge.textContent = `${meta.emoji} ${travel.label}`;
-        const arcMarker = new maplibregl.Marker({ element: badge, anchor: "center" })
-          .setLngLat(midpoint)
-          .addTo(map);
-        markersRef.current.push(arcMarker);
+        const ptA = map.project(anchorA);
+        const ptB = map.project(anchorB);
+        const pxDist = Math.hypot(ptB.x - ptA.x, ptB.y - ptA.y);
+        if (pxDist >= 95) {
+          const arcWrapper = document.createElement("div");
+          arcWrapper.style.zIndex = "150";
+          const badge = document.createElement("div");
+          badge.style.cssText =
+            "pointer-events:none;background:#fffcf5;color:#5a4236;border:2px solid #f43f5e;border-radius:9999px;padding:2.5px 9px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 8px rgba(90,66,54,0.18);";
+          badge.textContent = `${meta.emoji} ${travel.label}`;
+          arcWrapper.appendChild(badge);
+          const arcMarker = new maplibregl.Marker({ element: arcWrapper, anchor: "center" })
+            .setLngLat(midpoint)
+            .addTo(map);
+          markersRef.current.push(arcMarker);
+        }
       }
 
       if (arcFeatures.length > 0 && map.isStyleLoaded()) {
@@ -462,48 +478,85 @@ export default function MapView({
         });
       }
 
-      // Render clickable city island label pills showing Day & spot count
+      // Render clickable city island nodes (never touch root wrapper's transform so MapLibre keeps exact geo position!)
+      const placedLabels: { x: number; y: number }[] = [];
       connectedCities.forEach((node, idx) => {
         const anchor = getCityAnchor(node.city);
         if (!anchor) return;
         const flag = COUNTRY_FLAGS[node.country] ?? "📍";
         const dayText = node.dayLabels.length > 0 ? node.dayLabels.join("·") : `Step ${idx + 1}`;
+
+        // Avoid stacked label overlap when nearby cities (e.g. London/Edinburgh/Paris) appear in a global zoom
+        const proj = map.project(anchor);
+        let offsetY = -14;
+        for (const prev of placedLabels) {
+          if (Math.abs(prev.x - proj.x) < 110 && Math.abs(prev.y - (proj.y + offsetY)) < 30) {
+            offsetY -= 32;
+          }
+        }
+        placedLabels.push({ x: proj.x, y: proj.y + offsetY });
+
+        const wrapper = document.createElement("div");
+        wrapper.style.zIndex = String(300 + idx);
+
+        const container = document.createElement("div");
+        container.style.cssText =
+          "display:flex;flex-direction:column;align-items:center;pointer-events:auto;";
+
         const pill = document.createElement("button");
         pill.type = "button";
         pill.style.cssText =
-          "cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:#fffcf5;color:#5a4236;border:2.5px solid #6b4e3d;border-radius:9999px;padding:4px 11px;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(90,66,54,0.22);transition:transform 0.15s ease;";
+          `cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:#fffcf5;color:#5a4236;border:2.5px solid #6b4e3d;border-radius:9999px;padding:3.5px 10px;font-size:11.5px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(90,66,54,0.22);transform:translateY(${offsetY}px);transition:background 0.15s ease;`;
         pill.innerHTML = `<span style="background:#f43f5e;color:#fff;border-radius:9999px;padding:1px 6px;font-size:10px;">${dayText}</span><span>${flag} ${node.city}</span>${node.spotCount > 0 ? `<span style="color:#f43f5e;font-size:11px;">(${node.spotCount})</span>` : ""}`;
         pill.addEventListener("mouseenter", () => {
-          pill.style.transform = "scale(1.06)";
+          pill.style.background = "#fff2f6";
         });
         pill.addEventListener("mouseleave", () => {
-          pill.style.transform = "scale(1)";
+          pill.style.background = "#fffcf5";
         });
         pill.addEventListener("click", (e) => {
           e.stopPropagation();
           onSelectCityFromMap?.(node.city);
         });
-        const cityMarker = new maplibregl.Marker({ element: pill, anchor: "center" })
+
+        const anchorDot = document.createElement("div");
+        anchorDot.style.cssText =
+          "width:14px;height:14px;border-radius:9999px;background:#f43f5e;border:3px solid #fffcf5;box-shadow:0 2px 6px rgba(90,66,54,0.35);cursor:pointer;";
+        anchorDot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          onSelectCityFromMap?.(node.city);
+        });
+
+        container.appendChild(pill);
+        container.appendChild(anchorDot);
+        wrapper.appendChild(container);
+
+        const cityMarker = new maplibregl.Marker({ element: wrapper, anchor: "bottom" })
           .setLngLat(anchor)
           .addTo(map);
         markersRef.current.push(cityMarker);
       });
 
-      // Render compact dots for all planned spots across connected cities
-      allPlannedSpots.forEach((sp) => {
-        const dot = document.createElement("div");
-        dot.style.cssText =
-          "width:10px;height:10px;border-radius:9999px;background:#f43f5e;border:2px solid #fffcf5;box-shadow:0 1px 4px rgba(90,66,54,0.35);cursor:pointer;";
-        dot.title = `${sp.title} (${sp.city})`;
-        dot.addEventListener("click", (e) => {
-          e.stopPropagation();
-          onSelectSpot(sp);
+      // Render compact dots for all planned spots when zoomed in enough to distinguish them
+      if (mapZoom >= 6) {
+        allPlannedSpots.forEach((sp) => {
+          const dotWrapper = document.createElement("div");
+          dotWrapper.style.zIndex = "200";
+          const dot = document.createElement("div");
+          dot.style.cssText =
+            "width:9px;height:9px;border-radius:9999px;background:#f43f5e;border:2px solid #fffcf5;box-shadow:0 1px 4px rgba(90,66,54,0.35);cursor:pointer;";
+          dot.title = `${sp.title} (${sp.city})`;
+          dot.addEventListener("click", (e) => {
+            e.stopPropagation();
+            onSelectSpot(sp);
+          });
+          dotWrapper.appendChild(dot);
+          const m = new maplibregl.Marker({ element: dotWrapper, anchor: "center" })
+            .setLngLat([sp.lng, sp.lat])
+            .addTo(map);
+          markersRef.current.push(m);
         });
-        const m = new maplibregl.Marker({ element: dot, anchor: "center" })
-          .setLngLat([sp.lng, sp.lat])
-          .addTo(map);
-        markersRef.current.push(m);
-      });
+      }
       return;
     }
 

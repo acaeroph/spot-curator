@@ -274,7 +274,7 @@ export default function SpotExplorer({
   function addCityToTripRoute(city: string, country: string, silent = false) {
     setTripRoute((prev) => {
       if (prev.some((l) => l.city === city)) return prev;
-      const next: TripLeg[] = [...prev, { city, country, transportToNext: "train" }];
+      const next: TripLeg[] = [...prev, { city, country }];
       saveTripRoute(next);
       if (!silent) {
         showToast(`${city}을(를) 여행 루트에 연결했습니다.`);
@@ -968,7 +968,7 @@ export default function SpotExplorer({
           country,
           dayLabels: [],
           spotCount: 0,
-          transportToNext: transportByCity.get(city) ?? "train",
+          transportToNext: transportByCity.get(city),
         });
         order.push(city);
       }
@@ -1844,10 +1844,13 @@ export default function SpotExplorer({
                     {connectedCityNodes.map((leg, idx) => {
                       const isCurrent = leg.city === cityFilter && !multiCityMapMode;
                       const nextLeg = connectedCityNodes[idx + 1];
-                      const mode: TransportMode = leg.transportToNext ?? "train";
-                      const tMeta = TRANSPORT_META[mode];
                       const coordA = CITY_COORDS[leg.city];
                       const coordB = nextLeg ? CITY_COORDS[nextLeg.city] : null;
+                      const rawKm =
+                        coordA && coordB ? haversineMeters(coordA, coordB) / 1000 : 0;
+                      const mode: TransportMode =
+                        leg.transportToNext ?? (rawKm > 900 ? "flight" : "train");
+                      const tMeta = TRANSPORT_META[mode];
                       const travel =
                         coordA && coordB
                           ? estimateInterCityTravel(
