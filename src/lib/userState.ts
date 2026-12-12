@@ -3,6 +3,27 @@ const VISITED_KEY = "pinnote:visited:v1";
 const NOTES_KEY = "pinnote:notes:v1";
 const ITINERARY_LEGACY_KEY = "pinnote:itinerary:v1";
 const ITINERARY_CITY_PREFIX = "pinnote:itinerary:v2:";
+const TRIP_ROUTE_KEY = "pinnote:trip-route:v1";
+
+export type TransportMode = "train" | "flight" | "ferry" | "car";
+
+export const TRANSPORT_META: Record<
+  TransportMode,
+  { emoji: string; label: string; speedKmh: number }
+> = {
+  train: { emoji: "🚆", label: "기차", speedKmh: 160 },
+  flight: { emoji: "✈️", label: "비행기", speedKmh: 750 },
+  ferry: { emoji: "⛴️", label: "배", speedKmh: 45 },
+  car: { emoji: "🚗", label: "차량", speedKmh: 85 },
+};
+
+export const TRANSPORT_ORDER: TransportMode[] = ["train", "flight", "ferry", "car"];
+
+export interface TripLeg {
+  city: string;
+  country: string;
+  transportToNext?: TransportMode;
+}
 
 export type TimeSlot = "morning" | "lunch" | "afternoon" | "evening";
 
@@ -116,4 +137,33 @@ export function loadItineraryForCity(city: string): DayPlan[] {
 
 export function saveItineraryForCity(city: string, days: DayPlan[]): void {
   safeWriteJson(`${ITINERARY_CITY_PREFIX}${city}`, days);
+}
+
+export function getCityItinerarySummary(city: string): { spotCount: number; dayCount: number } {
+  const days = loadItineraryForCity(city);
+  let spotCount = 0;
+  let dayCount = 0;
+  for (const d of days) {
+    if (d.spotIds.length > 0) {
+      spotCount += d.spotIds.length;
+      dayCount += 1;
+    }
+  }
+  return { spotCount, dayCount };
+}
+
+export function loadTripRoute(): TripLeg[] {
+  const data = safeReadJson<unknown>(TRIP_ROUTE_KEY, []);
+  if (!Array.isArray(data)) return [];
+  return data.filter(
+    (item): item is TripLeg =>
+      typeof item === "object" &&
+      item !== null &&
+      typeof (item as TripLeg).city === "string" &&
+      typeof (item as TripLeg).country === "string"
+  );
+}
+
+export function saveTripRoute(legs: TripLeg[]): void {
+  safeWriteJson(TRIP_ROUTE_KEY, legs);
 }

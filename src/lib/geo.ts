@@ -412,3 +412,37 @@ export function getSpotSubType(spot: Spot): { emoji: string; label: string } {
   if (/뮤즈|골목|전화부스|포토|스냅|mews/.test(t)) return { emoji: "📸", label: "포토 스팟" };
   return { emoji: "✈️", label: "여행" };
 }
+
+/** Extract ordered deduplicated neighborhood (district) chain for a day's spots. */
+export function extractDistrictChain(
+  spots: Spot[]
+): { district: string; firstSpotId: string; count: number }[] {
+  const chain: { district: string; firstSpotId: string; count: number }[] = [];
+  for (const sp of spots) {
+    const raw = (sp.district || sp.city || "").split("·")[0].trim();
+    if (!raw) continue;
+    const prev = chain[chain.length - 1];
+    if (prev && prev.district === raw) {
+      prev.count += 1;
+    } else {
+      chain.push({ district: raw, firstSpotId: sp.id, count: 1 });
+    }
+  }
+  return chain;
+}
+
+/** Estimate straight-line km and approximate travel time between two cities. */
+export function estimateInterCityTravel(
+  a: LatLngPoint,
+  b: LatLngPoint,
+  speedKmh: number,
+  isFlight: boolean
+): { km: number; label: string } {
+  const km = Math.max(1, Math.round(haversineMeters(a, b) / 1000));
+  const rawHours = km / Math.max(speedKmh, 20) + (isFlight ? 1.2 : 0.3);
+  const totalMins = Math.round((rawHours * 60) / 10) * 10;
+  const h = Math.floor(totalMins / 60);
+  const m = totalMins % 60;
+  const timeStr = h > 0 ? (m > 0 ? `약 ${h}시간 ${m}분` : `약 ${h}시간`) : `약 ${Math.max(10, m)}분`;
+  return { km, label: `${km.toLocaleString()}km · ${timeStr}` };
+}

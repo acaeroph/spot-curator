@@ -29,8 +29,10 @@ import { CATEGORY_META, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
 import {
   buildGoogleMapsRouteUrl,
   estimateDayBudget,
+  estimateInterCityTravel,
   estimateTotalWalkMinutes,
   estimateWalkMinutes,
+  extractDistrictChain,
   formatDistance,
   formatItineraryText,
   getPriceTier,
@@ -44,18 +46,25 @@ import {
 } from "@/lib/geo";
 import {
   DEFAULT_ITINERARY,
+  getCityItinerarySummary,
   loadFavorites,
   loadItineraryForCity,
   loadNotes,
+  loadTripRoute,
   loadVisited,
   saveFavorites,
   saveItineraryForCity,
   saveNotes,
+  saveTripRoute,
   saveVisited,
   TIME_SLOT_META,
   TIME_SLOT_ORDER,
+  TRANSPORT_META,
+  TRANSPORT_ORDER,
   type DayPlan,
   type TimeSlot,
+  type TransportMode,
+  type TripLeg,
 } from "@/lib/userState";
 import SpotDetailModal, { type NearbySpotItem } from "@/components/SpotDetailModal";
 import IngestModal from "@/components/IngestModal";
@@ -116,6 +125,9 @@ export default function SpotExplorer({
   const [itinerary, setItinerary] = useState<DayPlan[]>(DEFAULT_ITINERARY);
   const [activeDayId, setActiveDayId] = useState<string>("day-1");
   const [showDayOnMap, setShowDayOnMap] = useState<boolean>(false);
+  const [autoConnectDay, setAutoConnectDay] = useState<boolean>(true);
+  const [tripRoute, setTripRoute] = useState<TripLeg[]>([]);
+  const [showAddCityPicker, setShowAddCityPicker] = useState<boolean>(false);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [urlReady, setUrlReady] = useState(false);
@@ -141,6 +153,7 @@ export default function SpotExplorer({
     setFavoriteIds(loadFavorites());
     setVisitedIds(loadVisited());
     setNotesById(loadNotes());
+    setTripRoute(loadTripRoute());
 
     const urlCity = params.get("city");
     const resolvedCity =
@@ -251,6 +264,42 @@ export default function SpotExplorer({
     });
   }
 
+  function updateTripRoute(updater: (prev: TripLeg[]) => TripLeg[]) {
+    setTripRoute((prev) => {
+      const next = updater(prev);
+      saveTripRoute(next);
+      return next;
+    });
+  }
+
+  function addCityToTripRoute(city: string, country: string, silent = false) {
+    setTripRoute((prev) => {
+      if (prev.some((l) => l.city === city)) return prev;
+      const next: TripLeg[] = [...prev, { city, country, transportToNext: "train" }];
+      saveTripRoute(next);
+      if (!silent) {
+        showToast(`${city}을(를) 여행 루트에 연결했습니다.`);
+      }
+      return next;
+    });
+  }
+
+  function removeCityFromTripRoute(city: string) {
+    updateTripRoute((prev) => prev.filter((l) => l.city !== city));
+  }
+
+  function cycleCityTransport(city: string) {
+    updateTripRoute((prev) =>
+      prev.map((leg) => {
+        if (leg.city !== city) return leg;
+        const curr: TransportMode = leg.transportToNext ?? "train";
+        const idx = TRANSPORT_ORDER.indexOf(curr);
+        const nextMode = TRANSPORT_ORDER[(idx + 1) % TRANSPORT_ORDER.length];
+        return { ...leg, transportToNext: nextMode };
+      })
+    );
+  }
+
   function toggleSpotInDay(dayId: string, spotId: string) {
     const targetDay = itinerary.find((d) => d.id === dayId);
     if (!targetDay) return;
@@ -271,6 +320,9 @@ export default function SpotExplorer({
         };
       })
     );
+    if (!exists) {
+      addCityToTripRoute(cityFilter, activeCountry, true);
+    }
     showToast(
       exists
         ? `${targetDay.label}에서 제거했습니다.`
@@ -455,6 +507,48 @@ export default function SpotExplorer({
     }));
     const text = formatItineraryText(`PinNote ${cityFilter} 여행 일정`, daysPayload, notesById);
     copyTextToClipboard(text, `${cityFilter} 전체 일정 텍스트가 복사되었습니다! (카톡·노션 붙여넣기)`);
+  }
+
+  function handleCopyMultiCityTrip() {
+    if (tripRoute.length === 0) return;
+    const sections: string[] = [
+      `🧭 PinNote 다도시 여행 루트 (${tripRoute.map((l) => l.city).join(" → ")})`,
+      "",
+    ];
+    tripRoute.forEach((leg, idx) => {
+      const flag = COUNTRY_FLAGS[leg.country] ?? "📍";
+      const days = leg.city === cityFilter ? itinerary : loadItineraryForCity(leg.city);
+      const daysPayload = days.map((d) => ({
+        dayLabel: d.label,
+        spots: d.spotIds.map((id) => allSpotsById[id]).filter(Boolean),
+        timeSlots: d.timeSlots,
+      }));
+      const hasSpots = daysPayload.some((d) => d.spots.length > 0);
+      if (hasSpots) {
+        sections.push(formatItineraryText(`${flag} ${leg.city}`, daysPayload, notesById));
+      } else {
+        sections.push(`📍 ${flag} ${leg.city} (일정 미정)`);
+      }
+
+      const nextLeg = tripRoute[idx + 1];
+      if (nextLeg) {
+        const mode: TransportMode = leg.transportToNext ?? "train";
+        const meta = TRANSPORT_META[mode];
+        const coordA = CITY_COORDS[leg.city];
+        const coordB = CITY_COORDS[nextLeg.city];
+        const travel =
+          coordA && coordB
+            ? estimateInterCityTravel(coordA, coordB, meta.speedKmh, mode === "flight").label
+            : "";
+        sections.push("");
+        sections.push(`⬇️ ${meta.emoji} ${meta.label} 이동: ${leg.city} → ${nextLeg.city}${travel ? ` (${travel})` : ""}`);
+        sections.push("");
+      }
+    });
+    copyTextToClipboard(
+      sections.join("\n").trim(),
+      "전체 도시 연결 여행 루트가 복사되었습니다!"
+    );
   }
 
   function handleRequestLocation() {
@@ -820,6 +914,21 @@ export default function SpotExplorer({
         : [],
     [activeDay, allSpotsById]
   );
+
+  const activeDistrictChain = useMemo(
+    () => extractDistrictChain(activeDaySpots),
+    [activeDaySpots]
+  );
+
+  const allAvailableCities = useMemo(() => {
+    const list: { city: string; country: string }[] = [];
+    for (const country of countries) {
+      for (const city of countryToCities[country] ?? []) {
+        list.push({ city, country });
+      }
+    }
+    return list;
+  }, [countries, countryToCities]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
@@ -1606,16 +1715,147 @@ export default function SpotExplorer({
               )}
             </div>
           ) : (
-            /* Multi-Day Itinerary Planner Tab (isolated per city) */
+            /* Multi-Day Itinerary Planner Tab (isolated per city + multi-city trip chain) */
             <div className="flex flex-1 flex-col overflow-hidden">
-              {/* City-Specific Itinerary Header */}
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-indigo-50/60 px-3 py-1.5 text-[11px] font-bold text-indigo-900">
-                <span>
-                  {COUNTRY_FLAGS[activeCountry] ?? "📍"} {cityFilter} 전용 일정
-                </span>
-                <span className="text-[10px] font-semibold text-indigo-600">
-                  도시별 자동 저장
-                </span>
+              {/* Multi-City Connected Trip Route Bar */}
+              <div className="shrink-0 border-b border-slate-100 bg-indigo-50/60 px-3 py-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-indigo-950">
+                  <span>
+                    🧭 여행 루트 · {COUNTRY_FLAGS[activeCountry] ?? "📍"} {cityFilter}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {tripRoute.length >= 2 && (
+                      <button
+                        type="button"
+                        onClick={handleCopyMultiCityTrip}
+                        className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 shadow-2xs transition hover:bg-indigo-100"
+                      >
+                        전체 루트 복사
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowAddCityPicker((v) => !v)}
+                      className="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white transition hover:bg-indigo-700"
+                    >
+                      {showAddCityPicker ? "닫기" : "+ 도시 연결"}
+                    </button>
+                  </div>
+                </div>
+
+                {tripRoute.length > 0 ? (
+                  <div className="mt-1.5 flex items-center gap-1 overflow-x-auto pb-0.5">
+                    {tripRoute.map((leg, idx) => {
+                      const isCurrent = leg.city === cityFilter;
+                      const summary = isCurrent
+                        ? {
+                            spotCount: totalItinerarySpots,
+                            dayCount: itinerary.filter((d) => d.spotIds.length > 0).length,
+                          }
+                        : getCityItinerarySummary(leg.city);
+                      const nextLeg = tripRoute[idx + 1];
+                      const mode: TransportMode = leg.transportToNext ?? "train";
+                      const tMeta = TRANSPORT_META[mode];
+                      const coordA = CITY_COORDS[leg.city];
+                      const coordB = nextLeg ? CITY_COORDS[nextLeg.city] : null;
+                      const travel =
+                        coordA && coordB
+                          ? estimateInterCityTravel(
+                              coordA,
+                              coordB,
+                              tMeta.speedKmh,
+                              mode === "flight"
+                            )
+                          : null;
+
+                      return (
+                        <div key={leg.city} className="inline-flex shrink-0 items-center gap-1">
+                          <div
+                            className={`inline-flex items-center rounded-full border text-[11px] font-bold transition ${
+                              isCurrent
+                                ? "border-indigo-600 bg-indigo-600 text-white"
+                                : "border-indigo-200 bg-white text-indigo-900 hover:border-indigo-400"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedSpotId(null);
+                                setActiveCourseId(null);
+                                setShowDayOnMap(false);
+                                setCityFilter(leg.city);
+                              }}
+                              className="py-0.5 pl-2 pr-1"
+                            >
+                              {COUNTRY_FLAGS[leg.country] ?? "📍"} {leg.city}
+                              {summary.spotCount > 0 && (
+                                <span className="ml-1 text-[10px] opacity-80">
+                                  ({summary.spotCount})
+                                </span>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeCityFromTripRoute(leg.city)}
+                              aria-label={`${leg.city} 루트에서 제거`}
+                              title={`${leg.city} 연결 해제`}
+                              className={`mr-1 flex h-3.5 w-3.5 items-center justify-center rounded-full transition ${
+                                isCurrent
+                                  ? "text-indigo-100 hover:bg-white/20 hover:text-white"
+                                  : "text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+                              }`}
+                            >
+                              <X className="h-2.5 w-2.5" />
+                            </button>
+                          </div>
+
+                          {nextLeg && (
+                            <button
+                              type="button"
+                              onClick={() => cycleCityTransport(leg.city)}
+                              title={`클릭해 이동 수단 변경 (${tMeta.label}${travel ? ` · ${travel.label}` : ""})`}
+                              className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-dashed border-indigo-300 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 transition hover:border-indigo-500 hover:bg-white"
+                            >
+                              <span>{tMeta.emoji}</span>
+                              {travel && <span>{travel.km}km</span>}
+                              <span>→</span>
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-1 text-[10px] font-medium text-indigo-700/80">
+                    스팟을 담거나 &ldquo;+ 도시 연결&rdquo;로 여러 도시를 하나의 여행 루트로 이어보세요.
+                  </p>
+                )}
+
+                {showAddCityPicker && (
+                  <div className="mt-2 flex flex-wrap gap-1 border-t border-indigo-100 pt-2">
+                    {allAvailableCities
+                      .filter((c) => !tripRoute.some((l) => l.city === c.city))
+                      .map((c) => (
+                        <button
+                          key={c.city}
+                          type="button"
+                          onClick={() => {
+                            addCityToTripRoute(c.city, c.country);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50"
+                        >
+                          + {COUNTRY_FLAGS[c.country] ?? "📍"} {c.city}
+                        </button>
+                      ))}
+                    {allAvailableCities.every((c) =>
+                      tripRoute.some((l) => l.city === c.city)
+                    ) && (
+                      <span className="text-[10px] font-medium text-indigo-600">
+                        모든 도시가 여행 루트에 연결되어 있습니다.
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
               {/* Day Pills */}
               <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2.5">
@@ -1681,6 +1921,19 @@ export default function SpotExplorer({
                   <>
                     <button
                       type="button"
+                      onClick={() => setAutoConnectDay((v) => !v)}
+                      title="일정에 담긴 스팟과 동네를 지도 위 점선으로 자동 연결"
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                        autoConnectDay
+                          ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                          : "border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
+                      }`}
+                    >
+                      <Route className="h-3 w-3" />
+                      {autoConnectDay ? "자동 선 연결 ON" : "자동 선 연결 OFF"}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         setActiveCourseId(null);
                         setShowDayOnMap((v) => !v);
@@ -1692,8 +1945,7 @@ export default function SpotExplorer({
                           : "bg-slate-900 text-white hover:bg-slate-800"
                       }`}
                     >
-                      <Route className="h-3 w-3" />
-                      {showDayOnMap ? "지도 경로 해제" : "지도 경로 보기"}
+                      {showDayOnMap ? "집중 보기 해제" : "경로만 집중 보기"}
                     </button>
                     <a
                       href={buildGoogleMapsRouteUrl(activeDaySpots)}
@@ -1739,6 +1991,34 @@ export default function SpotExplorer({
                   </div>
                 );
               })()}
+
+              {/* Connected Neighborhood (Village / District) Chain for Active Day */}
+              {activeDistrictChain.length >= 2 && (
+                <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-rose-100 bg-rose-50/50 px-3 py-1.5 text-[11px] font-bold text-rose-900">
+                  <span className="shrink-0 text-[10px] text-rose-600">🏘️ 마을 동선</span>
+                  {activeDistrictChain.map((item, idx) => (
+                    <span
+                      key={`${item.district}-${idx}`}
+                      className="inline-flex shrink-0 items-center gap-1"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSpotId(item.firstSpotId);
+                          setSheetSnap("peek");
+                        }}
+                        className="rounded-full border border-rose-200 bg-white px-2 py-0.5 text-[10px] font-bold text-rose-800 transition hover:border-rose-400 hover:bg-rose-50"
+                      >
+                        {item.district}
+                        {item.count > 1 ? ` (${item.count})` : ""}
+                      </button>
+                      {idx < activeDistrictChain.length - 1 && (
+                        <span className="text-rose-400">→</span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               {/* Active Day Spots List */}
               <div className="flex-1 space-y-2 overflow-y-auto p-3">
@@ -1886,6 +2166,7 @@ export default function SpotExplorer({
         <main className="relative flex-1">
           <MapView
             spots={filteredSpots}
+            plannedSpots={autoConnectDay ? activeDaySpots : []}
             selectedSpotId={selectedSpotId}
             activeCourse={activeCourse}
             allSpotsById={allSpotsById}

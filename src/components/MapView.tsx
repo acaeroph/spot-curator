@@ -5,7 +5,7 @@ import L from "leaflet";
 import * as maplibregl from "maplibre-gl";
 import { Loader2, LocateFixed } from "lucide-react";
 import type { Course, Spot } from "@/types";
-import type { LatLngPoint } from "@/lib/geo";
+import { estimateWalkMinutes, haversineMeters, type LatLngPoint } from "@/lib/geo";
 import { CITY_BOUNDS, CITY_COORDS } from "@/lib/constants";
 import { CITY_OUTLINES } from "@/lib/cityOutlines";
 import { buildCityIslandGeoJson, getNookMapStyle } from "@/lib/nookMapStyle";
@@ -13,6 +13,9 @@ import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
+const PLANNED_ROUTE_SOURCE_ID = "pinnote-planned-route";
+const PLANNED_ROUTE_HALO_ID = "pinnote-planned-route-halo";
+const PLANNED_ROUTE_LINE_ID = "pinnote-planned-route-line";
 
 const ISLAND_MASK_SOURCE = "pinnote-city-mask";
 const ISLAND_BORDER_SOURCE = "pinnote-city-border";
@@ -24,6 +27,7 @@ const ISLAND_RIPPLE_LAYER = "pinnote-city-water-ripple";
 
 interface MapViewProps {
   spots: Spot[];
+  plannedSpots?: Spot[];
   selectedSpotId: string | null;
   activeCourse: Course | null;
   allSpotsById: Record<string, Spot>;
@@ -44,6 +48,7 @@ interface MapViewProps {
 
 export default function MapView({
   spots,
+  plannedSpots = [],
   selectedSpotId,
   activeCourse,
   allSpotsById,
@@ -321,6 +326,9 @@ export default function MapView({
     if (map.isStyleLoaded()) {
       if (map.getLayer(ROUTE_LAYER_ID)) map.removeLayer(ROUTE_LAYER_ID);
       if (map.getSource(ROUTE_SOURCE_ID)) map.removeSource(ROUTE_SOURCE_ID);
+      if (map.getLayer(PLANNED_ROUTE_LINE_ID)) map.removeLayer(PLANNED_ROUTE_LINE_ID);
+      if (map.getLayer(PLANNED_ROUTE_HALO_ID)) map.removeLayer(PLANNED_ROUTE_HALO_ID);
+      if (map.getSource(PLANNED_ROUTE_SOURCE_ID)) map.removeSource(PLANNED_ROUTE_SOURCE_ID);
     }
 
     const courseOrderMap = new Map<string, number>();
@@ -332,6 +340,13 @@ export default function MapView({
           courseOrderMap.set(id, idx + 1);
           courseSpots.push(s);
         }
+      });
+    }
+
+    const plannedOrderMap = new Map<string, number>();
+    if (!activeCourse && !pickMode) {
+      plannedSpots.forEach((s, idx) => {
+        plannedOrderMap.set(s.id, idx + 1);
       });
     }
 
@@ -369,6 +384,70 @@ export default function MapView({
       const bounds = new maplibregl.LngLatBounds();
       coords.forEach((c) => bounds.extend(c));
       map.fitBounds(bounds, { padding: 70, maxZoom: 15, duration: 700 });
+    } else if (!activeCourse && !pickMode && plannedSpots.length >= 2 && map.isStyleLoaded()) {
+      const coords = plannedSpots.map((s) => [s.lng, s.lat] as [number, number]);
+      map.addSource(PLANNED_ROUTE_SOURCE_ID, {
+        type: "geojson",
+        data: {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "LineString",
+            coordinates: coords,
+          },
+        },
+      });
+      map.addLayer({
+        id: PLANNED_ROUTE_HALO_ID,
+        type: "line",
+        source: PLANNED_ROUTE_SOURCE_ID,
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": "#fffcf5",
+          "line-width": 6.5,
+          "line-opacity": 0.92,
+        },
+      });
+      map.addLayer({
+        id: PLANNED_ROUTE_LINE_ID,
+        type: "line",
+        source: PLANNED_ROUTE_SOURCE_ID,
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": "#f43f5e",
+          "line-width": 3.5,
+          "line-opacity": 0.9,
+          "line-dasharray": [2.2, 1.8],
+        },
+      });
+
+      // Render subtle midpoint badges showing district transition or walk time
+      for (let i = 0; i < plannedSpots.length - 1; i++) {
+        const a = plannedSpots[i];
+        const b = plannedSpots[i + 1];
+        const ptA = map.project([a.lng, a.lat]);
+        const ptB = map.project([b.lng, b.lat]);
+        const pxDist = Math.hypot(ptB.x - ptA.x, ptB.y - ptA.y);
+        if (pxDist < 62) continue;
+
+        const distA = (a.district || "").split("·")[0].trim();
+        const distB = (b.district || "").split("·")[0].trim();
+        const walkMin = estimateWalkMinutes(haversineMeters(a, b));
+        const label =
+          distA && distB && distA !== distB
+            ? `${distA}→${distB} · ${walkMin}분`
+            : `🚶 ${walkMin}분`;
+
+        const pill = document.createElement("div");
+        pill.style.cssText =
+          "pointer-events:none;background:#fffcf5;color:#5a4236;border:1.5px solid #f43f5e;border-radius:9999px;padding:1.5px 7px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(90,66,54,0.18);";
+        pill.textContent = label;
+
+        const midMarker = new maplibregl.Marker({ element: pill, anchor: "center" })
+          .setLngLat([(a.lng + b.lng) / 2, (a.lat + b.lat) / 2])
+          .addTo(map);
+        markersRef.current.push(midMarker);
+      }
     }
 
     const renderSinglePin = (spot: Spot, overrideLngLat?: [number, number]) => {
@@ -376,12 +455,13 @@ export default function MapView({
       const isFav = favoriteIds?.has(spot.id) ?? false;
       const isVisited = visitedIds?.has(spot.id) ?? false;
       const orderNum = courseOrderMap.get(spot.id);
+      const plannedNum = plannedOrderMap.get(spot.id);
       const size = isSelected ? 40 : orderNum ? 34 : mapZoom >= 16 ? 34 : 30;
 
       const wrapper = document.createElement("div");
       wrapper.className = "pin-wrapper relative";
       wrapper.style.zIndex = String(
-        isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 10
+        isSelected ? 1000 : orderNum ? 500 : plannedNum ? 450 : isFav ? 300 : 10
       );
 
       if (!orderNum) {
@@ -393,6 +473,14 @@ export default function MapView({
         const pinEl = document.createElement("div");
         pinEl.className = `kawaii-sticker-pin ${isSelected ? "active" : ""}`;
         pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="kawaii-sticker-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.75;" : ""}" />`;
+
+        if (plannedNum) {
+          const numBadge = document.createElement("span");
+          numBadge.style.cssText =
+            "position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffcf5;box-shadow:0 2px 4px rgba(90,66,54,0.28);";
+          numBadge.textContent = String(plannedNum);
+          pinEl.appendChild(numBadge);
+        }
 
         if (isVisited) {
           const check = document.createElement("span");
@@ -462,7 +550,7 @@ export default function MapView({
       const clusters: { x: number; y: number; spots: Spot[] }[] = [];
 
       for (const spot of displaySpots) {
-        if (spot.id === selectedSpotId) {
+        if (spot.id === selectedSpotId || plannedOrderMap.has(spot.id)) {
           renderSinglePin(spot);
           continue;
         }
@@ -559,8 +647,19 @@ export default function MapView({
         markersRef.current.push(marker);
       }
     }
+
+    // Ensure every planned stop always has a visible numbered pin even when filters narrow displaySpots
+    if (!activeCourse && !pickMode && plannedSpots.length > 0) {
+      const renderedIds = new Set(displaySpots.map((s) => s.id));
+      for (const ps of plannedSpots) {
+        if (!renderedIds.has(ps.id)) {
+          renderSinglePin(ps);
+        }
+      }
+    }
   }, [
     spots,
+    plannedSpots,
     selectedSpotId,
     activeCourse,
     allSpotsById,
