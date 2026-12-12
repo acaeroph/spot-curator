@@ -849,6 +849,7 @@ export default function SpotExplorer({
               const nextCountry = e.target.value;
               const firstCity = countryToCities[nextCountry]?.[0];
               if (firstCity) {
+                setSelectedSpotId(null);
                 setActiveCourseId(null);
                 setShowDayOnMap(false);
                 setCityFilter(firstCity);
@@ -874,6 +875,7 @@ export default function SpotExplorer({
           <select
             value={cityFilter}
             onChange={(e) => {
+              setSelectedSpotId(null);
               setActiveCourseId(null);
               setShowDayOnMap(false);
               setCityFilter(e.target.value);

@@ -7,6 +7,7 @@ import { Loader2, LocateFixed } from "lucide-react";
 import type { Course, Spot } from "@/types";
 import type { LatLngPoint } from "@/lib/geo";
 import { CITY_BOUNDS, CITY_COORDS } from "@/lib/constants";
+import { CITY_OUTLINES } from "@/lib/cityOutlines";
 import { buildCityIslandGeoJson, getNookMapStyle } from "@/lib/nookMapStyle";
 import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
 
@@ -572,39 +573,90 @@ export default function MapView({
     styleRevision,
   ]);
 
-  // Lock map bounds & jump cleanly to selected city island
+  // Center & fit selected city island cleanly in the viewport and lock pan bounds symmetrically
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || activeCourse || pickMode) return;
 
+    const outline = CITY_OUTLINES[focusCity];
+    if (outline && outline.length >= 3) {
+      map.setMaxBounds(null);
+      map.setMinZoom(4);
+
+      const outlineBounds = new maplibregl.LngLatBounds();
+      for (const pt of outline) {
+        outlineBounds.extend(pt);
+      }
+
+      map.fitBounds(outlineBounds, {
+        padding: { top: 44, bottom: 44, left: 44, right: 44 },
+        animate: false,
+      });
+
+      const fittedZoom = map.getZoom();
+      setMapZoom(Math.round(fittedZoom));
+      map.setMinZoom(Math.max(7, fittedZoom - 0.6));
+
+      // Pad maxBounds symmetrically around the union of island + fitted viewport
+      // so MapLibre never clamps or pushes the city island off-center on any aspect ratio
+      const viewBounds = map.getBounds();
+      const swLng = Math.min(outlineBounds.getSouthWest().lng, viewBounds.getSouthWest().lng);
+      const swLat = Math.min(outlineBounds.getSouthWest().lat, viewBounds.getSouthWest().lat);
+      const neLng = Math.max(outlineBounds.getNorthEast().lng, viewBounds.getNorthEast().lng);
+      const neLat = Math.max(outlineBounds.getNorthEast().lat, viewBounds.getNorthEast().lat);
+      const spanLng = Math.max(neLng - swLng, 0.1);
+      const spanLat = Math.max(neLat - swLat, 0.08);
+      map.setMaxBounds([
+        [swLng - spanLng * 0.35, swLat - spanLat * 0.35],
+        [neLng + spanLng * 0.35, neLat + spanLat * 0.35],
+      ]);
+      return;
+    }
+
     const cityBound = CITY_BOUNDS[focusCity];
     if (cityBound) {
       map.setMaxBounds(null);
-      map.setMinZoom(Math.max(9.5, cityBound.minZoom - 0.5));
-      const preset = CITY_COORDS[focusCity];
-      if (preset) {
-        map.jumpTo({
-          center: [preset.lng, preset.lat],
-          zoom: preset.zoom,
-        });
-      }
-      map.setMaxBounds(cityBound.bounds);
+      map.setMinZoom(4);
+      map.fitBounds(cityBound.bounds, {
+        padding: { top: 44, bottom: 44, left: 44, right: 44 },
+        animate: false,
+      });
+      const fittedZoom = map.getZoom();
+      setMapZoom(Math.round(fittedZoom));
+      map.setMinZoom(Math.max(7, fittedZoom - 0.6));
+      const viewBounds = map.getBounds();
+      const spanLng = Math.max(
+        viewBounds.getNorthEast().lng - viewBounds.getSouthWest().lng,
+        0.1
+      );
+      const spanLat = Math.max(
+        viewBounds.getNorthEast().lat - viewBounds.getSouthWest().lat,
+        0.08
+      );
+      map.setMaxBounds([
+        [viewBounds.getSouthWest().lng - spanLng * 0.35, viewBounds.getSouthWest().lat - spanLat * 0.35],
+        [viewBounds.getNorthEast().lng + spanLng * 0.35, viewBounds.getNorthEast().lat + spanLat * 0.35],
+      ]);
       return;
     }
 
     const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
     if (citySpots.length > 0) {
       map.setMaxBounds(null);
-      map.setMinZoom(10);
+      map.setMinZoom(8);
       const bounds = new maplibregl.LngLatBounds();
       citySpots.forEach((s) => bounds.extend([s.lng, s.lat]));
-      map.fitBounds(bounds, { padding: 70, maxZoom: 14, duration: 500 });
+      map.fitBounds(bounds, { padding: 70, maxZoom: 14, animate: false });
       const sw = bounds.getSouthWest();
       const ne = bounds.getNorthEast();
       map.setMaxBounds([
         [sw.lng - 0.25, sw.lat - 0.18],
         [ne.lng + 0.25, ne.lat + 0.18],
       ]);
+    } else if (CITY_COORDS[focusCity]) {
+      const preset = CITY_COORDS[focusCity];
+      map.setMaxBounds(null);
+      map.jumpTo({ center: [preset.lng, preset.lat], zoom: preset.zoom });
     }
   }, [focusCity, activeCourse, pickMode, mapReady]);
 
