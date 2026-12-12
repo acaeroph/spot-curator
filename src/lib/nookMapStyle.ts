@@ -30,6 +30,7 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
     "poi_r1",
     "poi_r7",
     "poi_r20",
+    "building-3d",
   ]);
 
   const layers: StyleSpecification["layers"] = [];
@@ -68,32 +69,10 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
       } else if (id === "aeroway_fill") {
         paint["fill-color"] = "#f7f0e6";
       } else if (id === "building") {
-        paint["fill-color"] = "#f6ead9";
-        paint["fill-outline-color"] = "#d8c2a8";
+        // Soft whisper-light cream footprint pads underneath kawaii 2.5D cottages
+        paint["fill-color"] = "#f8efe2";
+        paint["fill-outline-color"] = "#eee0ce";
       }
-    } else if (layer.type === "fill-extrusion" && id === "building-3d") {
-      // Gentle low-profile pastel diorama blocks so kawaii cottages blend naturally on top
-      paint["fill-extrusion-height"] = [
-        "min",
-        ["*", ["coalesce", ["get", "render_height"], 8], 0.35],
-        11,
-      ];
-      paint["fill-extrusion-base"] = 0;
-      paint["fill-extrusion-color"] = [
-        "match",
-        ["%", ["to-number", ["round", ["coalesce", ["get", "render_height"], 10]]], 5],
-        0,
-        "#f9ebd8",
-        1,
-        "#fae3e8",
-        2,
-        "#f9f0d2",
-        3,
-        "#e4f2e0",
-        "#e3eff7",
-      ];
-      paint["fill-extrusion-opacity"] = 0.62;
-      paint["fill-extrusion-vertical-gradient"] = true;
     } else if (layer.type === "line") {
       if (id.startsWith("waterway")) {
         paint["line-color"] = "#b7e5f8";

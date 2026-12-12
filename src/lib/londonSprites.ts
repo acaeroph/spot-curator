@@ -1,3 +1,4 @@
+import type * as maplibregl from "maplibre-gl";
 import type { Spot } from "@/types";
 
 export type LondonSpriteKey =
@@ -61,4 +62,199 @@ export function getLondonSpriteKey(spot: Spot): LondonSpriteKey {
   }
 
   return "clock_tower";
+}
+
+function loadWashedSpriteImageData(
+  src: string,
+  washColor: string
+): Promise<ImageData | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const size = 96;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      // Fit centered at bottom of 96x96 canvas
+      const scale = Math.min((size - 8) / img.width, (size - 8) / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = (size - dw) / 2;
+      const dy = size - dh - 4;
+
+      ctx.drawImage(img, dx, dy, dw, dh);
+
+      // Soft milky-pastel wash so background cottages recede gently behind clickable spot pins
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.fillStyle = washColor;
+      ctx.fillRect(0, 0, size, size);
+      ctx.globalCompositeOperation = "source-over";
+
+      resolve(ctx.getImageData(0, 0, size, size));
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function createKawaiiTreeImageData(): ImageData | null {
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  // Soft ground shadow
+  ctx.fillStyle = "rgba(90, 66, 54, 0.14)";
+  ctx.beginPath();
+  ctx.ellipse(32, 56, 15, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cute trunk
+  ctx.fillStyle = "#b88a68";
+  ctx.strokeStyle = "#6b4e3d";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.roundRect(27, 38, 10, 17, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // Fluffy hand-drawn 3-puff pastel foliage
+  ctx.fillStyle = "#b5e69c";
+  ctx.beginPath();
+  ctx.arc(22, 31, 12, 0, Math.PI * 2);
+  ctx.arc(42, 31, 12, 0, Math.PI * 2);
+  ctx.arc(32, 21, 14, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Soft highlight puff
+  ctx.fillStyle = "#d3f3be";
+  ctx.beginPath();
+  ctx.arc(28, 18, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Soft cocoa-brown outline around silhouette
+  ctx.strokeStyle = "#7a5e4d";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(22, 31, 12, Math.PI * 0.45, Math.PI * 1.45);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(32, 21, 14, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(42, 31, 12, -Math.PI * 0.45, Math.PI * 0.55);
+  ctx.stroke();
+
+  return ctx.getImageData(0, 0, size, size);
+}
+
+/**
+ * Registers soft pastel background cottages and fluffy trees in MapLibre GL
+ * and mounts native 60fps WebGL symbol layers over OSM building & park polygons
+ * so the entire world map becomes a cohesive 2.5D Chiikawa-style pastel town.
+ */
+export async function addKawaiiBgLayers(map: maplibregl.Map): Promise<void> {
+  if (typeof document === "undefined") return;
+  if (!map.getSource("openmaptiles")) return;
+
+  const bgSpecs: { id: string; src: string; wash: string }[] = [
+    { id: "bg-cottage-0", src: "/sprites/kawaii/cafe_house.png", wash: "rgba(255, 250, 242, 0.44)" },
+    { id: "bg-cottage-1", src: "/sprites/kawaii/bistro_house.png", wash: "rgba(255, 250, 242, 0.46)" },
+    { id: "bg-cottage-2", src: "/sprites/kawaii/bakery_house.png", wash: "rgba(255, 250, 242, 0.46)" },
+  ];
+
+  await Promise.all(
+    bgSpecs.map(async (spec) => {
+      if (map.hasImage(spec.id)) return;
+      const data = await loadWashedSpriteImageData(spec.src, spec.wash);
+      if (data && !map.hasImage(spec.id)) {
+        map.addImage(spec.id, data, { pixelRatio: 2 });
+      }
+    })
+  );
+
+  if (!map.hasImage("bg-kawaii-tree")) {
+    const treeData = createKawaiiTreeImageData();
+    if (treeData) {
+      map.addImage("bg-kawaii-tree", treeData, { pixelRatio: 2 });
+    }
+  }
+
+  // Insert right below the first symbol/label layer so street & district names remain readable
+  const firstLabelLayer = map
+    .getStyle()
+    .layers?.find((l) => l.type === "symbol")?.id;
+
+  if (!map.getLayer("kawaii-bg-trees") && map.hasImage("bg-kawaii-tree")) {
+    map.addLayer(
+      {
+        id: "kawaii-bg-trees",
+        type: "symbol",
+        source: "openmaptiles",
+        "source-layer": "park",
+        minzoom: 13.5,
+        layout: {
+          "symbol-placement": "point",
+          "icon-image": "bg-kawaii-tree",
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 13.5, 0.45, 16, 0.72, 18, 0.95],
+          "icon-anchor": "bottom",
+          "icon-allow-overlap": false,
+          "icon-padding": 14,
+          "icon-pitch-alignment": "viewport",
+          "icon-rotation-alignment": "viewport",
+        },
+        paint: {
+          "icon-opacity": ["interpolate", ["linear"], ["zoom"], 13.5, 0, 14.3, 0.82],
+        },
+      },
+      firstLabelLayer
+    );
+  }
+
+  if (
+    !map.getLayer("kawaii-bg-buildings") &&
+    map.hasImage("bg-cottage-0") &&
+    map.hasImage("bg-cottage-1") &&
+    map.hasImage("bg-cottage-2")
+  ) {
+    map.addLayer(
+      {
+        id: "kawaii-bg-buildings",
+        type: "symbol",
+        source: "openmaptiles",
+        "source-layer": "building",
+        minzoom: 14.5,
+        layout: {
+          "symbol-placement": "point",
+          "icon-image": [
+            "match",
+            ["%", ["to-number", ["round", ["coalesce", ["get", "render_height"], 8]]], 3],
+            0,
+            "bg-cottage-0",
+            1,
+            "bg-cottage-1",
+            "bg-cottage-2",
+          ],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 14.5, 0.4, 16, 0.56, 18, 0.74],
+          "icon-anchor": "bottom",
+          "icon-allow-overlap": false,
+          "icon-padding": 10,
+          "icon-pitch-alignment": "viewport",
+          "icon-rotation-alignment": "viewport",
+        },
+        paint: {
+          "icon-opacity": ["interpolate", ["linear"], ["zoom"], 14.5, 0, 15.2, 0.85],
+        },
+      },
+      firstLabelLayer
+    );
+  }
 }

@@ -13,7 +13,11 @@ import {
   MAP_STYLE_LABELS,
   type MapStyle,
 } from "@/lib/nookMapStyle";
-import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
+import {
+  addKawaiiBgLayers,
+  getLondonSpriteKey,
+  LONDON_SPRITE_META,
+} from "@/lib/londonSprites";
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
@@ -64,6 +68,8 @@ export default function MapView({
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
+  const mapStyleRef = useRef<MapStyle>(mapStyle);
+  mapStyleRef.current = mapStyle;
   const [is25d, setIs25d] = useState<boolean>(true);
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
@@ -130,6 +136,9 @@ export default function MapView({
       });
 
       map.on("style.load", () => {
+        if (mapStyleRef.current === "nook") {
+          void addKawaiiBgLayers(map);
+        }
         setStyleRevision((r) => r + 1);
       });
 
