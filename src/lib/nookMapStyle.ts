@@ -68,25 +68,31 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
       } else if (id === "aeroway_fill") {
         paint["fill-color"] = "#f7f0e6";
       } else if (id === "building") {
-        paint["fill-color"] = "#f9ecdc";
-        paint["fill-outline-color"] = "#ebd8c3";
+        paint["fill-color"] = "#f6ead9";
+        paint["fill-outline-color"] = "#d8c2a8";
       }
     } else if (layer.type === "fill-extrusion" && id === "building-3d") {
-      // Soft marshmallow-pastel 3D blocks (zero stretched textures)
+      // Gentle low-profile pastel diorama blocks so kawaii cottages blend naturally on top
+      paint["fill-extrusion-height"] = [
+        "min",
+        ["*", ["coalesce", ["get", "render_height"], 8], 0.35],
+        11,
+      ];
+      paint["fill-extrusion-base"] = 0;
       paint["fill-extrusion-color"] = [
         "match",
         ["%", ["to-number", ["round", ["coalesce", ["get", "render_height"], 10]]], 5],
         0,
-        "#fff1dc",
+        "#f9ebd8",
         1,
-        "#ffe8ef",
+        "#fae3e8",
         2,
-        "#fff6cf",
+        "#f9f0d2",
         3,
-        "#e6f6e1",
-        "#e6f4fc",
+        "#e4f2e0",
+        "#e3eff7",
       ];
-      paint["fill-extrusion-opacity"] = 0.52;
+      paint["fill-extrusion-opacity"] = 0.62;
       paint["fill-extrusion-vertical-gradient"] = true;
     } else if (layer.type === "line") {
       if (id.startsWith("waterway")) {

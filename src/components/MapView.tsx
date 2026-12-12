@@ -340,14 +340,24 @@ export default function MapView({
 
       const wrapper = document.createElement("div");
       wrapper.className = "pin-wrapper relative";
+      // 2.5D painter's depth order: southern (closer) cottages render in front of northern (farther) ones
+      const depthZ = Math.max(1, Math.min(490, Math.round((90 - spot.lat) * 2.5)));
       wrapper.style.zIndex = String(
-        isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 10
+        isSelected ? 1000 : orderNum ? 550 : isFav ? 500 + (depthZ % 40) : depthZ
       );
 
       if (isNook && !orderNum) {
         const spriteKey = getLondonSpriteKey(spot);
         const spriteMeta = LONDON_SPRITE_META[spriteKey];
-        const baseW = isSelected ? 64 : mapZoom >= 17 ? 54 : mapZoom >= 15 ? 48 : 42;
+        const baseW = isSelected
+          ? 62
+          : mapZoom >= 18
+            ? 56
+            : mapZoom >= 17
+              ? 50
+              : mapZoom >= 15
+                ? 42
+                : 34;
         const imgW = Math.round(baseW * spriteMeta.widthScale);
 
         const pinEl = document.createElement("div");
