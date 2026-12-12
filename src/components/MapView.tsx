@@ -13,12 +13,7 @@ import {
   MAP_STYLE_LABELS,
   type MapStyle,
 } from "@/lib/nookMapStyle";
-
-const PASTEL_CATEGORY_COLORS: Record<Spot["category"], string> = {
-  beauty: "#f472b6", // baby pastel pink
-  food: "#fb923c",   // warm honey apricot
-  travel: "#60a5fa", // baby sky blue
-};
+import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
@@ -332,38 +327,62 @@ export default function MapView({
         isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 10
       );
 
-      const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
-      const bg = orderNum
-        ? isNook
-          ? "#5a4236"
-          : "#0f172a"
-        : isVisited
+      if (isNook && !orderNum) {
+        const spriteKey = getLondonSpriteKey(spot);
+        const spriteMeta = LONDON_SPRITE_META[spriteKey];
+        const baseW = isSelected ? 52 : mapZoom >= 17 ? 42 : mapZoom >= 15 ? 38 : 34;
+        const imgW = Math.round(baseW * spriteMeta.widthScale);
+
+        const pinEl = document.createElement("div");
+        pinEl.className = `kawaii-sticker-pin ${isSelected ? "active" : ""}`;
+        pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="kawaii-sticker-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.75;" : ""}" />`;
+
+        if (isVisited) {
+          const check = document.createElement("span");
+          check.style.cssText =
+            "position:absolute;bottom:-2px;right:-2px;width:15px;height:15px;border-radius:9999px;background:#4ade80;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #5a4236;";
+          check.textContent = "✓";
+          pinEl.appendChild(check);
+        }
+
+        if (isFav) {
+          const fav = document.createElement("span");
+          fav.style.cssText =
+            "position:absolute;top:-2px;right:-2px;width:15px;height:15px;border-radius:9999px;background:#f472b6;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #5a4236;";
+          fav.textContent = "♥";
+          pinEl.appendChild(fav);
+        }
+        wrapper.appendChild(pinEl);
+      } else {
+        const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
+        const bg = orderNum
           ? isNook
-            ? "#4ade80"
-            : "#475569"
-          : isNook
-            ? PASTEL_CATEGORY_COLORS[spot.category]
+            ? "#5a4236"
+            : "#0f172a"
+          : isVisited
+            ? "#475569"
             : meta.color;
 
-      const pinEl = document.createElement("div");
-      pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
-      pinEl.style.width = `${size}px`;
-      pinEl.style.height = `${size}px`;
-      pinEl.style.background = bg;
-      pinEl.style.fontSize = orderNum || isVisited ? "13px" : size <= 30 ? "13px" : "15px";
-      if (isVisited && !isSelected && !orderNum) {
-        pinEl.style.opacity = "0.86";
-      }
-      pinEl.textContent = inner;
+        const pinEl = document.createElement("div");
+        pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
+        pinEl.style.width = `${size}px`;
+        pinEl.style.height = `${size}px`;
+        pinEl.style.background = bg;
+        pinEl.style.fontSize = orderNum || isVisited ? "13px" : size <= 30 ? "13px" : "15px";
+        if (isVisited && !isSelected && !orderNum) {
+          pinEl.style.opacity = "0.86";
+        }
+        pinEl.textContent = inner;
 
-      if (isFav && !orderNum) {
-        const fav = document.createElement("span");
-        fav.style.cssText =
-          "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffcf5;";
-        fav.textContent = "♥";
-        pinEl.appendChild(fav);
+        if (isFav && !orderNum) {
+          const fav = document.createElement("span");
+          fav.style.cssText =
+            "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffcf5;";
+          fav.textContent = "♥";
+          pinEl.appendChild(fav);
+        }
+        wrapper.appendChild(pinEl);
       }
-      wrapper.appendChild(pinEl);
 
       const tooltip = document.createElement("div");
       tooltip.className = "spot-hover-tooltip";
@@ -459,7 +478,9 @@ export default function MapView({
         wrapper.style.zIndex = "200";
 
         if (isNook) {
-          // Clean Chiikawa pastel cream pill cluster badge
+          // Clean Chiikawa pastel cream pill cluster with mini kawaii sticker
+          const repKey = getLondonSpriteKey(cluster.spots[0]);
+          const repMeta = LONDON_SPRITE_META[repKey];
           const topDistrict =
             mapZoom <= 6
               ? cluster.spots[0].city
@@ -467,7 +488,7 @@ export default function MapView({
 
           const cEl = document.createElement("div");
           cEl.className = "atlas-cluster-pin";
-          cEl.innerHTML = `<span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>`;
+          cEl.innerHTML = `<img src="${repMeta.src}" alt="" class="kawaii-sticker-img" style="width:20px;height:20px;" /><span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>`;
           wrapper.appendChild(cEl);
         } else {
           const size = count >= 50 ? 44 : count >= 15 ? 38 : 34;

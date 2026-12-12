@@ -34,13 +34,37 @@ body {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.34);
 }
 
-/* Chiikawa Pastel Cream Cluster Pill & Pastel Pin */
+/* Chiikawa Pastel Sticker Pins & Cream Cluster Pills */
+.kawaii-sticker-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+  filter: drop-shadow(0 2px 4px rgba(90, 66, 54, 0.22));
+}
+
+.kawaii-sticker-pin:hover,
+.kawaii-sticker-pin.active {
+  transform: translateY(-3px) scale(1.18);
+  filter: drop-shadow(0 5px 10px rgba(90, 66, 54, 0.3));
+}
+
+.kawaii-sticker-img {
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
 .atlas-cluster-pin {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 4px 10px 4px 6px;
   border-radius: 9999px;
   background: #fffcf5;
   border: 2px solid #6b4e3d;

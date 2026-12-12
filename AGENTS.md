@@ -138,8 +138,8 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 ### [2026-12-12] Gemini (Antigravity) — 파스텔 먼작귀 톤 2D 실용 지도 정돈 & 여행 플래너(일정·예산·시간대) 강화
 - **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음; 런던 686)
 - **변경 내역**:
-  1. **파스텔 톤 유지 + 깔끔한 2D 실용 지도 정돈** (`MapView.tsx`, `nookMapStyle.ts`, `globals.css`):
-     - 조잡했던 배경 집 스티커(`public/sprites`, `londonSprites.ts`) 및 2.5D 기울기를 제거하고, 먼작귀풍 **밀크크림·파스텔 2D 지도(`파스텔`) + 깔끔한 파스텔 원형 핀(베이비핑크/허니/스카이블루) + 초코브라운 크림 클러스터 배지**로 가독성 최우선 정돈.
+  1. **파스텔 톤 유지 + 깔끔한 2D 실용 지도 + 먼작귀 손그림 아이콘 6종** (`MapView.tsx`, `nookMapStyle.ts`, `londonSprites.ts`, `globals.css`, `public/sprites/kawaii/*.png`):
+     - 배경 집 스티커 및 2.5D 기울기를 제거해 깔끔한 2D 실용 지도를 유지하되, 스팟 핀과 클러스터 배지는 오너가 선호한 **먼작귀풍 손그림 파스텔 아이콘 6종**(핑크 향수병 · 크루아상 · 하트 라떼컵 · 체리 푸딩 · 구름 별 · 동글 시계탑)으로 적용.
   2. **여행 플래너(`내 일정`) 핵심 기능 강화** (`src/lib/geo.ts`, `src/lib/userState.ts`, `SpotDetailModal.tsx`, `SpotExplorer.tsx`):
      - **상세 모달 1클릭 Day 담기**: 어느 스팟 상세에서든 `Day 1 / Day 2 / Day 3` 칩을 눌러 원하는 날짜에 바로 추가·제거.
      - **Day별 총 도보 시간 & 예상 경비 자동 합산** (`estimateDayBudget`, `estimateTotalWalkMinutes`): 각 Day 상단에 `총 N곳 · 🚶 총 도보 약 N분 · 💷 예상 경비 약 £XX ~ £YY` 자동 표시.
