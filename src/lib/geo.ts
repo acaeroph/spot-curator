@@ -268,19 +268,100 @@ export function buildGoogleMapsRouteUrl(spots: Spot[]): string {
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
+export interface DayBudgetEstimate {
+  minGbp: number;
+  maxGbp: number;
+  freeCount: number;
+  pricedCount: number;
+  label: string;
+}
+
+/** Estimate total GBP budget range for a list of spots in a Day plan. */
+export function estimateDayBudget(spots: Spot[]): DayBudgetEstimate {
+  let minGbp = 0;
+  let maxGbp = 0;
+  let freeCount = 0;
+  let pricedCount = 0;
+
+  for (const spot of spots) {
+    const raw = (spot.priceRange ?? "").trim();
+    if (!raw) continue;
+    const lower = raw.toLowerCase();
+    if (/무료|free|£0\b/.test(lower) && !/[1-9]/.test(lower)) {
+      freeCount += 1;
+      continue;
+    }
+    const nums = raw
+      .replace(/,/g, "")
+      .match(/\d+(?:\.\d+)?/g)
+      ?.map((n) => Number(n))
+      .filter((n) => Number.isFinite(n));
+    if (!nums || nums.length === 0) continue;
+
+    let factor = 1;
+    if (/원|₩|krw/.test(lower)) factor = 1 / 1750;
+    else if (/¥|엔|jpy/.test(lower)) factor = 1 / 195;
+    else if (/€|eur/.test(lower)) factor = 0.85;
+    else if (/\$|usd/.test(lower)) factor = 0.79;
+    else if (/바트|฿|thb/.test(lower)) factor = 1 / 44;
+
+    const lo = Math.min(...nums) * factor;
+    const hi = Math.max(...nums) * factor;
+    minGbp += lo;
+    maxGbp += hi;
+    pricedCount += 1;
+  }
+
+  const rMin = Math.round(minGbp / 5) * 5;
+  const rMax = Math.round(maxGbp / 5) * 5;
+
+  let label = "";
+  if (pricedCount === 0 && freeCount > 0) {
+    label = "무료 코스";
+  } else if (pricedCount > 0) {
+    label =
+      rMin === rMax || rMax <= rMin + 5
+        ? `약 £${Math.max(5, rMax)}`
+        : `약 £${Math.max(5, rMin)} ~ £${rMax}`;
+  }
+
+  return { minGbp: rMin, maxGbp: rMax, freeCount, pricedCount, label };
+}
+
+/** Sum inter-stop walking minutes for a sequence of spots. */
+export function estimateTotalWalkMinutes(spots: Spot[]): number {
+  let total = 0;
+  for (let i = 0; i < spots.length - 1; i++) {
+    total += estimateWalkMinutes(haversineMeters(spots[i], spots[i + 1]));
+  }
+  return total;
+}
+
 /** Format a list of spots (or multi-day itinerary) into clean text for KakaoTalk / Notion. */
 export function formatItineraryText(
   title: string,
-  days: { dayLabel: string; spots: Spot[] }[],
+  days: { dayLabel: string; spots: Spot[]; timeSlots?: Record<string, string> }[],
   notesById: Record<string, string> = {}
 ): string {
+  const slotLabels: Record<string, string> = {
+    morning: "오전",
+    lunch: "점심",
+    afternoon: "오후",
+    evening: "저녁",
+  };
   const lines: string[] = [`📍 ${title}`, ""];
-  for (const { dayLabel, spots } of days) {
+  for (const { dayLabel, spots, timeSlots } of days) {
     if (spots.length === 0) continue;
-    lines.push(`[${dayLabel}] (${spots.length}곳)`);
+    const budget = estimateDayBudget(spots);
+    const totalWalk = spots.length >= 2 ? estimateTotalWalkMinutes(spots) : 0;
+    const metaBits = [`${spots.length}곳`];
+    if (totalWalk > 0) metaBits.push(`총 도보 약 ${totalWalk}분`);
+    if (budget.label) metaBits.push(`예상 ${budget.label}`);
+    lines.push(`[${dayLabel}] (${metaBits.join(" · ")})`);
     spots.forEach((s, idx) => {
       const district = s.district ? ` · ${s.district}` : "";
-      lines.push(`${idx + 1}. ${s.title} (${s.city}${district})`);
+      const slot = timeSlots?.[s.id] ? `[${slotLabels[timeSlots[s.id]] ?? timeSlots[s.id]}] ` : "";
+      lines.push(`${idx + 1}. ${slot}${s.title} (${s.city}${district})`);
       if (s.address) lines.push(`   주소: ${s.address}`);
       if (notesById[s.id]) lines.push(`   메모: ${notesById[s.id]}`);
       if (idx < spots.length - 1) {

@@ -28,6 +28,8 @@ import type { Category, Course, Spot } from "@/types";
 import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
 import {
   buildGoogleMapsRouteUrl,
+  estimateDayBudget,
+  estimateTotalWalkMinutes,
   estimateWalkMinutes,
   formatDistance,
   formatItineraryText,
@@ -50,7 +52,10 @@ import {
   saveItinerary,
   saveNotes,
   saveVisited,
+  TIME_SLOT_META,
+  TIME_SLOT_ORDER,
   type DayPlan,
+  type TimeSlot,
 } from "@/lib/userState";
 import SpotDetailModal, { type NearbySpotItem } from "@/components/SpotDetailModal";
 import IngestModal from "@/components/IngestModal";
@@ -228,25 +233,104 @@ export default function SpotExplorer({
     });
   }
 
-  function toggleSpotInActiveDay(spotId: string) {
-    if (!activeDay) return;
-    const exists = activeDay.spotIds.includes(spotId);
+  function toggleSpotInDay(dayId: string, spotId: string) {
+    const targetDay = itinerary.find((d) => d.id === dayId);
+    if (!targetDay) return;
+    const exists = targetDay.spotIds.includes(spotId);
     updateItinerary((prev) =>
-      prev.map((d) =>
-        d.id === activeDay.id
-          ? {
-              ...d,
-              spotIds: exists
-                ? d.spotIds.filter((id) => id !== spotId)
-                : [...d.spotIds, spotId],
-            }
-          : d
-      )
+      prev.map((d) => {
+        if (d.id !== dayId) return d;
+        const nextSlots = { ...(d.timeSlots ?? {}) };
+        if (exists) {
+          delete nextSlots[spotId];
+        }
+        return {
+          ...d,
+          spotIds: exists
+            ? d.spotIds.filter((id) => id !== spotId)
+            : [...d.spotIds, spotId],
+          timeSlots: nextSlots,
+        };
+      })
     );
     showToast(
       exists
-        ? `${activeDay.label}에서 제거했습니다.`
-        : `${activeDay.label} 일정에 추가했습니다.`
+        ? `${targetDay.label}에서 제거했습니다.`
+        : `${targetDay.label} 일정에 추가했습니다.`
+    );
+  }
+
+  function toggleSpotInActiveDay(spotId: string) {
+    if (!activeDay) return;
+    toggleSpotInDay(activeDay.id, spotId);
+  }
+
+  function moveSpotInActiveDay(spotId: string, delta: -1 | 1) {
+    if (!activeDay) return;
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id !== activeDay.id) return d;
+        const idx = d.spotIds.indexOf(spotId);
+        const nextIdx = idx + delta;
+        if (idx < 0 || nextIdx < 0 || nextIdx >= d.spotIds.length) return d;
+        const copy = [...d.spotIds];
+        const [item] = copy.splice(idx, 1);
+        copy.splice(nextIdx, 0, item);
+        return { ...d, spotIds: copy };
+      })
+    );
+  }
+
+  function moveSpotToDay(spotId: string, targetDayId: string) {
+    if (!activeDay || targetDayId === activeDay.id) return;
+    const targetDay = itinerary.find((d) => d.id === targetDayId);
+    if (!targetDay) return;
+    const prevSlot = activeDay.timeSlots?.[spotId];
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id === activeDay.id) {
+          const nextSlots = { ...(d.timeSlots ?? {}) };
+          delete nextSlots[spotId];
+          return {
+            ...d,
+            spotIds: d.spotIds.filter((id) => id !== spotId),
+            timeSlots: nextSlots,
+          };
+        }
+        if (d.id === targetDayId) {
+          const nextSlots = { ...(d.timeSlots ?? {}) };
+          if (prevSlot) nextSlots[spotId] = prevSlot;
+          return {
+            ...d,
+            spotIds: d.spotIds.includes(spotId) ? d.spotIds : [...d.spotIds, spotId],
+            timeSlots: nextSlots,
+          };
+        }
+        return d;
+      })
+    );
+    showToast(`${targetDay.label}로 이동했습니다.`);
+  }
+
+  function cycleSpotTimeSlot(spotId: string) {
+    if (!activeDay) return;
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id !== activeDay.id) return d;
+        const nextSlots: Record<string, TimeSlot> = { ...(d.timeSlots ?? {}) };
+        const current = nextSlots[spotId];
+        if (!current) {
+          nextSlots[spotId] = TIME_SLOT_ORDER[0];
+        } else {
+          const idx = TIME_SLOT_ORDER.indexOf(current);
+          if (idx === TIME_SLOT_ORDER.length - 1) {
+            delete nextSlots[spotId];
+          } else {
+            nextSlots[spotId] = TIME_SLOT_ORDER[idx + 1];
+          }
+        }
+        return { ...d, timeSlots: nextSlots };
+      })
     );
   }
 
@@ -312,6 +396,7 @@ export default function SpotExplorer({
     const daysPayload = itinerary.map((d) => ({
       dayLabel: d.label,
       spots: d.spotIds.map((id) => allSpotsById[id]).filter(Boolean),
+      timeSlots: d.timeSlots,
     }));
     const text = formatItineraryText("PinNote 내 여행 일정", daysPayload, notesById);
     copyTextToClipboard(text, "전체 일정 텍스트가 복사되었습니다! (카톡·노션 붙여넣기)");
@@ -1467,6 +1552,30 @@ export default function SpotExplorer({
                 )}
               </div>
 
+              {/* Active Day Summary (Total Walking Time + Estimated Budget) */}
+              {activeDaySpots.length > 0 && (() => {
+                const budget = estimateDayBudget(activeDaySpots);
+                const totalWalk =
+                  activeDaySpots.length >= 2 ? estimateTotalWalkMinutes(activeDaySpots) : 0;
+                return (
+                  <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-100 bg-white px-3 py-2 text-[11px] font-bold text-slate-600">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
+                      총 {activeDaySpots.length}곳
+                    </span>
+                    {totalWalk > 0 && (
+                      <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-sky-800">
+                        🚶 총 도보 약 {totalWalk}분
+                      </span>
+                    )}
+                    {budget.label && (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-800">
+                        💷 예상 경비 {budget.label}
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
+
               {/* Active Day Spots List */}
               <div className="flex-1 space-y-2 overflow-y-auto p-3">
                 {activeDaySpots.length === 0 ? (
@@ -1494,6 +1603,8 @@ export default function SpotExplorer({
                     {activeDaySpots.map((sp, idx) => {
                       const nextSp = activeDaySpots[idx + 1];
                       const legMeters = nextSp ? haversineMeters(sp, nextSp) : null;
+                      const slotKey = activeDay?.timeSlots?.[sp.id];
+                      const slotMeta = slotKey ? TIME_SLOT_META[slotKey] : null;
                       return (
                         <li key={sp.id}>
                           <div
@@ -1501,34 +1612,96 @@ export default function SpotExplorer({
                               setSelectedSpotId(sp.id);
                               setSheetSnap("peek");
                             }}
-                            className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:shadow-xs"
+                            className="flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:shadow-xs"
                           >
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
-                              {idx + 1}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-xs">{CATEGORY_META[sp.category].emoji}</span>
-                                <p className="truncate text-xs font-bold text-slate-900">
-                                  {sp.title}
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                                {idx + 1}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs">{CATEGORY_META[sp.category].emoji}</span>
+                                  <p className="truncate text-xs font-bold text-slate-900">
+                                    {sp.title}
+                                  </p>
+                                </div>
+                                <p className="truncate text-[11px] text-slate-500">
+                                  {sp.district ? `${sp.district} · ` : ""}
+                                  {notesById[sp.id] || sp.priceRange || sp.address}
                                 </p>
                               </div>
-                              <p className="truncate text-[11px] text-slate-500">
-                                {sp.district ? `${sp.district} · ` : ""}
-                                {notesById[sp.id] || sp.address}
-                              </p>
+                              <div className="flex shrink-0 items-center gap-0.5">
+                                <button
+                                  type="button"
+                                  disabled={idx === 0}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    moveSpotInActiveDay(sp.id, -1);
+                                  }}
+                                  aria-label="위로 이동"
+                                  className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                                >
+                                  <ChevronUp className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={idx === activeDaySpots.length - 1}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    moveSpotInActiveDay(sp.id, 1);
+                                  }}
+                                  aria-label="아래로 이동"
+                                  className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30"
+                                >
+                                  <ChevronDown className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleSpotInActiveDay(sp.id);
+                                  }}
+                                  aria-label="일정에서 제거"
+                                  className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+                                >
+                                  <X className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
                             </div>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleSpotInActiveDay(sp.id);
-                              }}
-                              aria-label="일정에서 제거"
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-rose-600"
+
+                            {/* Time-slot chip & Day transfer selector */}
+                            <div
+                              className="flex items-center justify-between gap-2 pl-8"
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              <X className="h-4 w-4" />
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => cycleSpotTimeSlot(sp.id)}
+                                title="클릭해 오전/점심/오후/저녁 시간대 설정"
+                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold transition ${
+                                  slotMeta
+                                    ? slotMeta.badgeClass
+                                    : "border-dashed border-slate-300 bg-slate-50 text-slate-500 hover:border-slate-400"
+                                }`}
+                              >
+                                {slotMeta ? `${slotMeta.emoji} ${slotMeta.label}` : "+ 시간대"}
+                              </button>
+
+                              {itinerary.length > 1 && (
+                                <select
+                                  value={activeDay?.id ?? ""}
+                                  onChange={(e) => moveSpotToDay(sp.id, e.target.value)}
+                                  aria-label="다른 날짜로 이동"
+                                  className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 outline-none hover:border-slate-300"
+                                >
+                                  {itinerary.map((d) => (
+                                    <option key={d.id} value={d.id}>
+                                      {d.id === activeDay?.id ? d.label : `→ ${d.label}로 이동`}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                            </div>
                           </div>
                           {legMeters !== null && (
                             <div className="ml-5 py-1 pl-3 text-[11px] font-semibold text-slate-400">
@@ -1610,11 +1783,13 @@ export default function SpotExplorer({
         isInActiveDay={
           selectedSpot && activeDay ? activeDay.spotIds.includes(selectedSpot.id) : false
         }
+        itineraryDays={itinerary}
         nearbySpots={nearbySpots}
         onClose={() => setSelectedSpotId(null)}
         onSelectNearbySpot={(near) => setSelectedSpotId(near.id)}
         onToggleDraftCourse={toggleDraftCourseSpot}
         onToggleActiveDay={toggleSpotInActiveDay}
+        onToggleSpotInDay={toggleSpotInDay}
         onToggleFavorite={toggleFavorite}
         onToggleVisited={toggleVisited}
         onSaveNote={handleSaveNote}

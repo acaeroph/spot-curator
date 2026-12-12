@@ -3,10 +3,25 @@ const VISITED_KEY = "pinnote:visited:v1";
 const NOTES_KEY = "pinnote:notes:v1";
 const ITINERARY_KEY = "pinnote:itinerary:v1";
 
+export type TimeSlot = "morning" | "lunch" | "afternoon" | "evening";
+
+export const TIME_SLOT_META: Record<
+  TimeSlot,
+  { emoji: string; label: string; badgeClass: string }
+> = {
+  morning: { emoji: "🌅", label: "오전", badgeClass: "bg-amber-50 text-amber-800 border-amber-200" },
+  lunch: { emoji: "🍽️", label: "점심", badgeClass: "bg-orange-50 text-orange-800 border-orange-200" },
+  afternoon: { emoji: "☕", label: "오후", badgeClass: "bg-sky-50 text-sky-800 border-sky-200" },
+  evening: { emoji: "🌙", label: "저녁", badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200" },
+};
+
+export const TIME_SLOT_ORDER: TimeSlot[] = ["morning", "lunch", "afternoon", "evening"];
+
 export interface DayPlan {
   id: string;
   label: string;
   spotIds: string[];
+  timeSlots?: Record<string, TimeSlot>;
 }
 
 export const DEFAULT_ITINERARY: DayPlan[] = [

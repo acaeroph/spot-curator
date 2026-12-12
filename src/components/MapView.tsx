@@ -13,11 +13,12 @@ import {
   MAP_STYLE_LABELS,
   type MapStyle,
 } from "@/lib/nookMapStyle";
-import {
-  addKawaiiBgLayers,
-  getLondonSpriteKey,
-  LONDON_SPRITE_META,
-} from "@/lib/londonSprites";
+
+const PASTEL_CATEGORY_COLORS: Record<Spot["category"], string> = {
+  beauty: "#f472b6", // baby pastel pink
+  food: "#fb923c",   // warm honey apricot
+  travel: "#60a5fa", // baby sky blue
+};
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
@@ -68,9 +69,6 @@ export default function MapView({
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
-  const mapStyleRef = useRef<MapStyle>(mapStyle);
-  mapStyleRef.current = mapStyle;
-  const [is25d, setIs25d] = useState<boolean>(true);
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
   const [mapZoom, setMapZoom] = useState<number>(12);
@@ -106,16 +104,15 @@ export default function MapView({
         container: containerRef.current,
         style: initialStyle,
         center: [-0.1276, 51.5074],
-        zoom: 14,
-        pitch: 48,
-        bearing: -12,
-        maxPitch: 60,
-        pitchWithRotate: true,
-        dragRotate: true,
+        zoom: 13,
+        pitch: 0,
+        bearing: 0,
+        pitchWithRotate: false,
+        dragRotate: false,
       });
 
       map.addControl(
-        new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }),
+        new maplibregl.NavigationControl({ showCompass: false }),
         "bottom-right"
       );
 
@@ -136,9 +133,6 @@ export default function MapView({
       });
 
       map.on("style.load", () => {
-        if (mapStyleRef.current === "nook") {
-          void addKawaiiBgLayers(map);
-        }
         setStyleRevision((r) => r + 1);
       });
 
@@ -176,22 +170,7 @@ export default function MapView({
     };
   }, []);
 
-  // Smoothly toggle between 2.5D tilted perspective and flat 2D view
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    if (pickMode) {
-      map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
-      return;
-    }
-    if (is25d) {
-      map.easeTo({ pitch: 46, bearing: -10, duration: 600 });
-    } else {
-      map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
-    }
-  }, [is25d, pickMode, mapReady]);
-
-  // Switch map style (Global Animal Crossing vector vs Esri / OSM / Satellite raster)
+  // Switch map style (Pastel 2D vector vs Esri / OSM / Satellite raster)
   const initializedStyleRef = useRef(false);
   useEffect(() => {
     const map = mapRef.current;
@@ -349,73 +328,42 @@ export default function MapView({
 
       const wrapper = document.createElement("div");
       wrapper.className = "pin-wrapper relative";
-      // 2.5D painter's depth order: southern (closer) cottages render in front of northern (farther) ones
-      const depthZ = Math.max(1, Math.min(490, Math.round((90 - spot.lat) * 2.5)));
       wrapper.style.zIndex = String(
-        isSelected ? 1000 : orderNum ? 550 : isFav ? 500 + (depthZ % 40) : depthZ
+        isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 10
       );
 
-      if (isNook && !orderNum) {
-        const spriteKey = getLondonSpriteKey(spot);
-        const spriteMeta = LONDON_SPRITE_META[spriteKey];
-        const baseW = isSelected
-          ? 62
-          : mapZoom >= 18
-            ? 56
-            : mapZoom >= 17
-              ? 50
-              : mapZoom >= 15
-                ? 42
-                : 34;
-        const imgW = Math.round(baseW * spriteMeta.widthScale);
-
-        const pinEl = document.createElement("div");
-        pinEl.className = `atlas-sprite-pin ${isSelected ? "active" : ""}`;
-        pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="atlas-sprite-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.78;" : ""}" /><span class="kawaii-ground-shadow"></span>`;
-
-        if (isVisited) {
-          const check = document.createElement("span");
-          check.style.cssText =
-            "position:absolute;bottom:-2px;right:-2px;width:15px;height:15px;border-radius:9999px;background:#4ade80;color:#fff;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #5a4236;";
-          check.textContent = "✓";
-          pinEl.appendChild(check);
-        }
-
-        if (isFav) {
-          const fav = document.createElement("span");
-          fav.style.cssText =
-            "position:absolute;top:-2px;right:-2px;width:15px;height:15px;border-radius:9999px;background:#f472b6;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #5a4236;";
-          fav.textContent = "♥";
-          pinEl.appendChild(fav);
-        }
-        wrapper.appendChild(pinEl);
-      } else {
-        const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
-        const bg = orderNum
+      const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
+      const bg = orderNum
+        ? isNook
+          ? "#5a4236"
+          : "#0f172a"
+        : isVisited
           ? isNook
-            ? "#5c4532"
-            : "#0f172a"
-          : isVisited
-            ? "#475569"
+            ? "#4ade80"
+            : "#475569"
+          : isNook
+            ? PASTEL_CATEGORY_COLORS[spot.category]
             : meta.color;
 
-        const pinEl = document.createElement("div");
-        pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
-        pinEl.style.width = `${size}px`;
-        pinEl.style.height = `${size}px`;
-        pinEl.style.background = bg;
-        pinEl.style.fontSize = orderNum || isVisited ? "13px" : "14px";
-        pinEl.textContent = inner;
-
-        if (isFav && !orderNum) {
-          const fav = document.createElement("span");
-          fav.style.cssText =
-            "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffdf4;";
-          fav.textContent = "♥";
-          pinEl.appendChild(fav);
-        }
-        wrapper.appendChild(pinEl);
+      const pinEl = document.createElement("div");
+      pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
+      pinEl.style.width = `${size}px`;
+      pinEl.style.height = `${size}px`;
+      pinEl.style.background = bg;
+      pinEl.style.fontSize = orderNum || isVisited ? "13px" : size <= 30 ? "13px" : "15px";
+      if (isVisited && !isSelected && !orderNum) {
+        pinEl.style.opacity = "0.86";
       }
+      pinEl.textContent = inner;
+
+      if (isFav && !orderNum) {
+        const fav = document.createElement("span");
+        fav.style.cssText =
+          "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffcf5;";
+        fav.textContent = "♥";
+        pinEl.appendChild(fav);
+      }
+      wrapper.appendChild(pinEl);
 
       const tooltip = document.createElement("div");
       tooltip.className = "spot-hover-tooltip";
@@ -432,7 +380,7 @@ export default function MapView({
       const pos: [number, number] = overrideLngLat ?? [spot.lng, spot.lat];
       const marker = new maplibregl.Marker({
         element: wrapper,
-        anchor: isNook && !orderNum ? "bottom" : "center",
+        anchor: "center",
       })
         .setLngLat(pos)
         .addTo(map);
@@ -511,9 +459,7 @@ export default function MapView({
         wrapper.style.zIndex = "200";
 
         if (isNook) {
-          // Cute kawaii pastel cream pill with mini sticker + count
-          const repKey = getLondonSpriteKey(cluster.spots[0]);
-          const repMeta = LONDON_SPRITE_META[repKey];
+          // Clean Chiikawa pastel cream pill cluster badge
           const topDistrict =
             mapZoom <= 6
               ? cluster.spots[0].city
@@ -521,10 +467,7 @@ export default function MapView({
 
           const cEl = document.createElement("div");
           cEl.className = "atlas-cluster-pin";
-          cEl.innerHTML = `
-            <img src="${repMeta.src}" alt="" class="atlas-sprite-img" style="width:22px;height:22px;" />
-            <span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>
-          `;
+          cEl.innerHTML = `<span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>`;
           wrapper.appendChild(cEl);
         } else {
           const size = count >= 50 ? 44 : count >= 15 ? 38 : 34;
@@ -684,27 +627,6 @@ export default function MapView({
                 : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
             }
           >
-            <button
-              type="button"
-              onClick={() => setIs25d((prev) => !prev)}
-              title="2.5D 기울기 전환 (우클릭 드래그로 회전 가능)"
-              className={
-                isNook
-                  ? `rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
-                      is25d
-                        ? "bg-[#93c5fd] text-[#5a4236] shadow-sm"
-                        : "text-[#5a4236] hover:bg-[#fff2f6]"
-                    }`
-                  : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                      is25d
-                        ? "bg-blue-600 text-white"
-                        : "text-slate-600 hover:bg-slate-100"
-                    }`
-              }
-            >
-              {is25d ? "2.5D" : "2D"}
-            </button>
-            <span className={isNook ? "h-4 w-px bg-[#eadbc8]" : "h-4 w-px bg-slate-200"} />
             {(["nook", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
               <button
                 key={styleKey}

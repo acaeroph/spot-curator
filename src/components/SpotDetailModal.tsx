@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import type { Spot } from "@/types";
+import type { DayPlan } from "@/lib/userState";
 import { CATEGORY_META } from "@/lib/constants";
 import { estimateWalkMinutes, formatDistance } from "@/lib/geo";
 import CategoryPlaceholder from "./CategoryPlaceholder";
@@ -38,11 +39,13 @@ interface SpotDetailModalProps {
   distanceLabel?: string;
   activeDayLabel?: string;
   isInActiveDay?: boolean;
+  itineraryDays?: DayPlan[];
   nearbySpots?: NearbySpotItem[];
   onClose: () => void;
   onSelectNearbySpot?: (spot: Spot) => void;
   onToggleDraftCourse: (spotId: string) => void;
   onToggleActiveDay?: (spotId: string) => void;
+  onToggleSpotInDay?: (dayId: string, spotId: string) => void;
   onToggleFavorite: (spotId: string) => void;
   onToggleVisited: (spotId: string) => void;
   onSaveNote: (spotId: string, note: string) => void;
@@ -60,11 +63,13 @@ export default function SpotDetailModal({
   distanceLabel,
   activeDayLabel,
   isInActiveDay = false,
+  itineraryDays = [],
   nearbySpots = [],
   onClose,
   onSelectNearbySpot,
   onToggleDraftCourse,
   onToggleActiveDay,
+  onToggleSpotInDay,
   onToggleFavorite,
   onToggleVisited,
   onSaveNote,
@@ -248,6 +253,34 @@ export default function SpotDetailModal({
               구글 지도
             </a>
           </div>
+
+          {/* 1-Click Day Schedule Picker */}
+          {onToggleSpotInDay && itineraryDays.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5">
+              <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                <CalendarPlus className="h-3.5 w-3.5 text-indigo-600" />
+                일정 담기
+              </span>
+              {itineraryDays.map((day) => {
+                const included = day.spotIds.includes(spot.id);
+                return (
+                  <button
+                    key={day.id}
+                    type="button"
+                    onClick={() => onToggleSpotInDay(day.id, spot.id)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                      included
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "border border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+                    }`}
+                  >
+                    {included ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
+                    {day.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Personal 1-line Note (localStorage) */}
           <section className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
