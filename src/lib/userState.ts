@@ -3,6 +3,7 @@ const VISITED_KEY = "pinnote:visited:v1";
 const NOTES_KEY = "pinnote:notes:v1";
 const ITINERARY_LEGACY_KEY = "pinnote:itinerary:v1";
 const ITINERARY_CITY_PREFIX = "pinnote:itinerary:v2:";
+const ITINERARY_UNIFIED_KEY = "pinnote:itinerary:v3";
 const TRIP_ROUTE_KEY = "pinnote:trip-route:v1";
 
 export type TransportMode = "train" | "flight" | "ferry" | "car";
@@ -137,6 +138,76 @@ export function loadItineraryForCity(city: string): DayPlan[] {
 
 export function saveItineraryForCity(city: string, days: DayPlan[]): void {
   safeWriteJson(`${ITINERARY_CITY_PREFIX}${city}`, days);
+}
+
+/**
+ * Unified multi-city itinerary (v3) so Day 1 can hold London spots and Day 2 can hold
+ * Edinburgh spots in one continuous trip. Migrates any existing v2 per-city plans once.
+ */
+export function loadUnifiedItinerary(knownCities: string[] = []): DayPlan[] {
+  const stored = parseDayPlans(safeReadJson<unknown>(ITINERARY_UNIFIED_KEY, null));
+  if (stored) return stored;
+
+  // One-time migration from v2 per-city keys (or v1 legacy) into unified Day 1..N
+  const mergedByIdx: DayPlan[] = DEFAULT_ITINERARY.map((d) => ({
+    ...d,
+    spotIds: [],
+    timeSlots: {},
+  }));
+
+  const cityKeys = new Set<string>(knownCities);
+  if (typeof window !== "undefined") {
+    try {
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const k = window.localStorage.key(i);
+        if (k && k.startsWith(ITINERARY_CITY_PREFIX)) {
+          cityKeys.add(k.slice(ITINERARY_CITY_PREFIX.length));
+        }
+      }
+    } catch {
+      // Ignore storage enumeration errors
+    }
+  }
+
+  let migratedAny = false;
+  for (const city of cityKeys) {
+    const cityDays = parseDayPlans(
+      safeReadJson<unknown>(`${ITINERARY_CITY_PREFIX}${city}`, null)
+    );
+    if (!cityDays) continue;
+    cityDays.forEach((d, idx) => {
+      if (d.spotIds.length === 0) return;
+      migratedAny = true;
+      while (mergedByIdx.length <= idx) {
+        const n = mergedByIdx.length + 1;
+        mergedByIdx.push({ id: `day-${n}`, label: `Day ${n}`, spotIds: [], timeSlots: {} });
+      }
+      const target = mergedByIdx[idx];
+      for (const sid of d.spotIds) {
+        if (!target.spotIds.includes(sid)) {
+          target.spotIds.push(sid);
+        }
+      }
+      if (d.timeSlots) {
+        target.timeSlots = { ...(target.timeSlots ?? {}), ...d.timeSlots };
+      }
+    });
+  }
+
+  if (!migratedAny) {
+    const legacy = parseDayPlans(safeReadJson<unknown>(ITINERARY_LEGACY_KEY, null));
+    if (legacy) {
+      saveUnifiedItinerary(legacy);
+      return legacy;
+    }
+  } else {
+    saveUnifiedItinerary(mergedByIdx);
+  }
+  return mergedByIdx;
+}
+
+export function saveUnifiedItinerary(days: DayPlan[]): void {
+  safeWriteJson(ITINERARY_UNIFIED_KEY, days);
 }
 
 export function getCityItinerarySummary(city: string): { spotCount: number; dayCount: number } {

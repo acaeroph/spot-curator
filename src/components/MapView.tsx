@@ -5,17 +5,39 @@ import L from "leaflet";
 import * as maplibregl from "maplibre-gl";
 import { Loader2, LocateFixed } from "lucide-react";
 import type { Course, Spot } from "@/types";
-import { estimateWalkMinutes, haversineMeters, type LatLngPoint } from "@/lib/geo";
-import { CITY_BOUNDS, CITY_COORDS } from "@/lib/constants";
+import {
+  estimateInterCityTravel,
+  estimateWalkMinutes,
+  haversineMeters,
+  type LatLngPoint,
+} from "@/lib/geo";
+import { CITY_BOUNDS, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
 import { CITY_OUTLINES } from "@/lib/cityOutlines";
-import { buildCityIslandGeoJson, getNookMapStyle } from "@/lib/nookMapStyle";
+import {
+  buildCityIslandGeoJson,
+  buildCurvedArc,
+  buildMultiCityIslandsGeoJson,
+  getNookMapStyle,
+} from "@/lib/nookMapStyle";
 import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
+import { TRANSPORT_META, type TransportMode } from "@/lib/userState";
+
+export interface ConnectedCityNode {
+  city: string;
+  country: string;
+  dayLabels: string[];
+  spotCount: number;
+  transportToNext?: TransportMode;
+}
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
 const PLANNED_ROUTE_SOURCE_ID = "pinnote-planned-route";
 const PLANNED_ROUTE_HALO_ID = "pinnote-planned-route-halo";
 const PLANNED_ROUTE_LINE_ID = "pinnote-planned-route-line";
+const MULTI_CITY_ARC_SOURCE_ID = "pinnote-multi-city-arc";
+const MULTI_CITY_ARC_HALO_ID = "pinnote-multi-city-arc-halo";
+const MULTI_CITY_ARC_LINE_ID = "pinnote-multi-city-arc-line";
 
 const ISLAND_MASK_SOURCE = "pinnote-city-mask";
 const ISLAND_BORDER_SOURCE = "pinnote-city-border";
@@ -28,6 +50,10 @@ const ISLAND_RIPPLE_LAYER = "pinnote-city-water-ripple";
 interface MapViewProps {
   spots: Spot[];
   plannedSpots?: Spot[];
+  allPlannedSpots?: Spot[];
+  multiCityView?: boolean;
+  connectedCities?: ConnectedCityNode[];
+  onSelectCityFromMap?: (city: string) => void;
   selectedSpotId: string | null;
   activeCourse: Course | null;
   allSpotsById: Record<string, Spot>;
@@ -49,6 +75,10 @@ interface MapViewProps {
 export default function MapView({
   spots,
   plannedSpots = [],
+  allPlannedSpots = [],
+  multiCityView = false,
+  connectedCities = [],
+  onSelectCityFromMap,
   selectedSpotId,
   activeCourse,
   allSpotsById,
@@ -168,29 +198,44 @@ export default function MapView({
     };
   }, []);
 
-  // Render simplified game-island border & pastel sea mask around active city
+  // Render simplified game-island border & pastel sea mask around active city (or all connected cities)
+  const connectedCitiesKey = connectedCities.map((c) => c.city).join("|");
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !map.isStyleLoaded()) return;
 
-    let bounds: [[number, number], [number, number]];
-    const presetBound = CITY_BOUNDS[focusCity];
-    if (presetBound) {
-      bounds = presetBound.bounds;
-    } else {
-      const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
-      if (citySpots.length === 0) return;
-      const b = new maplibregl.LngLatBounds();
-      citySpots.forEach((s) => b.extend([s.lng, s.lat]));
-      const sw = b.getSouthWest();
-      const ne = b.getNorthEast();
-      bounds = [
-        [sw.lng - 0.18, sw.lat - 0.12],
-        [ne.lng + 0.18, ne.lat + 0.12],
-      ];
-    }
+    const isMulti = multiCityView && connectedCities.length >= 2;
+    let mask: GeoJSON.Feature<GeoJSON.Polygon>;
+    let border: GeoJSON.Feature<GeoJSON.LineString | GeoJSON.MultiLineString>;
+    let ripple: GeoJSON.Feature<GeoJSON.LineString | GeoJSON.MultiLineString>;
 
-    const { mask, border, ripple } = buildCityIslandGeoJson(bounds, focusCity);
+    if (isMulti) {
+      const built = buildMultiCityIslandsGeoJson(connectedCities.map((c) => c.city));
+      mask = built.mask;
+      border = built.border;
+      ripple = built.ripple;
+    } else {
+      let bounds: [[number, number], [number, number]];
+      const presetBound = CITY_BOUNDS[focusCity];
+      if (presetBound) {
+        bounds = presetBound.bounds;
+      } else {
+        const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
+        if (citySpots.length === 0) return;
+        const b = new maplibregl.LngLatBounds();
+        citySpots.forEach((s) => b.extend([s.lng, s.lat]));
+        const sw = b.getSouthWest();
+        const ne = b.getNorthEast();
+        bounds = [
+          [sw.lng - 0.18, sw.lat - 0.12],
+          [ne.lng + 0.18, ne.lat + 0.12],
+        ];
+      }
+      const built = buildCityIslandGeoJson(bounds, focusCity);
+      mask = built.mask;
+      border = built.border;
+      ripple = built.ripple;
+    }
 
     // Clean old island layers/sources before adding updated city contour
     [ISLAND_OUTLINE_LAYER, ISLAND_SAND_LAYER, ISLAND_RIPPLE_LAYER, ISLAND_MASK_LAYER].forEach(
@@ -237,7 +282,7 @@ export default function MapView({
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": "#fde7a8",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 10, 14, 14],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 6, 10, 10, 14, 14],
         "line-opacity": 0.96,
       },
     });
@@ -249,11 +294,11 @@ export default function MapView({
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
         "line-color": "#6b4e3d",
-        "line-width": 3,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 10, 3],
         "line-opacity": 0.85,
       },
     });
-  }, [focusCity, mapReady, styleRevision]);
+  }, [focusCity, multiCityView, connectedCitiesKey, mapReady, styleRevision]);
 
   // Render blue pulsing dot for user's current geolocation
   useEffect(() => {
@@ -329,6 +374,137 @@ export default function MapView({
       if (map.getLayer(PLANNED_ROUTE_LINE_ID)) map.removeLayer(PLANNED_ROUTE_LINE_ID);
       if (map.getLayer(PLANNED_ROUTE_HALO_ID)) map.removeLayer(PLANNED_ROUTE_HALO_ID);
       if (map.getSource(PLANNED_ROUTE_SOURCE_ID)) map.removeSource(PLANNED_ROUTE_SOURCE_ID);
+      if (map.getLayer(MULTI_CITY_ARC_LINE_ID)) map.removeLayer(MULTI_CITY_ARC_LINE_ID);
+      if (map.getLayer(MULTI_CITY_ARC_HALO_ID)) map.removeLayer(MULTI_CITY_ARC_HALO_ID);
+      if (map.getSource(MULTI_CITY_ARC_SOURCE_ID)) map.removeSource(MULTI_CITY_ARC_SOURCE_ID);
+    }
+
+    // Multi-city connected island overview mode: draw curved arcs + city island labels + planned pins across all connected cities
+    if (multiCityView && connectedCities.length >= 2 && !activeCourse && !pickMode) {
+      const arcFeatures: GeoJSON.Feature<GeoJSON.LineString>[] = [];
+
+      const getCityAnchor = (city: string): [number, number] | null => {
+        const ring = CITY_OUTLINES[city];
+        if (ring && ring.length >= 4) {
+          const n = ring.length - 1;
+          let sumLng = 0;
+          let sumLat = 0;
+          for (let i = 0; i < n; i++) {
+            sumLng += ring[i][0];
+            sumLat += ring[i][1];
+          }
+          return [sumLng / n, sumLat / n];
+        }
+        const c = CITY_COORDS[city];
+        return c ? [c.lng, c.lat] : null;
+      };
+
+      for (let i = 0; i < connectedCities.length - 1; i++) {
+        const nodeA = connectedCities[i];
+        const nodeB = connectedCities[i + 1];
+        const anchorA = getCityAnchor(nodeA.city);
+        const anchorB = getCityAnchor(nodeB.city);
+        if (!anchorA || !anchorB) continue;
+
+        const { coords, midpoint } = buildCurvedArc(anchorA, anchorB);
+        arcFeatures.push({
+          type: "Feature",
+          properties: {},
+          geometry: { type: "LineString", coordinates: coords },
+        });
+
+        const mode: TransportMode = nodeA.transportToNext ?? "train";
+        const meta = TRANSPORT_META[mode];
+        const travel = estimateInterCityTravel(
+          { lng: anchorA[0], lat: anchorA[1] },
+          { lng: anchorB[0], lat: anchorB[1] },
+          meta.speedKmh,
+          mode === "flight"
+        );
+
+        const badge = document.createElement("div");
+        badge.style.cssText =
+          "pointer-events:none;background:#fffcf5;color:#5a4236;border:2px solid #f43f5e;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:800;white-space:nowrap;box-shadow:0 3px 8px rgba(90,66,54,0.2);";
+        badge.textContent = `${meta.emoji} ${travel.label}`;
+        const arcMarker = new maplibregl.Marker({ element: badge, anchor: "center" })
+          .setLngLat(midpoint)
+          .addTo(map);
+        markersRef.current.push(arcMarker);
+      }
+
+      if (arcFeatures.length > 0 && map.isStyleLoaded()) {
+        map.addSource(MULTI_CITY_ARC_SOURCE_ID, {
+          type: "geojson",
+          data: { type: "FeatureCollection", features: arcFeatures },
+        });
+        map.addLayer({
+          id: MULTI_CITY_ARC_HALO_ID,
+          type: "line",
+          source: MULTI_CITY_ARC_SOURCE_ID,
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: {
+            "line-color": "#fffcf5",
+            "line-width": 7,
+            "line-opacity": 0.92,
+          },
+        });
+        map.addLayer({
+          id: MULTI_CITY_ARC_LINE_ID,
+          type: "line",
+          source: MULTI_CITY_ARC_SOURCE_ID,
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: {
+            "line-color": "#f43f5e",
+            "line-width": 3.5,
+            "line-opacity": 0.95,
+            "line-dasharray": [2.5, 2],
+          },
+        });
+      }
+
+      // Render clickable city island label pills showing Day & spot count
+      connectedCities.forEach((node, idx) => {
+        const anchor = getCityAnchor(node.city);
+        if (!anchor) return;
+        const flag = COUNTRY_FLAGS[node.country] ?? "📍";
+        const dayText = node.dayLabels.length > 0 ? node.dayLabels.join("·") : `Step ${idx + 1}`;
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.style.cssText =
+          "cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:#fffcf5;color:#5a4236;border:2.5px solid #6b4e3d;border-radius:9999px;padding:4px 11px;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(90,66,54,0.22);transition:transform 0.15s ease;";
+        pill.innerHTML = `<span style="background:#f43f5e;color:#fff;border-radius:9999px;padding:1px 6px;font-size:10px;">${dayText}</span><span>${flag} ${node.city}</span>${node.spotCount > 0 ? `<span style="color:#f43f5e;font-size:11px;">(${node.spotCount})</span>` : ""}`;
+        pill.addEventListener("mouseenter", () => {
+          pill.style.transform = "scale(1.06)";
+        });
+        pill.addEventListener("mouseleave", () => {
+          pill.style.transform = "scale(1)";
+        });
+        pill.addEventListener("click", (e) => {
+          e.stopPropagation();
+          onSelectCityFromMap?.(node.city);
+        });
+        const cityMarker = new maplibregl.Marker({ element: pill, anchor: "center" })
+          .setLngLat(anchor)
+          .addTo(map);
+        markersRef.current.push(cityMarker);
+      });
+
+      // Render compact dots for all planned spots across connected cities
+      allPlannedSpots.forEach((sp) => {
+        const dot = document.createElement("div");
+        dot.style.cssText =
+          "width:10px;height:10px;border-radius:9999px;background:#f43f5e;border:2px solid #fffcf5;box-shadow:0 1px 4px rgba(90,66,54,0.35);cursor:pointer;";
+        dot.title = `${sp.title} (${sp.city})`;
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          onSelectSpot(sp);
+        });
+        const m = new maplibregl.Marker({ element: dot, anchor: "center" })
+          .setLngLat([sp.lng, sp.lat])
+          .addTo(map);
+        markersRef.current.push(m);
+      });
+      return;
     }
 
     const courseOrderMap = new Map<string, number>();
@@ -660,6 +836,10 @@ export default function MapView({
   }, [
     spots,
     plannedSpots,
+    allPlannedSpots,
+    multiCityView,
+    connectedCities,
+    onSelectCityFromMap,
     selectedSpotId,
     activeCourse,
     allSpotsById,
@@ -672,10 +852,46 @@ export default function MapView({
     styleRevision,
   ]);
 
-  // Center & fit selected city island cleanly in the viewport and lock pan bounds symmetrically
+  // Center & fit selected city island (or all connected city islands in multiCityView)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || activeCourse || pickMode) return;
+
+    if (multiCityView && connectedCities.length >= 2) {
+      map.setMaxBounds(null);
+      map.setMinZoom(1.5);
+      const combined = new maplibregl.LngLatBounds();
+      for (const node of connectedCities) {
+        const ring = CITY_OUTLINES[node.city];
+        if (ring && ring.length >= 3) {
+          for (const pt of ring) combined.extend(pt);
+        } else if (CITY_COORDS[node.city]) {
+          const c = CITY_COORDS[node.city];
+          combined.extend([c.lng, c.lat]);
+        }
+      }
+      if (!combined.isEmpty()) {
+        map.fitBounds(combined, {
+          padding: { top: 72, bottom: 56, left: 56, right: 56 },
+          animate: false,
+        });
+        const fittedZoom = map.getZoom();
+        setMapZoom(Math.round(fittedZoom));
+        map.setMinZoom(Math.max(1.5, fittedZoom - 0.5));
+        const viewBounds = map.getBounds();
+        const swLng = Math.min(combined.getSouthWest().lng, viewBounds.getSouthWest().lng);
+        const swLat = Math.min(combined.getSouthWest().lat, viewBounds.getSouthWest().lat);
+        const neLng = Math.max(combined.getNorthEast().lng, viewBounds.getNorthEast().lng);
+        const neLat = Math.max(combined.getNorthEast().lat, viewBounds.getNorthEast().lat);
+        const spanLng = Math.max(neLng - swLng, 0.5);
+        const spanLat = Math.max(neLat - swLat, 0.5);
+        map.setMaxBounds([
+          [Math.max(-179, swLng - spanLng * 0.12), Math.max(-84, swLat - spanLat * 0.12)],
+          [Math.min(179, neLng + spanLng * 0.12), Math.min(84, neLat + spanLat * 0.12)],
+        ]);
+      }
+      return;
+    }
 
     const outline = CITY_OUTLINES[focusCity];
     if (outline && outline.length >= 3) {
@@ -757,7 +973,7 @@ export default function MapView({
       map.setMaxBounds(null);
       map.jumpTo({ center: [preset.lng, preset.lat], zoom: preset.zoom });
     }
-  }, [focusCity, activeCourse, pickMode, mapReady]);
+  }, [focusCity, multiCityView, connectedCitiesKey, activeCourse, pickMode, mapReady]);
 
   // Fly gently to selected spot
   useEffect(() => {

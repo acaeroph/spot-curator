@@ -235,3 +235,105 @@ export function buildCityIslandGeoJson(
     },
   };
 }
+
+/**
+ * Builds a single pastel sea mask with MULTIPLE city island cutouts simultaneously
+ * so connected cities (e.g., London + Edinburgh) appear together on the map.
+ */
+export function buildMultiCityIslandsGeoJson(cityNames: string[]): {
+  mask: GeoJSON.Feature<GeoJSON.Polygon>;
+  border: GeoJSON.Feature<GeoJSON.MultiLineString>;
+  ripple: GeoJSON.Feature<GeoJSON.MultiLineString>;
+} {
+  const worldRing: [number, number][] = [
+    [-179.9, -85],
+    [179.9, -85],
+    [179.9, 85],
+    [-179.9, 85],
+    [-179.9, -85],
+  ];
+
+  const holes: [number, number][][] = [];
+  const borders: [number, number][][] = [];
+  const ripples: [number, number][][] = [];
+
+  for (const cityName of cityNames) {
+    const realRing = CITY_OUTLINES[cityName];
+    if (!realRing || realRing.length < 4) continue;
+    borders.push(realRing);
+    holes.push([...realRing].reverse());
+
+    const n = realRing.length - 1;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0; i < n; i++) {
+      cx += realRing[i][0];
+      cy += realRing[i][1];
+    }
+    cx /= n;
+    cy /= n;
+    ripples.push(
+      realRing.map(([lng, lat]) => [
+        cx + (lng - cx) * 1.04,
+        cy + (lat - cy) * 1.04,
+      ])
+    );
+  }
+
+  return {
+    mask: {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "Polygon",
+        coordinates: [worldRing, ...holes],
+      },
+    },
+    border: {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "MultiLineString",
+        coordinates: borders,
+      },
+    },
+    ripple: {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "MultiLineString",
+        coordinates: ripples,
+      },
+    },
+  };
+}
+
+/** Builds a gentle storybook curved arc between two [lng, lat] points. */
+export function buildCurvedArc(
+  start: [number, number],
+  end: [number, number],
+  steps = 36
+): { coords: [number, number][]; midpoint: [number, number] } {
+  const [x1, y1] = start;
+  const [x2, y2] = end;
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.hypot(dx, dy) || 1;
+  // Gentle perpendicular bow
+  const bow = Math.min(dist * 0.18, 4.5);
+  const cx = mx - (dy / dist) * bow;
+  const cy = my + (dx / dist) * bow;
+
+  const coords: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const inv = 1 - t;
+    const x = inv * inv * x1 + 2 * inv * t * cx + t * t * x2;
+    const y = inv * inv * y1 + 2 * inv * t * cy + t * t * y2;
+    coords.push([x, y]);
+  }
+  const midpoint = coords[Math.floor(steps / 2)];
+  return { coords, midpoint };
+}
