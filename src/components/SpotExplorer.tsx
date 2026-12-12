@@ -363,6 +363,38 @@ export default function SpotExplorer({
     setActiveDayId(newDay.id);
   }
 
+  function removeDay(dayId: string) {
+    if (itinerary.length <= 1) {
+      showToast("최소 1개의 Day는 남겨두어야 합니다.");
+      return;
+    }
+    const targetIndex = itinerary.findIndex((d) => d.id === dayId);
+    const target = itinerary[targetIndex];
+    if (!target) return;
+
+    if (
+      target.spotIds.length > 0 &&
+      typeof window !== "undefined" &&
+      !window.confirm(
+        `${target.label}에 담긴 스팟 ${target.spotIds.length}개도 함께 삭제할까요?`
+      )
+    ) {
+      return;
+    }
+
+    const remaining = itinerary
+      .filter((d) => d.id !== dayId)
+      .map((d, idx) => ({ ...d, label: `Day ${idx + 1}` }));
+
+    updateItinerary(() => remaining);
+    if (activeDay?.id === dayId) {
+      const nextActive = remaining[Math.min(targetIndex, remaining.length - 1)];
+      if (nextActive) setActiveDayId(nextActive.id);
+      setShowDayOnMap(false);
+    }
+    showToast(`${target.label}을 삭제했습니다.`);
+  }
+
   function optimizeActiveDay() {
     if (!activeDay) return;
     const daySpots = activeDay.spotIds
@@ -1587,22 +1619,40 @@ export default function SpotExplorer({
               <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2.5">
                 {itinerary.map((day) => {
                   const active = day.id === activeDay?.id;
+                  const canRemove = itinerary.length > 1;
                   return (
-                    <button
+                    <div
                       key={day.id}
-                      type="button"
-                      onClick={() => setActiveDayId(day.id)}
-                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold transition ${
+                      className={`inline-flex shrink-0 items-center rounded-full text-xs font-bold transition ${
                         active
                           ? "bg-indigo-600 text-white"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
-                      {day.label}
-                      {day.spotIds.length > 0 && (
-                        <span className="ml-1 opacity-80">({day.spotIds.length})</span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveDayId(day.id)}
+                        className={`py-1 pl-3 ${
+                          active && canRemove ? "pr-1.5" : "pr-3"
+                        }`}
+                      >
+                        {day.label}
+                        {day.spotIds.length > 0 && (
+                          <span className="ml-1 opacity-80">({day.spotIds.length})</span>
+                        )}
+                      </button>
+                      {active && canRemove && (
+                        <button
+                          type="button"
+                          onClick={() => removeDay(day.id)}
+                          aria-label={`${day.label} 삭제`}
+                          title={`${day.label} 삭제`}
+                          className="mr-1.5 flex h-4 w-4 items-center justify-center rounded-full text-indigo-100 transition hover:bg-white/20 hover:text-white"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
                       )}
-                    </button>
+                    </div>
                   );
                 })}
                 <button
