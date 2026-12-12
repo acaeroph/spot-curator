@@ -1,4 +1,5 @@
 import type { StyleSpecification } from "maplibre-gl";
+import { CITY_OUTLINES } from "@/lib/cityOutlines";
 
 let cachedPastelStyle: StyleSpecification | null = null;
 
@@ -147,53 +148,57 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
 }
 
 /**
- * Generates a simplified organic game-island border & inverted pastel sea mask
- * around a city's bounding box so each city feels like a standalone game island
- * rather than a rectangular map crop.
+ * Builds the inverted pastel sea mask, warm sandy beach rim, and dashed water ripple
+ * using the REAL simplified OpenStreetMap administrative boundary for each city
+ * (falling back to a smooth organic silhouette for any newly added city).
  */
 export function buildCityIslandGeoJson(
   bounds: [[number, number], [number, number]],
-  seedStr: string
+  cityName: string
 ): {
   mask: GeoJSON.Feature<GeoJSON.Polygon>;
   border: GeoJSON.Feature<GeoJSON.LineString>;
   ripple: GeoJSON.Feature<GeoJSON.LineString>;
 } {
-  const [[swLng, swLat], [neLng, neLat]] = bounds;
-  const cx = (swLng + neLng) / 2;
-  const cy = (swLat + neLat) / 2;
-  // Slightly inset from maxBounds so the dreamy sea & sandy rim are visible when zoomed out
-  const rx = (neLng - swLng) * 0.44;
-  const ry = (neLat - swLat) * 0.43;
+  const realRing = CITY_OUTLINES[cityName];
+  let islandRing: [number, number][];
+  let rippleRing: [number, number][];
 
-  // Deterministic subtle organic wave per city so every city island has a gentle unique silhouette
-  let hash = 0;
-  for (let i = 0; i < seedStr.length; i++) {
-    hash = (hash * 31 + seedStr.charCodeAt(i)) % 997;
+  if (realRing && realRing.length >= 4) {
+    islandRing = realRing;
+    // Compute centroid to gently offset the outer white water-ripple halo
+    const n = realRing.length - 1;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0; i < n; i++) {
+      cx += realRing[i][0];
+      cy += realRing[i][1];
+    }
+    cx /= n;
+    cy /= n;
+    rippleRing = realRing.map(([lng, lat]) => [
+      cx + (lng - cx) * 1.03,
+      cy + (lat - cy) * 1.03,
+    ]);
+  } else {
+    const [[swLng, swLat], [neLng, neLat]] = bounds;
+    const cx = (swLng + neLng) / 2;
+    const cy = (swLat + neLat) / 2;
+    const rx = (neLng - swLng) * 0.44;
+    const ry = (neLat - swLat) * 0.43;
+    const steps = 40;
+    islandRing = [];
+    rippleRing = [];
+    for (let i = 0; i <= steps; i++) {
+      const theta = (2 * Math.PI * i) / steps;
+      const lng = cx + Math.cos(theta) * rx;
+      const lat = cy + Math.sin(theta) * ry;
+      islandRing.push([lng, lat]);
+      rippleRing.push([cx + Math.cos(theta) * rx * 1.04, cy + Math.sin(theta) * ry * 1.04]);
+    }
   }
-  const phase1 = (hash % 100) / 15;
-  const phase2 = ((hash * 7) % 100) / 15;
 
-  const steps = 40;
-  const islandRing: [number, number][] = [];
-  const rippleRing: [number, number][] = [];
-
-  for (let i = 0; i <= steps; i++) {
-    const theta = (2 * Math.PI * i) / steps;
-    const wobble =
-      1 +
-      0.045 * Math.sin(theta * 3 + phase1) +
-      0.03 * Math.cos(theta * 5 + phase2);
-    const lng = cx + Math.cos(theta) * rx * wobble;
-    const lat = cy + Math.sin(theta) * ry * wobble;
-    islandRing.push([lng, lat]);
-
-    const rLng = cx + Math.cos(theta) * rx * wobble * 1.045;
-    const rLat = cy + Math.sin(theta) * ry * wobble * 1.045;
-    rippleRing.push([rLng, rLat]);
-  }
-
-  // World outer polygon with city island punched out as a hole (reverse winding)
+  // World outer polygon with real city outline punched out as a hole (clockwise)
   const worldRing: [number, number][] = [
     [-179.9, -85],
     [179.9, -85],

@@ -140,9 +140,9 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 - **변경 내역**:
   1. **불필요한 지도 오버레이 제거** (`src/components/MapView.tsx`, `src/lib/nookMapStyle.ts`):
      - 우측 상단 `다국어 / 기본 / 위성` 지도 전환 버튼과 좌측 상단 `뷰티 / 맛집 / 여행` 범례 알약을 모두 제거해 단일 파스텔 게임 지도로 통일.
-  2. **도시별 간략화 게임 섬 테두리 마스크 (`buildCityIslandGeoJson`)** (`src/lib/nookMapStyle.ts`, `src/components/MapView.tsx`):
-     - 사각형 지도 캡처 느낌 대신, 선택한 도시 외곽을 유기적인 둥근 섬 실루엣으로 간략화하고 바깥 영역을 아기 하늘색 바다(`#b7e5f8`)로 마스킹.
-     - 섬 테두리에 따뜻한 모래 해안선(`#fde7a8`) · 손그림 코코아 브라운 외곽선(`#6b4e3d`) · 흰 물결 점선(`#ffffff`)을 둘러 게임 보드 섬 느낌으로 완성.
+  2. **8개 도시 실제 OpenStreetMap 행정 경계 기반 게임 섬 테두리 (`cityOutlines.ts`, `nookMapStyle.ts`, `MapView.tsx`)**:
+     - 임의의 타원이 아닌, OpenStreetMap 공식 행정 경계(Greater London · Edinburgh · Paris · Seoul · Tokyo · Shanghai · Bangkok · New York)를 Douglas-Peucker + Chaikin 스무딩으로 부드럽게 간략화해 실제 도시 모양 그대로 게임 섬 테두리(모래 해안선 `#fde7a8` + 코코아 브라운 선 `#6b4e3d` + 아기 하늘색 바다 `#b7e5f8` + 흰 물결 점선)로 적용.
+     - 8개 도시 **707/707개 스팟 100% 경계 내부 포함 검증 완료**.
 - **다음 할 일 (TODO)**:
   - 런던 주요 구역 빠른 필터 & 예약 필수 배지 보강
   - Vercel 무료 배포 & PWA (모바일 홈 화면 설치)
