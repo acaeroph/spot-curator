@@ -140,9 +140,9 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 - **변경 내역**:
   1. **먼작귀풍 손그림 미니 건물 6종 투명 PNG 제작** (`public/sprites/kawaii/*.png`):
      - `beauty_shop`(핑크 리본 뷰티숍) · `bakery_house`(크림 베이커리 하우스) · `cafe_house`(레몬 하트 카페) · `bistro_house`(민트 비스트로) · `garden_house`(하늘 유리온실·스파) · `clock_tower`(웃는 동글 시계탑) 6종 손그림 미니 건물을 707개 스팟 유형에 자동 매칭.
-  2. **배경 3D 박스 제거 → 전 세계 WebGL 네이티브 2.5D 배경 미니 집 & 공원 나무 레이어** (`src/lib/nookMapStyle.ts`, `src/lib/londonSprites.ts`, `src/components/MapView.tsx`, `src/app/globals.css`):
-     - 네모난 `building-3d` 박스를 완전히 제거하고, `openmaptiles`의 `building`·`park` 레이어 위에 WebGL `symbol` 레이어(`kawaii-bg-buildings`, `kawaii-bg-trees`)로 연한 밀크워시 파스텔 배경 집 3종과 몽글한 파스텔 나무를 자동 배치(`icon-allow-overlap: false`, `icon-pitch-alignment: "viewport"`).
-     - 배경 일반 건물은 연하고 작게, 실제 PinNote 스팟 707곳은 선명하고 또렷한 손그림 미니 건물 + 접지 그림자 + 위도 깊이 정렬로 자연스럽게 구분.
+  2. **전 건물 2.5D 먼작귀 미니 건물 1:1 밀집 대체 (`icon-allow-overlap: true`, `z12.5+`)** (`src/lib/nookMapStyle.ts`, `src/lib/londonSprites.ts`, `src/components/MapView.tsx`, `src/app/globals.css`):
+     - 네모난 `building-3d` 박스를 `openmaptiles`의 모든 `building` 피처마다 선명한 5종 2.5D 미니 건물(`cafe`, `bistro`, `bakery`, `beauty`, `garden`)로 솎아냄 없이(`icon-allow-overlap: true`, `minzoom: 12.5`) 전면 대체하고, 공원에도 파스텔 나무 밀집 배치.
+     - 실제 클릭 가능한 PinNote 스팟 707곳은 크림 글로우 아웃라인 + 접지 그림자 + 위도 깊이 정렬로 자연스럽게 돋보이도록 강조.
 - **다음 할 일 (TODO)**:
   - 파스텔 지도 최종 확인 및 미세 조정
   - 공개 배포 & PWA

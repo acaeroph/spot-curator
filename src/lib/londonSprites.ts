@@ -157,18 +157,21 @@ function createKawaiiTreeImageData(): ImageData | null {
 }
 
 /**
- * Registers soft pastel background cottages and fluffy trees in MapLibre GL
- * and mounts native 60fps WebGL symbol layers over OSM building & park polygons
- * so the entire world map becomes a cohesive 2.5D Chiikawa-style pastel town.
+ * Registers vivid 2.5D kawaii miniature buildings and fluffy trees in MapLibre GL
+ * and replaces ALL 3D OSM building polygons densely with 2.5D kawaii cottages
+ * (icon-allow-overlap: true, starting from z12.5) so the entire city is filled
+ * with 2.5D buildings rather than thinned out.
  */
 export async function addKawaiiBgLayers(map: maplibregl.Map): Promise<void> {
   if (typeof document === "undefined") return;
   if (!map.getSource("openmaptiles")) return;
 
   const bgSpecs: { id: string; src: string; wash: string }[] = [
-    { id: "bg-cottage-0", src: "/sprites/kawaii/cafe_house.png", wash: "rgba(255, 250, 242, 0.44)" },
-    { id: "bg-cottage-1", src: "/sprites/kawaii/bistro_house.png", wash: "rgba(255, 250, 242, 0.46)" },
-    { id: "bg-cottage-2", src: "/sprites/kawaii/bakery_house.png", wash: "rgba(255, 250, 242, 0.46)" },
+    { id: "bg-cottage-0", src: "/sprites/kawaii/cafe_house.png", wash: "rgba(255, 250, 242, 0.14)" },
+    { id: "bg-cottage-1", src: "/sprites/kawaii/bistro_house.png", wash: "rgba(255, 250, 242, 0.14)" },
+    { id: "bg-cottage-2", src: "/sprites/kawaii/bakery_house.png", wash: "rgba(255, 250, 242, 0.14)" },
+    { id: "bg-cottage-3", src: "/sprites/kawaii/beauty_shop.png", wash: "rgba(255, 250, 242, 0.16)" },
+    { id: "bg-cottage-4", src: "/sprites/kawaii/garden_house.png", wash: "rgba(255, 250, 242, 0.16)" },
   ];
 
   await Promise.all(
@@ -200,19 +203,19 @@ export async function addKawaiiBgLayers(map: maplibregl.Map): Promise<void> {
         type: "symbol",
         source: "openmaptiles",
         "source-layer": "park",
-        minzoom: 13.5,
+        minzoom: 12.5,
         layout: {
           "symbol-placement": "point",
           "icon-image": "bg-kawaii-tree",
-          "icon-size": ["interpolate", ["linear"], ["zoom"], 13.5, 0.45, 16, 0.72, 18, 0.95],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 12.5, 0.38, 15, 0.68, 18, 1.05],
           "icon-anchor": "bottom",
-          "icon-allow-overlap": false,
-          "icon-padding": 14,
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
           "icon-pitch-alignment": "viewport",
           "icon-rotation-alignment": "viewport",
         },
         paint: {
-          "icon-opacity": ["interpolate", ["linear"], ["zoom"], 13.5, 0, 14.3, 0.82],
+          "icon-opacity": ["interpolate", ["linear"], ["zoom"], 12.5, 0.65, 13.5, 0.92],
         },
       },
       firstLabelLayer
@@ -223,7 +226,9 @@ export async function addKawaiiBgLayers(map: maplibregl.Map): Promise<void> {
     !map.getLayer("kawaii-bg-buildings") &&
     map.hasImage("bg-cottage-0") &&
     map.hasImage("bg-cottage-1") &&
-    map.hasImage("bg-cottage-2")
+    map.hasImage("bg-cottage-2") &&
+    map.hasImage("bg-cottage-3") &&
+    map.hasImage("bg-cottage-4")
   ) {
     map.addLayer(
       {
@@ -231,27 +236,45 @@ export async function addKawaiiBgLayers(map: maplibregl.Map): Promise<void> {
         type: "symbol",
         source: "openmaptiles",
         "source-layer": "building",
-        minzoom: 14.5,
+        minzoom: 12.5,
         layout: {
           "symbol-placement": "point",
           "icon-image": [
             "match",
-            ["%", ["to-number", ["round", ["coalesce", ["get", "render_height"], 8]]], 3],
+            ["%", ["to-number", ["round", ["coalesce", ["get", "render_height"], 8]]], 5],
             0,
             "bg-cottage-0",
             1,
             "bg-cottage-1",
+            2,
             "bg-cottage-2",
+            3,
+            "bg-cottage-3",
+            "bg-cottage-4",
           ],
-          "icon-size": ["interpolate", ["linear"], ["zoom"], 14.5, 0.4, 16, 0.56, 18, 0.74],
+          "icon-size": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            12.5,
+            0.22,
+            14,
+            0.34,
+            15.5,
+            0.52,
+            17,
+            0.78,
+            18.5,
+            1.05,
+          ],
           "icon-anchor": "bottom",
-          "icon-allow-overlap": false,
-          "icon-padding": 10,
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
           "icon-pitch-alignment": "viewport",
           "icon-rotation-alignment": "viewport",
         },
         paint: {
-          "icon-opacity": ["interpolate", ["linear"], ["zoom"], 14.5, 0, 15.2, 0.85],
+          "icon-opacity": ["interpolate", ["linear"], ["zoom"], 12.5, 0.72, 13.5, 0.96],
         },
       },
       firstLabelLayer
