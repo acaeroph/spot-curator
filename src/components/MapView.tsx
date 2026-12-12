@@ -6,7 +6,7 @@ import * as maplibregl from "maplibre-gl";
 import { Loader2, LocateFixed } from "lucide-react";
 import type { Course, Spot } from "@/types";
 import type { LatLngPoint } from "@/lib/geo";
-import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
+import { CATEGORY_META, CITY_BOUNDS, CITY_COORDS } from "@/lib/constants";
 import {
   getNookMapStyle,
   getRasterMapStyle,
@@ -551,26 +551,40 @@ export default function MapView({
     styleRevision,
   ]);
 
-  // Fly to selected city when focusCity changes
+  // Lock map bounds & fly cleanly to selected city (isolated per-city map)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || activeCourse || pickMode) return;
 
-    const preset = CITY_COORDS[focusCity];
-    if (preset) {
-      map.flyTo({
-        center: [preset.lng, preset.lat],
-        zoom: preset.zoom,
-        duration: 900,
-      });
+    const cityBound = CITY_BOUNDS[focusCity];
+    if (cityBound) {
+      // Clear old bounds first so flyTo across countries is never blocked
+      map.setMaxBounds(null);
+      map.setMinZoom(cityBound.minZoom);
+      const preset = CITY_COORDS[focusCity];
+      if (preset) {
+        map.jumpTo({
+          center: [preset.lng, preset.lat],
+          zoom: preset.zoom,
+        });
+      }
+      map.setMaxBounds(cityBound.bounds);
       return;
     }
 
     const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
     if (citySpots.length > 0) {
+      map.setMaxBounds(null);
+      map.setMinZoom(10);
       const bounds = new maplibregl.LngLatBounds();
       citySpots.forEach((s) => bounds.extend([s.lng, s.lat]));
-      map.fitBounds(bounds, { padding: 70, maxZoom: 14, duration: 900 });
+      map.fitBounds(bounds, { padding: 70, maxZoom: 14, duration: 500 });
+      const sw = bounds.getSouthWest();
+      const ne = bounds.getNorthEast();
+      map.setMaxBounds([
+        [sw.lng - 0.25, sw.lat - 0.18],
+        [ne.lng + 0.25, ne.lat + 0.18],
+      ]);
     }
   }, [focusCity, activeCourse, pickMode, mapReady]);
 

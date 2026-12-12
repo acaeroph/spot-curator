@@ -1,7 +1,8 @@
 const FAVORITES_KEY = "pinnote:favorites:v1";
 const VISITED_KEY = "pinnote:visited:v1";
 const NOTES_KEY = "pinnote:notes:v1";
-const ITINERARY_KEY = "pinnote:itinerary:v1";
+const ITINERARY_LEGACY_KEY = "pinnote:itinerary:v1";
+const ITINERARY_CITY_PREFIX = "pinnote:itinerary:v2:";
 
 export type TimeSlot = "morning" | "lunch" | "afternoon" | "evening";
 
@@ -84,9 +85,8 @@ export function saveNotes(notes: Record<string, string>): void {
   safeWriteJson(NOTES_KEY, notes);
 }
 
-export function loadItinerary(): DayPlan[] {
-  const data = safeReadJson<unknown>(ITINERARY_KEY, DEFAULT_ITINERARY);
-  if (!Array.isArray(data) || data.length === 0) return DEFAULT_ITINERARY;
+function parseDayPlans(data: unknown): DayPlan[] | null {
+  if (!Array.isArray(data) || data.length === 0) return null;
   const valid = data.filter(
     (d): d is DayPlan =>
       typeof d === "object" &&
@@ -95,9 +95,25 @@ export function loadItinerary(): DayPlan[] {
       typeof (d as DayPlan).label === "string" &&
       Array.isArray((d as DayPlan).spotIds)
   );
-  return valid.length > 0 ? valid : DEFAULT_ITINERARY;
+  return valid.length > 0 ? valid : null;
 }
 
-export function saveItinerary(days: DayPlan[]): void {
-  safeWriteJson(ITINERARY_KEY, days);
+export function loadItineraryForCity(city: string): DayPlan[] {
+  const key = `${ITINERARY_CITY_PREFIX}${city}`;
+  const stored = parseDayPlans(safeReadJson<unknown>(key, null));
+  if (stored) return stored;
+
+  // Seamless one-time migration of legacy v1 itinerary into London
+  if (city === "런던") {
+    const legacy = parseDayPlans(safeReadJson<unknown>(ITINERARY_LEGACY_KEY, null));
+    if (legacy) {
+      safeWriteJson(key, legacy);
+      return legacy;
+    }
+  }
+  return DEFAULT_ITINERARY.map((d) => ({ ...d, spotIds: [] }));
+}
+
+export function saveItineraryForCity(city: string, days: DayPlan[]): void {
+  safeWriteJson(`${ITINERARY_CITY_PREFIX}${city}`, days);
 }

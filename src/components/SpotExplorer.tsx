@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import type { LatLngBounds } from "leaflet";
 import type { Category, Course, Spot } from "@/types";
-import { CATEGORY_META, CITY_COORDS } from "@/lib/constants";
+import { CATEGORY_META, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
 import {
   buildGoogleMapsRouteUrl,
   estimateDayBudget,
@@ -45,11 +45,11 @@ import {
 import {
   DEFAULT_ITINERARY,
   loadFavorites,
-  loadItinerary,
+  loadItineraryForCity,
   loadNotes,
   loadVisited,
   saveFavorites,
-  saveItinerary,
+  saveItineraryForCity,
   saveNotes,
   saveVisited,
   TIME_SLOT_META,
@@ -141,12 +141,16 @@ export default function SpotExplorer({
     setFavoriteIds(loadFavorites());
     setVisitedIds(loadVisited());
     setNotesById(loadNotes());
-    const savedDays = loadItinerary();
-    setItinerary(savedDays);
-    if (savedDays[0]) setActiveDayId(savedDays[0].id);
 
     const urlCity = params.get("city");
-    if (urlCity) setCityFilter(urlCity);
+    const resolvedCity =
+      urlCity && urlCity !== "전체" && initialSpots.some((s) => s.city === urlCity)
+        ? urlCity
+        : defaultCity;
+    setCityFilter(resolvedCity);
+    const savedDays = loadItineraryForCity(resolvedCity);
+    setItinerary(savedDays);
+    if (savedDays[0]) setActiveDayId(savedDays[0].id);
     const urlCat = params.get("cat");
     if (urlCat === "beauty" || urlCat === "food" || urlCat === "travel") {
       setCategoryFilter(urlCat);
@@ -206,6 +210,20 @@ export default function SpotExplorer({
     window.history.replaceState(null, "", nextUrl);
   }, [urlReady, cityFilter, defaultCity, categoryFilter, priceFilter, selectedSpotId, activeCourseId]);
 
+  // Load city-specific independent itinerary whenever cityFilter changes
+  const prevCityRef = useRef<string>(defaultCity);
+  useEffect(() => {
+    if (!urlReady) return;
+    if (prevCityRef.current === cityFilter) return;
+    prevCityRef.current = cityFilter;
+    const savedDays = loadItineraryForCity(cityFilter);
+    setItinerary(savedDays);
+    setActiveDayId(savedDays[0]?.id ?? "day-1");
+    setShowDayOnMap(false);
+    setActiveCourseId(null);
+    setSelectedSpotId(null);
+  }, [cityFilter, urlReady]);
+
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
 
@@ -228,7 +246,7 @@ export default function SpotExplorer({
   function updateItinerary(updater: (prev: DayPlan[]) => DayPlan[]) {
     setItinerary((prev) => {
       const next = updater(prev);
-      saveItinerary(next);
+      saveItineraryForCity(cityFilter, next);
       return next;
     });
   }
@@ -362,15 +380,20 @@ export default function SpotExplorer({
   }
 
   function importFavoritesToActiveDay() {
-    if (!activeDay || favoriteIds.length === 0) return;
+    if (!activeDay) return;
+    const cityFavs = favoriteIds.filter((id) => allSpotsById[id]?.city === cityFilter);
+    if (cityFavs.length === 0) {
+      showToast(`${cityFilter}에 찜한 스팟이 없습니다.`);
+      return;
+    }
     updateItinerary((prev) =>
       prev.map((d) => {
         if (d.id !== activeDay.id) return d;
-        const merged = Array.from(new Set([...d.spotIds, ...favoriteIds]));
+        const merged = Array.from(new Set([...d.spotIds, ...cityFavs]));
         return { ...d, spotIds: merged };
       })
     );
-    showToast(`찜한 스팟을 ${activeDay.label}에 담았습니다!`);
+    showToast(`${cityFilter} 찜한 스팟 ${cityFavs.length}개를 ${activeDay.label}에 담았습니다!`);
   }
 
   async function copyTextToClipboard(text: string, successMsg: string) {
@@ -398,8 +421,8 @@ export default function SpotExplorer({
       spots: d.spotIds.map((id) => allSpotsById[id]).filter(Boolean),
       timeSlots: d.timeSlots,
     }));
-    const text = formatItineraryText("PinNote 내 여행 일정", daysPayload, notesById);
-    copyTextToClipboard(text, "전체 일정 텍스트가 복사되었습니다! (카톡·노션 붙여넣기)");
+    const text = formatItineraryText(`PinNote ${cityFilter} 여행 일정`, daysPayload, notesById);
+    copyTextToClipboard(text, `${cityFilter} 전체 일정 텍스트가 복사되었습니다! (카톡·노션 붙여넣기)`);
   }
 
   function handleRequestLocation() {
@@ -472,9 +495,47 @@ export default function SpotExplorer({
     return counts;
   }, [spots]);
 
-  const cities = useMemo(
-    () => Object.keys(cityCounts).sort((a, b) => cityCounts[b] - cityCounts[a]),
-    [cityCounts]
+  const countryToCities = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    for (const s of spots) {
+      const country = s.country || "기타";
+      if (!map[country]) map[country] = [];
+      if (!map[country].includes(s.city)) map[country].push(s.city);
+    }
+    for (const country of Object.keys(map)) {
+      map[country].sort((a, b) => (cityCounts[b] || 0) - (cityCounts[a] || 0));
+    }
+    return map;
+  }, [spots, cityCounts]);
+
+  const countries = useMemo(
+    () =>
+      Object.keys(countryToCities).sort((a, b) => {
+        const sumA = countryToCities[a].reduce((acc, c) => acc + (cityCounts[c] || 0), 0);
+        const sumB = countryToCities[b].reduce((acc, c) => acc + (cityCounts[c] || 0), 0);
+        return sumB - sumA;
+      }),
+    [countryToCities, cityCounts]
+  );
+
+  const activeCountry = useMemo(() => {
+    const found = countries.find((c) => countryToCities[c]?.includes(cityFilter));
+    return found ?? countries[0] ?? "영국";
+  }, [countries, countryToCities, cityFilter]);
+
+  const citiesInActiveCountry = useMemo(
+    () => countryToCities[activeCountry] ?? [],
+    [countryToCities, activeCountry]
+  );
+
+  const cityCourses = useMemo(
+    () => courses.filter((c) => c.city === cityFilter),
+    [courses, cityFilter]
+  );
+
+  const cityFavoriteCount = useMemo(
+    () => favoriteIds.filter((id) => allSpotsById[id]?.city === cityFilter).length,
+    [favoriteIds, allSpotsById, cityFilter]
   );
 
   // Use user's real location when within 50km of current map view; otherwise fall back to map center
@@ -493,6 +554,7 @@ export default function SpotExplorer({
   const filteredSpots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return spots.filter((s) => {
+      if (s.city !== cityFilter) return false;
       if (categoryFilter !== "all" && s.category !== categoryFilter) return false;
       if (priceFilter !== "all" && getPriceTier(s) !== priceFilter) return false;
       if (personalFilter === "favorites" && !favoriteSet.has(s.id)) return false;
@@ -518,6 +580,7 @@ export default function SpotExplorer({
     });
   }, [
     spots,
+    cityFilter,
     categoryFilter,
     priceFilter,
     personalFilter,
@@ -746,8 +809,36 @@ export default function SpotExplorer({
           </div>
         </div>
 
-        {/* City Dropdown + Search */}
-        <div className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:min-w-[320px] md:min-w-[400px]">
+        {/* Country -> City 2-Step Isolated Selector + Search */}
+        <div className="order-3 flex w-full items-center gap-1.5 sm:order-2 sm:w-auto sm:min-w-[360px] md:min-w-[460px]">
+          <select
+            value={activeCountry}
+            onChange={(e) => {
+              const nextCountry = e.target.value;
+              const firstCity = countryToCities[nextCountry]?.[0];
+              if (firstCity) {
+                setActiveCourseId(null);
+                setShowDayOnMap(false);
+                setCityFilter(firstCity);
+              }
+            }}
+            aria-label="나라 선택"
+            className="shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-800 outline-none focus:border-slate-900 sm:text-sm"
+          >
+            {countries.map((country) => {
+              const flag = COUNTRY_FLAGS[country] ?? "🌍";
+              const count = countryToCities[country].reduce(
+                (acc, c) => acc + (cityCounts[c] || 0),
+                0
+              );
+              return (
+                <option key={country} value={country}>
+                  {flag} {country} ({count})
+                </option>
+              );
+            })}
+          </select>
+
           <select
             value={cityFilter}
             onChange={(e) => {
@@ -755,16 +846,16 @@ export default function SpotExplorer({
               setShowDayOnMap(false);
               setCityFilter(e.target.value);
             }}
-            aria-label="도시 이동"
-            className="shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-slate-900"
+            aria-label="도시 선택"
+            className="shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-slate-900 sm:text-sm"
           >
-            {cities.map((city) => (
+            {citiesInActiveCountry.map((city) => (
               <option key={city} value={city}>
-                {city} ({cityCounts[city]})
+                {city} ({cityCounts[city] || 0})
               </option>
             ))}
-            <option value="전체">전 세계</option>
           </select>
+
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
@@ -826,7 +917,7 @@ export default function SpotExplorer({
                 {sidebarTab === "spots"
                   ? `스팟 ${listSpots.length}개`
                   : sidebarTab === "courses"
-                    ? `추천 코스 ${courses.length}개`
+                    ? `${cityFilter} 코스 ${cityCourses.length}개`
                     : `내 일정 ${totalItinerarySpots}곳`}
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
@@ -874,7 +965,7 @@ export default function SpotExplorer({
               }`}
             >
               <Route className="h-3.5 w-3.5" />
-              코스 ({courses.length})
+              코스 ({cityCourses.length})
             </button>
             <button
               type="button"
@@ -1314,9 +1405,20 @@ export default function SpotExplorer({
               )}
             </>
           ) : sidebarTab === "courses" ? (
-            /* Courses List with Walking Times, Google Maps Multi-stop Directions & Share */
+            /* Courses List (isolated to active city) */
             <div className="flex-1 space-y-3 overflow-y-auto p-3">
-              {courses.map((course) => {
+              {cityCourses.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-12 text-center">
+                  <Route className="h-8 w-8 text-slate-300" />
+                  <p className="mt-2 text-sm font-semibold text-slate-700">
+                    {cityFilter} 추천 코스가 아직 없습니다
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    스팟 목록에서 원하는 장소를 담아 나만의 {cityFilter} 코스를 만들어 보세요.
+                  </p>
+                </div>
+              ) : (
+                cityCourses.map((course) => {
                 const isActive = activeCourseId === course.id;
                 const courseSpots = course.spotIds
                   .map((id) => allSpotsById[id])
@@ -1466,11 +1568,21 @@ export default function SpotExplorer({
                     </div>
                   </div>
                 );
-              })}
+                })
+              )}
             </div>
           ) : (
-            /* Multi-Day Itinerary Planner Tab (Day 1 / Day 2 / Day 3...) */
+            /* Multi-Day Itinerary Planner Tab (isolated per city) */
             <div className="flex flex-1 flex-col overflow-hidden">
+              {/* City-Specific Itinerary Header */}
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-indigo-50/60 px-3 py-1.5 text-[11px] font-bold text-indigo-900">
+                <span>
+                  {COUNTRY_FLAGS[activeCountry] ?? "📍"} {cityFilter} 전용 일정
+                </span>
+                <span className="text-[10px] font-semibold text-indigo-600">
+                  도시별 자동 저장
+                </span>
+              </div>
               {/* Day Pills */}
               <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2.5">
                 {itinerary.map((day) => {
@@ -1587,14 +1699,14 @@ export default function SpotExplorer({
                     <p className="mt-1 text-xs text-slate-500">
                       스팟 상세 화면에서 &ldquo;{activeDay?.label} 추가&rdquo;를 누르거나 찜한 곳을 한 번에 불러오세요.
                     </p>
-                    {favoriteIds.length > 0 && (
+                    {cityFavoriteCount > 0 && (
                       <button
                         type="button"
                         onClick={importFavoritesToActiveDay}
                         className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
                       >
                         <Heart className="h-3.5 w-3.5 fill-current" />
-                        찜한 곳 {favoriteIds.length}개 → {activeDay?.label}에 담기
+                        {cityFilter} 찜한 곳 {cityFavoriteCount}개 → {activeDay?.label}에 담기
                       </button>
                     )}
                   </div>
