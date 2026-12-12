@@ -589,26 +589,26 @@ export default function MapView({
       }
 
       map.fitBounds(outlineBounds, {
-        padding: { top: 44, bottom: 44, left: 44, right: 44 },
+        padding: { top: 28, bottom: 28, left: 28, right: 28 },
         animate: false,
       });
 
       const fittedZoom = map.getZoom();
       setMapZoom(Math.round(fittedZoom));
-      map.setMinZoom(Math.max(7, fittedZoom - 0.6));
+      map.setMinZoom(fittedZoom);
 
-      // Pad maxBounds symmetrically around the union of island + fitted viewport
-      // so MapLibre never clamps or pushes the city island off-center on any aspect ratio
+      // Keep maxBounds tight & symmetric around the fitted viewport + island
+      // so zooming out stops cleanly at the full island without excessive blue sea margin
       const viewBounds = map.getBounds();
       const swLng = Math.min(outlineBounds.getSouthWest().lng, viewBounds.getSouthWest().lng);
       const swLat = Math.min(outlineBounds.getSouthWest().lat, viewBounds.getSouthWest().lat);
       const neLng = Math.max(outlineBounds.getNorthEast().lng, viewBounds.getNorthEast().lng);
       const neLat = Math.max(outlineBounds.getNorthEast().lat, viewBounds.getNorthEast().lat);
-      const spanLng = Math.max(neLng - swLng, 0.1);
-      const spanLat = Math.max(neLat - swLat, 0.08);
+      const spanLng = Math.max(neLng - swLng, 0.05);
+      const spanLat = Math.max(neLat - swLat, 0.04);
       map.setMaxBounds([
-        [swLng - spanLng * 0.35, swLat - spanLat * 0.35],
-        [neLng + spanLng * 0.35, neLat + spanLat * 0.35],
+        [swLng - spanLng * 0.06, swLat - spanLat * 0.06],
+        [neLng + spanLng * 0.06, neLat + spanLat * 0.06],
       ]);
       return;
     }
@@ -618,24 +618,24 @@ export default function MapView({
       map.setMaxBounds(null);
       map.setMinZoom(4);
       map.fitBounds(cityBound.bounds, {
-        padding: { top: 44, bottom: 44, left: 44, right: 44 },
+        padding: { top: 28, bottom: 28, left: 28, right: 28 },
         animate: false,
       });
       const fittedZoom = map.getZoom();
       setMapZoom(Math.round(fittedZoom));
-      map.setMinZoom(Math.max(7, fittedZoom - 0.6));
+      map.setMinZoom(fittedZoom);
       const viewBounds = map.getBounds();
       const spanLng = Math.max(
         viewBounds.getNorthEast().lng - viewBounds.getSouthWest().lng,
-        0.1
+        0.05
       );
       const spanLat = Math.max(
         viewBounds.getNorthEast().lat - viewBounds.getSouthWest().lat,
-        0.08
+        0.04
       );
       map.setMaxBounds([
-        [viewBounds.getSouthWest().lng - spanLng * 0.35, viewBounds.getSouthWest().lat - spanLat * 0.35],
-        [viewBounds.getNorthEast().lng + spanLng * 0.35, viewBounds.getNorthEast().lat + spanLat * 0.35],
+        [viewBounds.getSouthWest().lng - spanLng * 0.06, viewBounds.getSouthWest().lat - spanLat * 0.06],
+        [viewBounds.getNorthEast().lng + spanLng * 0.06, viewBounds.getNorthEast().lat + spanLat * 0.06],
       ]);
       return;
     }
