@@ -6,17 +6,20 @@ import * as maplibregl from "maplibre-gl";
 import { Loader2, LocateFixed } from "lucide-react";
 import type { Course, Spot } from "@/types";
 import type { LatLngPoint } from "@/lib/geo";
-import { CATEGORY_META, CITY_BOUNDS, CITY_COORDS } from "@/lib/constants";
-import {
-  getNookMapStyle,
-  getRasterMapStyle,
-  MAP_STYLE_LABELS,
-  type MapStyle,
-} from "@/lib/nookMapStyle";
+import { CITY_BOUNDS, CITY_COORDS } from "@/lib/constants";
+import { buildCityIslandGeoJson, getNookMapStyle } from "@/lib/nookMapStyle";
 import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
 
 const ROUTE_SOURCE_ID = "pinnote-course-route";
 const ROUTE_LAYER_ID = "pinnote-course-route-line";
+
+const ISLAND_MASK_SOURCE = "pinnote-city-mask";
+const ISLAND_BORDER_SOURCE = "pinnote-city-border";
+const ISLAND_RIPPLE_SOURCE = "pinnote-city-ripple";
+const ISLAND_MASK_LAYER = "pinnote-city-mask-fill";
+const ISLAND_SAND_LAYER = "pinnote-city-sand-rim";
+const ISLAND_OUTLINE_LAYER = "pinnote-city-ink-outline";
+const ISLAND_RIPPLE_LAYER = "pinnote-city-water-ripple";
 
 interface MapViewProps {
   spots: Spot[];
@@ -63,10 +66,9 @@ export default function MapView({
   const pickMarkerRef = useRef<maplibregl.Marker | null>(null);
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
 
-  const [mapStyle, setMapStyle] = useState<MapStyle>("nook");
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
-  const [mapZoom, setMapZoom] = useState<number>(12);
+  const [mapZoom, setMapZoom] = useState<number>(13);
 
   const spotsRef = useRef<Spot[]>(spots);
   spotsRef.current = spots;
@@ -79,18 +81,13 @@ export default function MapView({
   const onPickCoordsRef = useRef(onPickCoords);
   onPickCoordsRef.current = onPickCoords;
 
-  // Initialize MapLibre GL map once with seamless global Animal Crossing style
+  // Initialize MapLibre GL map once with the unified pastel game map style
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     let cancelled = false;
 
     const init = async () => {
-      let initialStyle;
-      try {
-        initialStyle = await getNookMapStyle();
-      } catch {
-        initialStyle = getRasterMapStyle("esri");
-      }
+      const initialStyle = await getNookMapStyle();
       if (cancelled || !containerRef.current) return;
 
       maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
@@ -98,7 +95,7 @@ export default function MapView({
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: initialStyle,
-        center: [-0.1276, 51.5074],
+        center: [-0.125, 51.5115],
         zoom: 13,
         pitch: 0,
         bearing: 0,
@@ -149,7 +146,7 @@ export default function MapView({
       mapRef.current = map;
     };
 
-    init();
+    void init();
 
     return () => {
       cancelled = true;
@@ -165,31 +162,92 @@ export default function MapView({
     };
   }, []);
 
-  // Switch map style (Pastel 2D vector vs Esri / OSM / Satellite raster)
-  const initializedStyleRef = useRef(false);
+  // Render simplified game-island border & pastel sea mask around active city
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return;
-    if (!initializedStyleRef.current) {
-      initializedStyleRef.current = true;
-      return;
+    if (!map || !mapReady || !map.isStyleLoaded()) return;
+
+    let bounds: [[number, number], [number, number]];
+    const presetBound = CITY_BOUNDS[focusCity];
+    if (presetBound) {
+      bounds = presetBound.bounds;
+    } else {
+      const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
+      if (citySpots.length === 0) return;
+      const b = new maplibregl.LngLatBounds();
+      citySpots.forEach((s) => b.extend([s.lng, s.lat]));
+      const sw = b.getSouthWest();
+      const ne = b.getNorthEast();
+      bounds = [
+        [sw.lng - 0.18, sw.lat - 0.12],
+        [ne.lng + 0.18, ne.lat + 0.12],
+      ];
     }
 
-    let cancelled = false;
-    const applyStyle = async () => {
-      const nextStyle =
-        mapStyle === "nook"
-          ? await getNookMapStyle().catch(() => getRasterMapStyle("esri"))
-          : getRasterMapStyle(mapStyle);
-      if (!cancelled && mapRef.current) {
-        mapRef.current.setStyle(nextStyle);
+    const { mask, border, ripple } = buildCityIslandGeoJson(bounds, focusCity);
+
+    // Clean old island layers/sources before adding updated city contour
+    [ISLAND_OUTLINE_LAYER, ISLAND_SAND_LAYER, ISLAND_RIPPLE_LAYER, ISLAND_MASK_LAYER].forEach(
+      (lid) => {
+        if (map.getLayer(lid)) map.removeLayer(lid);
       }
-    };
-    applyStyle();
-    return () => {
-      cancelled = true;
-    };
-  }, [mapStyle, mapReady]);
+    );
+    [ISLAND_MASK_SOURCE, ISLAND_BORDER_SOURCE, ISLAND_RIPPLE_SOURCE].forEach((sid) => {
+      if (map.getSource(sid)) map.removeSource(sid);
+    });
+
+    map.addSource(ISLAND_MASK_SOURCE, { type: "geojson", data: mask });
+    map.addSource(ISLAND_BORDER_SOURCE, { type: "geojson", data: border });
+    map.addSource(ISLAND_RIPPLE_SOURCE, { type: "geojson", data: ripple });
+
+    // Place mask & storybook island rim cleanly above roads/land but below labels if needed
+    map.addLayer({
+      id: ISLAND_MASK_LAYER,
+      type: "fill",
+      source: ISLAND_MASK_SOURCE,
+      paint: {
+        "fill-color": "#b7e5f8",
+        "fill-opacity": 1,
+      },
+    });
+
+    map.addLayer({
+      id: ISLAND_RIPPLE_LAYER,
+      type: "line",
+      source: ISLAND_RIPPLE_SOURCE,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": "#ffffff",
+        "line-width": 2.5,
+        "line-opacity": 0.72,
+        "line-dasharray": [4, 6],
+      },
+    });
+
+    map.addLayer({
+      id: ISLAND_SAND_LAYER,
+      type: "line",
+      source: ISLAND_BORDER_SOURCE,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": "#fde7a8",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 10, 14, 14],
+        "line-opacity": 0.96,
+      },
+    });
+
+    map.addLayer({
+      id: ISLAND_OUTLINE_LAYER,
+      type: "line",
+      source: ISLAND_BORDER_SOURCE,
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": "#6b4e3d",
+        "line-width": 3,
+        "line-opacity": 0.85,
+      },
+    });
+  }, [focusCity, mapReady, styleRevision]);
 
   // Render blue pulsing dot for user's current geolocation
   useEffect(() => {
@@ -234,10 +292,10 @@ export default function MapView({
 
     if (pickMode && pickedCoords) {
       const el = document.createElement("div");
-      el.className = "pin-marker active";
+      el.className = "nook-pin-marker active";
       el.style.width = "34px";
       el.style.height = "34px";
-      el.style.background = "#0f172a";
+      el.style.background = "#5a4236";
       el.style.fontSize = "15px";
       el.textContent = "📍";
       pickMarkerRef.current = new maplibregl.Marker({ element: el, anchor: "center" })
@@ -251,7 +309,7 @@ export default function MapView({
     }
   }, [pickMode, pickedCoords, mapReady]);
 
-  // Render spot pins, clusters, spiderfy, and active course route
+  // Render Chiikawa kawaii sticker pins, cream cluster pills, spiderfy, and active course route
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -277,7 +335,6 @@ export default function MapView({
     }
 
     const displaySpots = activeCourse ? courseSpots : spots;
-    const isNook = mapStyle === "nook";
 
     if (activeCourse && courseSpots.length >= 2 && map.isStyleLoaded()) {
       const coords = courseSpots.map((s) => [s.lng, s.lat] as [number, number]);
@@ -301,9 +358,9 @@ export default function MapView({
           "line-cap": "round",
         },
         paint: {
-          "line-color": isNook ? "#5c4532" : "#0f172a",
+          "line-color": "#6b4e3d",
           "line-width": 4,
-          "line-opacity": 0.82,
+          "line-opacity": 0.84,
           "line-dasharray": [2, 2],
         },
       });
@@ -314,7 +371,6 @@ export default function MapView({
     }
 
     const renderSinglePin = (spot: Spot, overrideLngLat?: [number, number]) => {
-      const meta = CATEGORY_META[spot.category];
       const isSelected = spot.id === selectedSpotId;
       const isFav = favoriteIds?.has(spot.id) ?? false;
       const isVisited = visitedIds?.has(spot.id) ?? false;
@@ -327,7 +383,7 @@ export default function MapView({
         isSelected ? 1000 : orderNum ? 500 : isFav ? 300 : 10
       );
 
-      if (isNook && !orderNum) {
+      if (!orderNum) {
         const spriteKey = getLondonSpriteKey(spot);
         const spriteMeta = LONDON_SPRITE_META[spriteKey];
         const baseW = isSelected ? 52 : mapZoom >= 17 ? 42 : mapZoom >= 15 ? 38 : 34;
@@ -354,33 +410,13 @@ export default function MapView({
         }
         wrapper.appendChild(pinEl);
       } else {
-        const inner = orderNum ? `${orderNum}` : isVisited ? "✓" : meta.emoji;
-        const bg = orderNum
-          ? isNook
-            ? "#5a4236"
-            : "#0f172a"
-          : isVisited
-            ? "#475569"
-            : meta.color;
-
         const pinEl = document.createElement("div");
-        pinEl.className = `${isNook ? "nook-pin-marker" : "pin-marker"} ${isSelected ? "active" : ""}`;
+        pinEl.className = `nook-pin-marker ${isSelected ? "active" : ""}`;
         pinEl.style.width = `${size}px`;
         pinEl.style.height = `${size}px`;
-        pinEl.style.background = bg;
-        pinEl.style.fontSize = orderNum || isVisited ? "13px" : size <= 30 ? "13px" : "15px";
-        if (isVisited && !isSelected && !orderNum) {
-          pinEl.style.opacity = "0.86";
-        }
-        pinEl.textContent = inner;
-
-        if (isFav && !orderNum) {
-          const fav = document.createElement("span");
-          fav.style.cssText =
-            "position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffcf5;";
-          fav.textContent = "♥";
-          pinEl.appendChild(fav);
-        }
+        pinEl.style.background = "#5a4236";
+        pinEl.style.fontSize = "13px";
+        pinEl.textContent = `${orderNum}`;
         wrapper.appendChild(pinEl);
       }
 
@@ -477,31 +513,17 @@ export default function MapView({
         wrapper.className = "pin-wrapper relative";
         wrapper.style.zIndex = "200";
 
-        if (isNook) {
-          // Clean Chiikawa pastel cream pill cluster with mini kawaii sticker
-          const repKey = getLondonSpriteKey(cluster.spots[0]);
-          const repMeta = LONDON_SPRITE_META[repKey];
-          const topDistrict =
-            mapZoom <= 6
-              ? cluster.spots[0].city
-              : (cluster.spots[0].district || cluster.spots[0].city).split("·")[0].trim();
+        const repKey = getLondonSpriteKey(cluster.spots[0]);
+        const repMeta = LONDON_SPRITE_META[repKey];
+        const topDistrict =
+          mapZoom <= 6
+            ? cluster.spots[0].city
+            : (cluster.spots[0].district || cluster.spots[0].city).split("·")[0].trim();
 
-          const cEl = document.createElement("div");
-          cEl.className = "atlas-cluster-pin";
-          cEl.innerHTML = `<img src="${repMeta.src}" alt="" class="kawaii-sticker-img" style="width:20px;height:20px;" /><span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>`;
-          wrapper.appendChild(cEl);
-        } else {
-          const size = count >= 50 ? 44 : count >= 15 ? 38 : 34;
-          const bg = count >= 30 ? "#e11d48" : count >= 10 ? "#0f172a" : "#334155";
-          const pinEl = document.createElement("div");
-          pinEl.className = "pin-marker";
-          pinEl.style.width = `${size}px`;
-          pinEl.style.height = `${size}px`;
-          pinEl.style.background = bg;
-          pinEl.style.fontSize = "12px";
-          pinEl.textContent = String(count);
-          wrapper.appendChild(pinEl);
-        }
+        const cEl = document.createElement("div");
+        cEl.className = "atlas-cluster-pin";
+        cEl.innerHTML = `<img src="${repMeta.src}" alt="" class="kawaii-sticker-img" style="width:20px;height:20px;" /><span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>`;
+        wrapper.appendChild(cEl);
 
         const tooltip = document.createElement("div");
         tooltip.className = "spot-hover-tooltip";
@@ -546,21 +568,19 @@ export default function MapView({
     mapZoom,
     favoriteIds,
     visitedIds,
-    mapStyle,
     mapReady,
     styleRevision,
   ]);
 
-  // Lock map bounds & fly cleanly to selected city (isolated per-city map)
+  // Lock map bounds & jump cleanly to selected city island
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || activeCourse || pickMode) return;
 
     const cityBound = CITY_BOUNDS[focusCity];
     if (cityBound) {
-      // Clear old bounds first so flyTo across countries is never blocked
       map.setMaxBounds(null);
-      map.setMinZoom(cityBound.minZoom);
+      map.setMinZoom(Math.max(9.5, cityBound.minZoom - 0.5));
       const preset = CITY_COORDS[focusCity];
       if (preset) {
         map.jumpTo({
@@ -602,115 +622,26 @@ export default function MapView({
     }
   }, [selectedSpotId, allSpotsById, pickMode, mapReady]);
 
-  const isNook = mapStyle === "nook";
-
   return (
-    <div
-      className={`relative h-full w-full ${
-        isNook ? "nook-map-mode bg-[#fffaf2]" : "standard-map-mode bg-slate-100"
-      }`}
-    >
+    <div className="nook-map-mode relative h-full w-full bg-[#b7e5f8]">
       <div ref={containerRef} className="h-full w-full" />
-      {!pickMode && (
-        <>
-          <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap gap-1.5">
-            <span
-              className={
-                isNook
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.16)]"
-                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
-              }
-            >
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ background: isNook ? "#f472b6" : "#e11d48" }}
-              />{" "}
-              뷰티
-            </span>
-            <span
-              className={
-                isNook
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.16)]"
-                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
-              }
-            >
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ background: isNook ? "#fbbf24" : "#ea580c" }}
-              />{" "}
-              맛집
-            </span>
-            <span
-              className={
-                isNook
-                  ? "pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.16)]"
-                  : "pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
-              }
-            >
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ background: isNook ? "#60a5fa" : "#4f46e5" }}
-              />{" "}
-              여행
-            </span>
-          </div>
-
-          <div
-            className={
-              isNook
-                ? "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] p-1 shadow-[0_3px_0_rgba(107,78,61,0.16)]"
-                : "absolute right-3 top-3 z-[400] flex items-center gap-1 rounded-xl bg-white/95 p-1 shadow-sm ring-1 ring-slate-200/80 backdrop-blur"
-            }
-          >
-            {(["nook", "esri", "osm", "satellite"] as MapStyle[]).map((styleKey) => (
-              <button
-                key={styleKey}
-                type="button"
-                onClick={() => setMapStyle(styleKey)}
-                className={
-                  isNook
-                    ? `rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
-                        mapStyle === styleKey
-                          ? "bg-[#f9a8d4] text-[#5a4236] shadow-sm"
-                          : "text-[#5a4236] hover:bg-[#fff2f6]"
-                      }`
-                    : `rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                        mapStyle === styleKey
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:bg-slate-100"
-                      }`
-                }
-              >
-                {MAP_STYLE_LABELS[styleKey]}
-              </button>
-            ))}
-          </div>
-
-          {onRequestLocation && (
-            <button
-              type="button"
-              onClick={onRequestLocation}
-              disabled={isLocating}
-              title="내 위치로 이동"
-              aria-label="내 위치로 이동"
-              className={
-                isNook
-                  ? `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] shadow-[0_3px_0_rgba(107,78,61,0.16)] transition hover:bg-[#fff2f6] md:bottom-24 ${
-                      userLocation ? "text-[#38bdf8]" : "text-[#5a4236]"
-                    }`
-                  : `absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-md ring-1 ring-slate-200/80 backdrop-blur transition hover:bg-white md:bottom-24 ${
-                      userLocation ? "text-blue-600" : "text-slate-700"
-                    }`
-              }
-            >
-              {isLocating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <LocateFixed className="h-4 w-4" />
-              )}
-            </button>
+      {!pickMode && onRequestLocation && (
+        <button
+          type="button"
+          onClick={onRequestLocation}
+          disabled={isLocating}
+          title="내 위치로 이동"
+          aria-label="내 위치로 이동"
+          className={`absolute bottom-24 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] shadow-[0_3px_0_rgba(107,78,61,0.16)] transition hover:bg-[#fff2f6] md:bottom-24 ${
+            userLocation ? "text-[#38bdf8]" : "text-[#5a4236]"
+          }`}
+        >
+          {isLocating ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <LocateFixed className="h-4 w-4" />
           )}
-        </>
+        </button>
       )}
     </div>
   );

@@ -1,21 +1,11 @@
 import type { StyleSpecification } from "maplibre-gl";
 
-export type MapStyle = "nook" | "esri" | "osm" | "satellite";
-
-export const MAP_STYLE_LABELS: Record<MapStyle, string> = {
-  nook: "파스텔",
-  esri: "다국어",
-  osm: "기본",
-  satellite: "위성",
-};
-
 let cachedPastelStyle: StyleSpecification | null = null;
 
 /**
- * Transforms OpenFreeMap's keyless Liberty vector style into a soft, milky
- * Japanese kawaii picture-book pastel map (#fffaf2 milk-cream land,
- * #cdeeb8 baby-mint parks, #b7e5f8 baby-blue Thames, #fff0b3 lemon-butter roads,
- * #5a4236 soft cocoa-brown labels) to pair cleanly with hand-drawn kawaii stickers.
+ * Single unified Chiikawa-inspired milky pastel 2D game map style
+ * (#fffaf2 milk-cream land, #cdeeb8 baby-mint parks, #b7e5f8 baby-blue water,
+ * #fff0b8 lemon-butter avenues, #5a4236 soft cocoa-brown labels).
  */
 export async function getNookMapStyle(): Promise<StyleSpecification> {
   if (cachedPastelStyle) return cachedPastelStyle;
@@ -69,7 +59,6 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
       } else if (id === "aeroway_fill") {
         paint["fill-color"] = "#f7f0e6";
       } else if (id === "building") {
-        // Soft whisper-light cream footprint pads underneath kawaii 2.5D cottages
         paint["fill-color"] = "#f8efe2";
         paint["fill-outline-color"] = "#eee0ce";
       }
@@ -109,7 +98,7 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
       ) {
         paint["line-color"] = "#ffffff";
       } else if (id.startsWith("boundary")) {
-        paint["line-color"] = "rgba(107, 78, 61, 0.2)";
+        paint["line-color"] = "rgba(107, 78, 61, 0.16)";
       }
     } else if (layer.type === "symbol") {
       if (id.includes("water")) {
@@ -152,63 +141,92 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
 
   cachedPastelStyle = {
     ...raw,
-    light: {
-      anchor: "viewport",
-      color: "#fff8eb",
-      intensity: 0.38,
-      position: [1.2, 135, 40],
-    },
     layers,
   };
   return cachedPastelStyle;
 }
 
-export function getRasterMapStyle(
-  style: Exclude<MapStyle, "nook">
-): StyleSpecification {
-  const configs: Record<
-    Exclude<MapStyle, "nook">,
-    { tiles: string[]; attribution: string; maxzoom: number }
-  > = {
-    esri: {
-      tiles: [
-        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-      ],
-      attribution: "Tiles &copy; Esri",
-      maxzoom: 19,
-    },
-    osm: {
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      attribution: "&copy; OpenStreetMap contributors",
-      maxzoom: 19,
-    },
-    satellite: {
-      tiles: [
-        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      ],
-      attribution: "Tiles &copy; Esri",
-      maxzoom: 18,
-    },
-  };
+/**
+ * Generates a simplified organic game-island border & inverted pastel sea mask
+ * around a city's bounding box so each city feels like a standalone game island
+ * rather than a rectangular map crop.
+ */
+export function buildCityIslandGeoJson(
+  bounds: [[number, number], [number, number]],
+  seedStr: string
+): {
+  mask: GeoJSON.Feature<GeoJSON.Polygon>;
+  border: GeoJSON.Feature<GeoJSON.LineString>;
+  ripple: GeoJSON.Feature<GeoJSON.LineString>;
+} {
+  const [[swLng, swLat], [neLng, neLat]] = bounds;
+  const cx = (swLng + neLng) / 2;
+  const cy = (swLat + neLat) / 2;
+  // Slightly inset from maxBounds so the dreamy sea & sandy rim are visible when zoomed out
+  const rx = (neLng - swLng) * 0.44;
+  const ry = (neLat - swLat) * 0.43;
 
-  const cfg = configs[style];
+  // Deterministic subtle organic wave per city so every city island has a gentle unique silhouette
+  let hash = 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = (hash * 31 + seedStr.charCodeAt(i)) % 997;
+  }
+  const phase1 = (hash % 100) / 15;
+  const phase2 = ((hash * 7) % 100) / 15;
+
+  const steps = 40;
+  const islandRing: [number, number][] = [];
+  const rippleRing: [number, number][] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const theta = (2 * Math.PI * i) / steps;
+    const wobble =
+      1 +
+      0.045 * Math.sin(theta * 3 + phase1) +
+      0.03 * Math.cos(theta * 5 + phase2);
+    const lng = cx + Math.cos(theta) * rx * wobble;
+    const lat = cy + Math.sin(theta) * ry * wobble;
+    islandRing.push([lng, lat]);
+
+    const rLng = cx + Math.cos(theta) * rx * wobble * 1.045;
+    const rLat = cy + Math.sin(theta) * ry * wobble * 1.045;
+    rippleRing.push([rLng, rLat]);
+  }
+
+  // World outer polygon with city island punched out as a hole (reverse winding)
+  const worldRing: [number, number][] = [
+    [-179.9, -85],
+    [179.9, -85],
+    [179.9, 85],
+    [-179.9, 85],
+    [-179.9, -85],
+  ];
+  const holeRing = [...islandRing].reverse();
+
   return {
-    version: 8,
-    sources: {
-      raster: {
-        type: "raster",
-        tiles: cfg.tiles,
-        tileSize: 256,
-        attribution: cfg.attribution,
-        maxzoom: cfg.maxzoom,
+    mask: {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "Polygon",
+        coordinates: [worldRing, holeRing],
       },
     },
-    layers: [
-      {
-        id: "raster-base",
-        type: "raster",
-        source: "raster",
+    border: {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "LineString",
+        coordinates: islandRing,
       },
-    ],
+    },
+    ripple: {
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "LineString",
+        coordinates: rippleRing,
+      },
+    },
   };
 }
