@@ -9,9 +9,9 @@ import { estimateInterCityTravel, haversineMeters } from "@/lib/geo";
 import { TRANSPORT_META, type TransportMode } from "@/lib/userState";
 import type { ConnectedCityNode } from "@/components/MapView";
 
-const CITY_ISLAND_W = 154;
-const CITY_ISLAND_H = 104;
-const MIN_CITY_GAP = 255;
+const CITY_ISLAND_W = 132;
+const CITY_ISLAND_H = 88;
+const MIN_CITY_GAP = 205;
 
 function toMercatorDeg(lng: number, lat: number): { x: number; y: number } {
   const clamped = Math.max(-80, Math.min(80, lat));
@@ -145,7 +145,7 @@ function computeRelativeDirectionLayout(
       const r = Math.hypot(rx, ry) || 1e-6;
       const ux = rx / r;
       const uy = ry / r;
-      const targetDist = 250 + 75 * Math.log(1 + r / 5);
+      const targetDist = 195 + 38 * Math.log(1 + r / 6);
       sx += ux * targetDist;
       sy += uy * targetDist;
     }
@@ -186,10 +186,10 @@ function computeRelativeDirectionLayout(
     if (p.y > maxY) maxY = p.y;
   }
 
-  const padX = 170;
-  const padY = 140;
-  const width = Math.max(680, maxX - minX + padX * 2);
-  const height = Math.max(460, maxY - minY + padY * 2);
+  const padX = 115;
+  const padY = 95;
+  const width = Math.max(540, maxX - minX + padX * 2);
+  const height = Math.max(380, maxY - minY + padY * 2);
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
 
@@ -268,7 +268,9 @@ export default function CityChainMap({
       midX: number;
       midY: number;
       emoji: string;
-      label: string;
+      shortLabel: string;
+      fullLabel: string;
+      km: number;
       fromCity: string;
     }[] = [];
 
@@ -280,7 +282,7 @@ export default function CityChainMap({
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const dist = Math.hypot(dx, dy) || 1;
-      const bow = Math.min(dist * 0.16, 44);
+      const bow = Math.min(dist * 0.14, 28);
       const cx = mx - (dy / dist) * bow;
       const cy = my + (dx / dist) * bow;
 
@@ -298,12 +300,16 @@ export default function CityChainMap({
         midX,
         midY,
         emoji: meta.emoji,
-        label: travel.label,
+        shortLabel: `${travel.km.toLocaleString()}km`,
+        fullLabel: `${meta.label} · ${travel.label}`,
+        km: travel.km,
         fromCity: a.node.city,
       });
     }
     return list;
   }, [layout.items]);
+
+  const totalTripKm = useMemo(() => legs.reduce((sum, l) => sum + l.km, 0), [legs]);
 
   const vbW = layout.bounds.width / zoom;
   const vbH = layout.bounds.height / zoom;
@@ -441,7 +447,7 @@ export default function CityChainMap({
                   d={leg.d}
                   fill="none"
                   stroke="#fffcf5"
-                  strokeWidth="8.5"
+                  strokeWidth="6"
                   strokeLinecap="round"
                   opacity="0.92"
                 />
@@ -449,29 +455,23 @@ export default function CityChainMap({
                   d={leg.d}
                   fill="none"
                   stroke="#f43f5e"
-                  strokeWidth="3.8"
+                  strokeWidth="2.8"
                   strokeLinecap="round"
-                  strokeDasharray="8 6"
+                  strokeDasharray="6 5"
                   markerEnd="url(#chainArrow)"
                 />
               </g>
             ))}
 
-            {/* 2. Large Readable Real City Island Pieces Placed by Relative Compass Direction */}
+            {/* 2. Compact Real City Island Pieces Placed by Exact Relative Compass Direction */}
             {layout.items.map((item, idx) => {
               const { node, orderIndex, x, y } = item;
               const island = islands[node.city];
               const citySpots = spotsByCity[node.city] ?? [];
               const flag = COUNTRY_FLAGS[node.country] ?? "📍";
               const dayBadge =
-                node.dayLabels.length > 0 ? node.dayLabels.join("·") : `Step ${orderIndex}`;
+                node.dayLabels.length > 0 ? node.dayLabels.join("·") : `D${orderIndex}`;
               const fillTint = ISLAND_TINTS[idx % ISLAND_TINTS.length];
-              const firstSpot =
-                citySpots[0]?.title
-                  ? citySpots[0].title.length > 12
-                    ? `${citySpots[0].title.slice(0, 12)}…`
-                    : citySpots[0].title
-                  : "클릭해 스팟 담기";
 
               return (
                 <g
@@ -482,14 +482,14 @@ export default function CityChainMap({
                   className="cursor-pointer"
                 >
                   {/* Soft White Water Ripple Ring Around Island */}
-                  <g transform="scale(1.07)">
+                  <g transform="scale(1.06)">
                     <path
                       d={island.pathD}
                       fill="none"
                       stroke="#ffffff"
-                      strokeWidth="2.4"
-                      strokeOpacity="0.78"
-                      strokeDasharray="5 6"
+                      strokeWidth="2"
+                      strokeOpacity="0.72"
+                      strokeDasharray="4 5"
                       strokeLinejoin="round"
                     />
                   </g>
@@ -500,14 +500,14 @@ export default function CityChainMap({
                       d={island.pathD}
                       fill={fillTint}
                       stroke="#fde7a8"
-                      strokeWidth="10"
+                      strokeWidth="8"
                       strokeLinejoin="round"
                     />
                     <path
                       d={island.pathD}
                       fill={fillTint}
                       stroke="#6b4e3d"
-                      strokeWidth="2.8"
+                      strokeWidth="2.4"
                       strokeLinejoin="round"
                     />
                   </g>
@@ -517,8 +517,8 @@ export default function CityChainMap({
                     <polyline
                       fill="none"
                       stroke="#f43f5e"
-                      strokeWidth="2.4"
-                      strokeDasharray="4 3"
+                      strokeWidth="2"
+                      strokeDasharray="3.5 2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       points={citySpots
@@ -545,16 +545,16 @@ export default function CityChainMap({
                         <circle
                           cx={pt.x}
                           cy={pt.y}
-                          r="9"
+                          r="7.5"
                           fill="#f43f5e"
                           stroke="#fffcf5"
-                          strokeWidth="2.2"
+                          strokeWidth="1.8"
                         />
                         <text
                           x={pt.x}
-                          y={pt.y + 3.2}
+                          y={pt.y + 2.8}
                           textAnchor="middle"
-                          fontSize="9.5"
+                          fontSize="8.5"
                           fontWeight="900"
                           fill="#ffffff"
                         >
@@ -565,34 +565,34 @@ export default function CityChainMap({
                     );
                   })}
 
-                  {/* Top Day + City Name Pill */}
-                  <g transform={`translate(0, ${-Math.round(CITY_ISLAND_H / 2) - 22})`}>
+                  {/* Clean Single Compact Pill Below Island: Order + Day + City */}
+                  <g transform={`translate(0, ${Math.round(CITY_ISLAND_H / 2) + 16})`}>
                     <rect
-                      x="-68"
-                      y="-13"
-                      width="136"
-                      height="26"
-                      rx="13"
+                      x="-60"
+                      y="-11.5"
+                      width="120"
+                      height="23"
+                      rx="11.5"
                       fill="#fffcf5"
                       stroke="#6b4e3d"
-                      strokeWidth="2.2"
+                      strokeWidth="2"
                     />
-                    <rect x="-63" y="-9.5" width="40" height="19" rx="9.5" fill="#f43f5e" />
+                    <rect x="-56" y="-8.5" width="34" height="17" rx="8.5" fill="#f43f5e" />
                     <text
-                      x="-43"
-                      y="3.2"
+                      x="-39"
+                      y="2.8"
                       textAnchor="middle"
-                      fontSize="9.5"
+                      fontSize="8.5"
                       fontWeight="900"
                       fill="#ffffff"
                     >
-                      {dayBadge.length > 6 ? `D${orderIndex}` : dayBadge}
+                      {dayBadge.length > 5 ? `D${orderIndex}` : dayBadge}
                     </text>
                     <text
                       x="-17"
-                      y="4"
+                      y="3.5"
                       textAnchor="start"
-                      fontSize="12"
+                      fontSize="10.8"
                       fontWeight="900"
                       fill="#5a4236"
                     >
@@ -600,39 +600,11 @@ export default function CityChainMap({
                       {citySpots.length > 0 ? ` (${citySpots.length})` : ""}
                     </text>
                   </g>
-
-                  {/* Bottom Representative Spot Summary Chip */}
-                  <g transform={`translate(0, ${Math.round(CITY_ISLAND_H / 2) + 18})`}>
-                    <rect
-                      x="-64"
-                      y="-10"
-                      width="128"
-                      height="20"
-                      rx="10"
-                      fill="#ffffff"
-                      fillOpacity="0.94"
-                      stroke="#6b4e3d"
-                      strokeOpacity="0.28"
-                      strokeWidth="1.2"
-                    />
-                    <text
-                      x="0"
-                      y="3.5"
-                      textAnchor="middle"
-                      fontSize="9.8"
-                      fontWeight="800"
-                      fill="#5a4236"
-                    >
-                      {citySpots.length > 1
-                        ? `${firstSpot} 외 ${citySpots.length - 1}`
-                        : firstSpot}
-                    </text>
-                  </g>
                 </g>
               );
             })}
 
-            {/* 3. Clickable Real-Distance & Transport Badges on Connecting Curves */}
+            {/* 3. Compact Clickable Real-Distance & Transport Badges on Connecting Curves */}
             {legs.map((leg) => (
               <g
                 key={`pill-${leg.key}`}
@@ -643,29 +615,54 @@ export default function CityChainMap({
                 filter="url(#chainIslandShadow)"
               >
                 <rect
-                  x="-64"
-                  y="-13"
-                  width="128"
-                  height="26"
-                  rx="13"
+                  x="-39"
+                  y="-11"
+                  width="78"
+                  height="22"
+                  rx="11"
                   fill="#fffcf5"
                   stroke="#f43f5e"
-                  strokeWidth="2.2"
+                  strokeWidth="1.8"
                 />
                 <text
                   x="0"
-                  y="4"
+                  y="3.6"
                   textAnchor="middle"
-                  fontSize="10.5"
+                  fontSize="9.8"
                   fontWeight="900"
                   fill="#5a4236"
                 >
-                  {leg.emoji} {leg.label}
+                  {leg.emoji} {leg.shortLabel}
                 </text>
-                <title>클릭해 이동 수단 변경 (실제 직선 거리 표시)</title>
+                <title>{`${leg.fullLabel} (클릭해 이동 수단 변경)`}</title>
               </g>
             ))}
           </svg>
+        )}
+
+        {/* Compact Top Sequence Strip Inside Canvas */}
+        {connectedCities.length >= 2 && (
+          <div className="absolute left-1/2 top-4 z-20 flex max-w-[92%] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border-2 border-[#6b4e3d]/70 bg-[#fffcf5]/95 px-3 py-1 text-[11px] font-extrabold text-[#5a4236] shadow-sm backdrop-blur">
+            {connectedCities.map((c, idx) => (
+              <span key={c.city} className="inline-flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onSelectCity(c.city)}
+                  className="hover:text-[#f43f5e]"
+                >
+                  {COUNTRY_FLAGS[c.country] ?? "📍"} {c.city}
+                </button>
+                {idx < connectedCities.length - 1 && (
+                  <span className="text-[#f43f5e]">→</span>
+                )}
+              </span>
+            ))}
+            {totalTripKm > 0 && (
+              <span className="ml-1.5 shrink-0 rounded-full bg-[#fff2f6] px-2 py-0.5 text-[10px] font-black text-[#f43f5e]">
+                총 {totalTripKm.toLocaleString()}km
+              </span>
+            )}
+          </div>
         )}
 
         {/* Compass Direction Badge (Bottom-Left) */}
