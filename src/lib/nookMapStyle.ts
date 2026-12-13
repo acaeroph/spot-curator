@@ -2,6 +2,39 @@ import type { StyleSpecification } from "maplibre-gl";
 import { CITY_OUTLINES } from "@/lib/cityOutlines";
 
 let cachedPastelStyle: StyleSpecification | null = null;
+const STYLE_CACHE_KEY = "pinnote:nook-map-style:v2";
+const STYLE_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+function readPersistedStyle(): StyleSpecification | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STYLE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { savedAt?: number; style?: StyleSpecification };
+    if (
+      !parsed?.style ||
+      typeof parsed.savedAt !== "number" ||
+      Date.now() - parsed.savedAt > STYLE_CACHE_TTL_MS
+    ) {
+      return null;
+    }
+    return parsed.style;
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedStyle(style: StyleSpecification): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      STYLE_CACHE_KEY,
+      JSON.stringify({ savedAt: Date.now(), style })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 /**
  * Single unified Chiikawa-inspired milky pastel 2D game map style
@@ -18,6 +51,12 @@ function cloneStyle(style: StyleSpecification): StyleSpecification {
 export async function getNookMapStyle(): Promise<StyleSpecification> {
   if (cachedPastelStyle) return cloneStyle(cachedPastelStyle);
 
+  const persisted = readPersistedStyle();
+  if (persisted) {
+    cachedPastelStyle = persisted;
+    return cloneStyle(persisted);
+  }
+
   const res = await fetch("https://tiles.openfreemap.org/styles/liberty");
   if (!res.ok) {
     throw new Error(`Failed to load vector style: ${res.status}`);
@@ -29,6 +68,12 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
     "poi_r7",
     "poi_r20",
     "building-3d",
+    "highway-shield-non-us",
+    "highway-shield-us-interstate",
+    "road_shield_us",
+    "road_shield_other",
+    "aeroway_runway",
+    "aeroway_taxiway",
   ]);
 
   const layers: StyleSpecification["layers"] = [];
@@ -151,6 +196,7 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
     ...raw,
     layers,
   };
+  writePersistedStyle(cachedPastelStyle);
   return cloneStyle(cachedPastelStyle);
 }
 

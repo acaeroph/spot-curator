@@ -119,6 +119,8 @@ export default function MapView({
   pickModeRef.current = pickMode;
   const onPickCoordsRef = useRef(onPickCoords);
   onPickCoordsRef.current = onPickCoords;
+  const focusCityRef = useRef(focusCity);
+  focusCityRef.current = focusCity;
 
   // Initialize MapLibre GL map once with the unified pastel game map style
   // (auto-recovers cleanly if Chrome evicts the WebGL context)
@@ -164,13 +166,31 @@ export default function MapView({
 
       maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
 
+      // Compute exact target city bounds upfront so MapLibre downloads ONLY the right zoom tiles on frame 1
+      const initialCity = focusCityRef.current;
+      const initialOutline = CITY_OUTLINES[initialCity];
+      let initialBounds: maplibregl.LngLatBoundsLike | undefined;
+      if (initialOutline && initialOutline.length >= 3) {
+        const b = new maplibregl.LngLatBounds();
+        for (const pt of initialOutline) b.extend(pt);
+        initialBounds = b;
+      } else if (CITY_BOUNDS[initialCity]) {
+        initialBounds = CITY_BOUNDS[initialCity].bounds;
+      }
+
+      const initialPreset = CITY_COORDS[initialCity];
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: initialStyle,
-        center: [-0.125, 51.5115],
-        zoom: 13,
+        ...(initialBounds
+          ? { bounds: initialBounds, fitBoundsOptions: { padding: 28 } }
+          : {
+              center: initialPreset ? [initialPreset.lng, initialPreset.lat] : [-0.125, 51.5115],
+              zoom: initialPreset?.zoom ?? 12,
+            }),
         pitch: 0,
         bearing: 0,
+        fadeDuration: 0,
         pitchWithRotate: false,
         dragRotate: false,
       });
@@ -193,16 +213,20 @@ export default function MapView({
         onCenterChangeRef.current?.({ lat: c.lat, lng: c.lng });
       };
 
-      map.on("load", () => {
-        setMapZoom(Math.round(map.getZoom()));
-        setMapReady(true);
+      let readySignaled = false;
+      const markReady = () => {
+        if (!readySignaled) {
+          readySignaled = true;
+          setMapZoom(Math.round(map.getZoom()));
+          setMapReady(true);
+          reportViewport();
+        }
         setStyleRevision((r) => r + 1);
-        reportViewport();
-      });
+      };
 
-      map.on("style.load", () => {
-        setStyleRevision((r) => r + 1);
-      });
+      // Ready immediately on style.load (don't block island border & pins waiting for slowest remote tiles)
+      map.on("style.load", markReady);
+      map.on("load", markReady);
 
       map.on("zoomend", () => {
         setMapZoom(Math.round(map.getZoom()));

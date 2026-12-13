@@ -135,6 +135,20 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-13] Gemini (Antigravity) — 도시 지도 초기 로딩 속도 최적화
+- **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음)
+- **변경 내역**:
+  1. **이중 타일 다운로드 제거 & `style.load` 즉시 표시 (`src/components/MapView.tsx`)**:
+     - `new maplibregl.Map(...)` 생성 시 하드코딩된 런던 중심 `zoom: 13` 대신 현재 `focusCity`의 실제 `CITY_OUTLINES`/`CITY_BOUNDS`를 바로 전달하고 `fadeDuration: 0`을 설정해 불필요한 1차 타일 다운로드를 제거.
+     - 전체 타일 완료(`load`)까지 기다리지 않고 `style.load` 시점에 바로 `mapReady`를 켜 섬 윤곽선과 마커가 즉시 나타나도록 개선.
+  2. **스타일 JSON `localStorage` 캐싱 & 불필요 레이어 제거 (`src/lib/nookMapStyle.ts`)**:
+     - 가공된 파스텔 OpenFreeMap 스타일을 24시간 `localStorage`(`pinnote:nook-map-style:v2`)에 캐싱해 새로고침 시 스타일 fetch 대기 시간을 제거하고, 미사용 `highway-shield-*`·`aeroway_*` 레이어를 제외해 워커 파싱 부하·콘솔 경고 감소.
+  3. **타일 서버 `preconnect` 추가 (`src/app/layout.tsx`)**:
+     - `https://tiles.openfreemap.org`에 `preconnect` / `dns-prefetch`를 추가해 초기 TLS 연결 지연 단축.
+- **다음 할 일 (TODO)**:
+  - 런던 주요 구역 빠른 필터 & 예약 필수 배지 보강
+  - Vercel 무료 배포 & PWA (모바일 홈 화면 설치)
+
 ### [2026-12-13] Gemini (Antigravity) — 인터페이스 간결화 및 사용자 친화성 개선 (5대 UI 개편)
 - **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음)
 - **변경 내역**:
