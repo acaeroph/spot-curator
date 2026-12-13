@@ -312,15 +312,24 @@ export default function MapView({
         bounds = presetBound.bounds;
       } else {
         const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
-        if (citySpots.length === 0) return;
-        const b = new maplibregl.LngLatBounds();
-        citySpots.forEach((s) => b.extend([s.lng, s.lat]));
-        const sw = b.getSouthWest();
-        const ne = b.getNorthEast();
-        bounds = [
-          [sw.lng - 0.18, sw.lat - 0.12],
-          [ne.lng + 0.18, ne.lat + 0.12],
-        ];
+        if (citySpots.length > 0) {
+          const b = new maplibregl.LngLatBounds();
+          citySpots.forEach((s) => b.extend([s.lng, s.lat]));
+          const sw = b.getSouthWest();
+          const ne = b.getNorthEast();
+          bounds = [
+            [sw.lng - 0.18, sw.lat - 0.12],
+            [ne.lng + 0.18, ne.lat + 0.12],
+          ];
+        } else if (CITY_COORDS[focusCity]) {
+          const preset = CITY_COORDS[focusCity];
+          bounds = [
+            [preset.lng - 0.16, preset.lat - 0.11],
+            [preset.lng + 0.16, preset.lat + 0.11],
+          ];
+        } else {
+          return;
+        }
       }
       const built = buildCityIslandGeoJson(bounds, focusCity);
       mask = built.mask;
@@ -1115,7 +1124,31 @@ export default function MapView({
     } else if (CITY_COORDS[focusCity]) {
       const preset = CITY_COORDS[focusCity];
       map.setMaxBounds(null);
-      map.jumpTo({ center: [preset.lng, preset.lat], zoom: preset.zoom });
+      map.setMinZoom(4);
+      const defaultBounds: [[number, number], [number, number]] = [
+        [preset.lng - 0.16, preset.lat - 0.11],
+        [preset.lng + 0.16, preset.lat + 0.11],
+      ];
+      map.fitBounds(defaultBounds, {
+        padding: { top: 28, bottom: 28, left: 28, right: 28 },
+        animate: false,
+      });
+      const fittedZoom = map.getZoom();
+      setMapZoom(Math.round(fittedZoom));
+      map.setMinZoom(fittedZoom);
+      const viewBounds = map.getBounds();
+      const spanLng = Math.max(
+        viewBounds.getNorthEast().lng - viewBounds.getSouthWest().lng,
+        0.05
+      );
+      const spanLat = Math.max(
+        viewBounds.getNorthEast().lat - viewBounds.getSouthWest().lat,
+        0.04
+      );
+      map.setMaxBounds([
+        [viewBounds.getSouthWest().lng - spanLng * 0.06, viewBounds.getSouthWest().lat - spanLat * 0.06],
+        [viewBounds.getNorthEast().lng + spanLng * 0.06, viewBounds.getNorthEast().lat + spanLat * 0.06],
+      ]);
     }
   }, [focusCity, multiCityView, connectedCitiesKey, activeCourse, pickMode, mapReady]);
 

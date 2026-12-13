@@ -30,6 +30,7 @@ import {
 import type { LatLngBounds } from "leaflet";
 import type { Category, Course, Spot } from "@/types";
 import { CATEGORY_META, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
+import { WORLD_COUNTRY_CAPITALS, type Continent } from "@/lib/worldCapitals";
 import {
   buildGoogleMapsRouteUrl,
   estimateDayBudget,
@@ -139,6 +140,9 @@ export default function SpotExplorer({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [showDetailFilters, setShowDetailFilters] = useState<boolean>(false);
   const [showCityPopover, setShowCityPopover] = useState<boolean>(false);
+  const [cityPickerQuery, setCityPickerQuery] = useState<string>("");
+  const [cityPickerContinent, setCityPickerContinent] = useState<Continent | "전체">("전체");
+  const [addCityQuery, setAddCityQuery] = useState<string>("");
   const [showItineraryMenu, setShowItineraryMenu] = useState<boolean>(false);
 
   const [isAdmin, setIsAdmin] = useState(false);
@@ -640,8 +644,24 @@ export default function SpotExplorer({
     return counts;
   }, [spots]);
 
+  const countryContinentMap = useMemo(() => {
+    const m: Record<string, Continent> = {};
+    for (const item of WORLD_COUNTRY_CAPITALS) {
+      m[item.country] = item.continent;
+    }
+    return m;
+  }, []);
+
   const countryToCities = useMemo(() => {
     const map: Record<string, string[]> = {};
+    // Seed all 197 sovereign world countries & their capitals first
+    for (const item of WORLD_COUNTRY_CAPITALS) {
+      if (!map[item.country]) map[item.country] = [];
+      if (!map[item.country].includes(item.capital)) {
+        map[item.country].push(item.capital);
+      }
+    }
+    // Merge any additional curated cities from spots (e.g., Edinburgh, Shanghai, New York)
     for (const s of spots) {
       const country = s.country || "기타";
       if (!map[country]) map[country] = [];
@@ -658,7 +678,8 @@ export default function SpotExplorer({
       Object.keys(countryToCities).sort((a, b) => {
         const sumA = countryToCities[a].reduce((acc, c) => acc + (cityCounts[c] || 0), 0);
         const sumB = countryToCities[b].reduce((acc, c) => acc + (cityCounts[c] || 0), 0);
-        return sumB - sumA;
+        if (sumB !== sumA) return sumB - sumA;
+        return a.localeCompare(b, "ko");
       }),
     [countryToCities, cityCounts]
   );
@@ -1018,6 +1039,29 @@ export default function SpotExplorer({
     return list;
   }, [countries, countryToCities, spots]);
 
+  const worldMapCities = useMemo(() => {
+    const connectedSet = new Set(connectedCityNodes.map((n) => n.city));
+    return allAvailableCities.filter(
+      (c) => (cityCounts[c.city] || 0) > 0 || connectedSet.has(c.city) || c.city === cityFilter
+    );
+  }, [allAvailableCities, cityCounts, connectedCityNodes, cityFilter]);
+
+  const filteredPickerCountries = useMemo(() => {
+    const q = cityPickerQuery.trim().toLowerCase();
+    return countries.filter((country) => {
+      if (
+        cityPickerContinent !== "전체" &&
+        countryContinentMap[country] !== cityPickerContinent
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      if (country.toLowerCase().includes(q)) return true;
+      const cities = countryToCities[country] ?? [];
+      return cities.some((c) => c.toLowerCase().includes(q));
+    });
+  }, [countries, cityPickerQuery, cityPickerContinent, countryContinentMap, countryToCities]);
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
       {/* Top Header (Clean Logo + Unified Country·City Selector + Roomy Search) */}
@@ -1061,52 +1105,103 @@ export default function SpotExplorer({
                   className="fixed inset-0 z-40"
                   onClick={() => setShowCityPopover(false)}
                 />
-                <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                  <div className="max-h-80 space-y-2 overflow-y-auto">
-                    {countries.map((country) => {
-                      const flag = COUNTRY_FLAGS[country] ?? "🌍";
-                      const cities = countryToCities[country] ?? [];
-                      return (
-                        <div key={country}>
-                          <div className="px-2 py-1 text-[11px] font-bold text-slate-400">
-                            {flag} {country}
-                          </div>
-                          <div className="grid grid-cols-2 gap-1">
-                            {cities.map((city) => {
-                              const isCurrent = city === cityFilter;
-                              return (
-                                <button
-                                  key={city}
-                                  type="button"
-                                  onClick={() => {
-                                    setMapViewMode("city");
-                                    setSelectedSpotId(null);
-                                    setActiveCourseId(null);
-                                    setShowDayOnMap(false);
-                                    setCityFilter(city);
-                                    setShowCityPopover(false);
-                                  }}
-                                  className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                                    isCurrent
-                                      ? "bg-slate-900 text-white"
-                                      : "bg-slate-50 text-slate-700 hover:bg-slate-100"
-                                  }`}
-                                >
-                                  <span className="truncate">{city}</span>
-                                  <span
-                                    className={`ml-1 text-[10px] ${
-                                      isCurrent ? "text-slate-300" : "text-slate-400"
+                <div className="absolute left-0 top-full z-50 mt-1.5 w-80 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xl">
+                  {/* Search input inside Country·Capital picker */}
+                  <div className="relative mb-2">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={cityPickerQuery}
+                      onChange={(e) => setCityPickerQuery(e.target.value)}
+                      placeholder={`전 세계 ${countries.length}개국 나라·수도 검색...`}
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs font-medium text-slate-800 outline-none focus:border-slate-900 focus:bg-white"
+                    />
+                    {cityPickerQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setCityPickerQuery("")}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Continent quick-filter pills */}
+                  <div className="mb-2 flex items-center gap-1 overflow-x-auto pb-0.5">
+                    {(["전체", "아시아", "유럽", "북미", "남미", "아프리카", "오세아니아"] as const).map(
+                      (cont) => (
+                        <button
+                          key={cont}
+                          type="button"
+                          onClick={() => setCityPickerContinent(cont)}
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold transition ${
+                            cityPickerContinent === cont
+                              ? "bg-slate-900 text-white"
+                              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          }`}
+                        >
+                          {cont}
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  <div className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
+                    {filteredPickerCountries.length === 0 ? (
+                      <p className="py-6 text-center text-xs text-slate-400">
+                        일치하는 나라 또는 수도가 없습니다.
+                      </p>
+                    ) : (
+                      filteredPickerCountries.map((country) => {
+                        const flag = COUNTRY_FLAGS[country] ?? "🌍";
+                        const cities = countryToCities[country] ?? [];
+                        return (
+                          <div key={country}>
+                            <div className="px-1.5 py-0.5 text-[11px] font-bold text-slate-400">
+                              {flag} {country}
+                            </div>
+                            <div className="grid grid-cols-2 gap-1">
+                              {cities.map((city) => {
+                                const isCurrent = city === cityFilter;
+                                const count = cityCounts[city] || 0;
+                                return (
+                                  <button
+                                    key={city}
+                                    type="button"
+                                    onClick={() => {
+                                      setMapViewMode("city");
+                                      setSelectedSpotId(null);
+                                      setActiveCourseId(null);
+                                      setShowDayOnMap(false);
+                                      setCityFilter(city);
+                                      setShowCityPopover(false);
+                                      setCityPickerQuery("");
+                                    }}
+                                    className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                                      isCurrent
+                                        ? "bg-slate-900 text-white"
+                                        : "bg-slate-50 text-slate-700 hover:bg-slate-100"
                                     }`}
                                   >
-                                    {cityCounts[city] || 0}
-                                  </span>
-                                </button>
-                              );
-                            })}
+                                    <span className="truncate">{city}</span>
+                                    {count > 0 && (
+                                      <span
+                                        className={`ml-1 text-[10px] ${
+                                          isCurrent ? "text-slate-300" : "text-slate-400"
+                                        }`}
+                                      >
+                                        {count}
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })
+                    )}
                   </div>
                 </div>
               </>
@@ -2159,41 +2254,64 @@ export default function SpotExplorer({
                     </div>
                   )}
 
-                  {showAddCityPicker && (
-                    <div className="mt-1 flex flex-wrap items-center gap-1 pt-1">
-                      {allAvailableCities
-                        .filter((c) => !connectedCityNodes.some((l) => l.city === c.city))
-                        .map((c) => (
+                  {showAddCityPicker && (() => {
+                    const q = addCityQuery.trim().toLowerCase();
+                    const candidates = allAvailableCities.filter((c) => {
+                      if (connectedCityNodes.some((l) => l.city === c.city)) return false;
+                      if (!q) return true;
+                      return (
+                        c.city.toLowerCase().includes(q) ||
+                        c.country.toLowerCase().includes(q)
+                      );
+                    });
+                    const visible = q ? candidates.slice(0, 30) : candidates.slice(0, 18);
+                    return (
+                      <div className="mt-1.5 space-y-1.5 border-t border-indigo-100 pt-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            value={addCityQuery}
+                            onChange={(e) => setAddCityQuery(e.target.value)}
+                            placeholder="연결할 나라·수도 검색 (예: 로마, 베른, 도쿄)..."
+                            className="flex-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-800 outline-none focus:border-indigo-500"
+                          />
                           <button
-                            key={c.city}
                             type="button"
                             onClick={() => {
-                              addCityToTripRoute(c.city, c.country);
-                              if (connectedCityNodes.length >= 1) {
-                                setMapViewMode("route");
-                              }
+                              setShowAddCityPicker(false);
+                              setAddCityQuery("");
                             }}
-                            className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50"
+                            className="shrink-0 text-[10px] font-bold text-slate-400 hover:text-slate-700"
                           >
-                            + {COUNTRY_FLAGS[c.country] ?? "📍"} {c.city}
+                            닫기
                           </button>
-                        ))}
-                      {allAvailableCities.every((c) =>
-                        connectedCityNodes.some((l) => l.city === c.city)
-                      ) && (
-                        <span className="text-[10px] font-medium text-indigo-600">
-                          모든 도시가 연결되어 있습니다.
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setShowAddCityPicker(false)}
-                        className="ml-auto text-[10px] font-bold text-slate-400 hover:text-slate-700"
-                      >
-                        닫기
-                      </button>
-                    </div>
-                  )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1">
+                          {visible.map((c) => (
+                            <button
+                              key={`${c.country}-${c.city}`}
+                              type="button"
+                              onClick={() => {
+                                addCityToTripRoute(c.city, c.country);
+                                setAddCityQuery("");
+                                if (connectedCityNodes.length >= 1) {
+                                  setMapViewMode("route");
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50"
+                            >
+                              + {COUNTRY_FLAGS[c.country] ?? "📍"} {c.city}
+                            </button>
+                          ))}
+                          {visible.length === 0 && (
+                            <span className="text-[10px] font-medium text-indigo-600">
+                              일치하는 미연결 도시가 없습니다.
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -2448,7 +2566,7 @@ export default function SpotExplorer({
           {mapViewMode === "world" && !activeCourse && (
             <div className="absolute inset-0 z-[420]">
               <WorldPuzzleMap
-                availableCities={allAvailableCities}
+                availableCities={worldMapCities}
                 connectedCities={connectedCityNodes}
                 allPlannedSpots={allItinerarySpots}
                 activeCity={cityFilter}

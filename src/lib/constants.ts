@@ -1,4 +1,5 @@
 import type { Category, SourcePlatform } from "@/types";
+import { WORLD_CAPITAL_COORDS, WORLD_COUNTRY_FLAGS } from "@/lib/worldCapitals";
 
 export const CATEGORY_META: Record<
   Category,
@@ -54,6 +55,7 @@ export const SOURCE_META: Record<
 };
 
 export const COUNTRY_FLAGS: Record<string, string> = {
+  ...WORLD_COUNTRY_FLAGS,
   영국: "🇬🇧",
   프랑스: "🇫🇷",
   대한민국: "🇰🇷",
@@ -64,6 +66,7 @@ export const COUNTRY_FLAGS: Record<string, string> = {
 };
 
 export const CITY_COORDS: Record<string, { lat: number; lng: number; zoom: number }> = {
+  ...WORLD_CAPITAL_COORDS,
   런던: { lat: 51.5115, lng: -0.125, zoom: 13 },
   에든버러: { lat: 55.951, lng: -3.191, zoom: 14 },
   서울: { lat: 37.5444, lng: 127.049, zoom: 13 },
