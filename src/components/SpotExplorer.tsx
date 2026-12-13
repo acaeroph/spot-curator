@@ -8,17 +8,21 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Compass,
   Copy,
   Heart,
   MapPin,
+  MoreHorizontal,
   Navigation,
   NotebookPen,
   Plus,
   Route,
   Search,
   Share2,
+  SlidersHorizontal,
   Sparkles,
   Wand2,
   X,
@@ -132,6 +136,10 @@ export default function SpotExplorer({
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("city");
   const [tripRoute, setTripRoute] = useState<TripLeg[]>([]);
   const [showAddCityPicker, setShowAddCityPicker] = useState<boolean>(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  const [showDetailFilters, setShowDetailFilters] = useState<boolean>(false);
+  const [showCityPopover, setShowCityPopover] = useState<boolean>(false);
+  const [showItineraryMenu, setShowItineraryMenu] = useState<boolean>(false);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [urlReady, setUrlReady] = useState(false);
@@ -660,11 +668,6 @@ export default function SpotExplorer({
     return found ?? countries[0] ?? "영국";
   }, [countries, countryToCities, cityFilter]);
 
-  const citiesInActiveCountry = useMemo(
-    () => countryToCities[activeCountry] ?? [],
-    [countryToCities, activeCountry]
-  );
-
   const cityCourses = useMemo(
     () => courses.filter((c) => c.city === cityFilter),
     [courses, cityFilter]
@@ -1017,74 +1020,98 @@ export default function SpotExplorer({
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
-      {/* Top Header */}
-      <header className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 bg-white px-4 py-2.5 sm:px-6 sm:py-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff2442] via-rose-500 to-indigo-600 text-white shadow-sm">
-            <Compass className="h-5 w-5" />
+      {/* Top Header (Clean Logo + Unified Country·City Selector + Roomy Search) */}
+      <header className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 bg-white px-4 py-2 sm:px-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff2442] via-rose-500 to-indigo-600 text-white shadow-xs">
+            <Compass className="h-4 w-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
-                PinNote
-              </h1>
-            </div>
-            <p className="hidden text-[11px] text-slate-500 md:block">
-              뷰티 · 맛집 · 여행 스팟 & 코스 지도
-            </p>
-          </div>
+          <h1 className="text-base font-extrabold tracking-tight text-slate-900">
+            PinNote
+          </h1>
         </div>
 
-        {/* Country -> City 2-Step Isolated Selector + Search */}
-        <div className="order-3 flex w-full items-center gap-1.5 sm:order-2 sm:w-auto sm:min-w-[360px] md:min-w-[460px]">
-          <select
-            value={activeCountry}
-            onChange={(e) => {
-              const nextCountry = e.target.value;
-              const firstCity = countryToCities[nextCountry]?.[0];
-              if (firstCity) {
-                setMapViewMode("city");
-                setSelectedSpotId(null);
-                setActiveCourseId(null);
-                setShowDayOnMap(false);
-                setCityFilter(firstCity);
-              }
-            }}
-            aria-label="나라 선택"
-            className="shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-800 outline-none focus:border-slate-900 sm:text-sm"
-          >
-            {countries.map((country) => {
-              const flag = COUNTRY_FLAGS[country] ?? "🌍";
-              const count = countryToCities[country].reduce(
-                (acc, c) => acc + (cityCounts[c] || 0),
-                0
-              );
-              return (
-                <option key={country} value={country}>
-                  {flag} {country} ({count})
-                </option>
-              );
-            })}
-          </select>
+        {/* Unified Country · City Popover Selector + Search */}
+        <div className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:flex-1 sm:max-w-[580px]">
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowCityPopover((v) => !v)}
+              aria-label="나라 및 도시 선택"
+              aria-expanded={showCityPopover}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-white sm:text-sm"
+            >
+              <span>{COUNTRY_FLAGS[activeCountry] ?? "🌍"}</span>
+              <span>{activeCountry}</span>
+              <span className="text-slate-300">·</span>
+              <span className="text-slate-900">{cityFilter}</span>
+              <span className="text-[11px] font-semibold text-slate-400">
+                ({cityCounts[cityFilter] || 0})
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                  showCityPopover ? "rotate-180" : ""
+                }`}
+              />
+            </button>
 
-          <select
-            value={cityFilter}
-            onChange={(e) => {
-              setMapViewMode("city");
-              setSelectedSpotId(null);
-              setActiveCourseId(null);
-              setShowDayOnMap(false);
-              setCityFilter(e.target.value);
-            }}
-            aria-label="도시 선택"
-            className="shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-slate-900 sm:text-sm"
-          >
-            {citiesInActiveCountry.map((city) => (
-              <option key={city} value={city}>
-                {city} ({cityCounts[city] || 0})
-              </option>
-            ))}
-          </select>
+            {showCityPopover && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setShowCityPopover(false)}
+                />
+                <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  <div className="max-h-80 space-y-2 overflow-y-auto">
+                    {countries.map((country) => {
+                      const flag = COUNTRY_FLAGS[country] ?? "🌍";
+                      const cities = countryToCities[country] ?? [];
+                      return (
+                        <div key={country}>
+                          <div className="px-2 py-1 text-[11px] font-bold text-slate-400">
+                            {flag} {country}
+                          </div>
+                          <div className="grid grid-cols-2 gap-1">
+                            {cities.map((city) => {
+                              const isCurrent = city === cityFilter;
+                              return (
+                                <button
+                                  key={city}
+                                  type="button"
+                                  onClick={() => {
+                                    setMapViewMode("city");
+                                    setSelectedSpotId(null);
+                                    setActiveCourseId(null);
+                                    setShowDayOnMap(false);
+                                    setCityFilter(city);
+                                    setShowCityPopover(false);
+                                  }}
+                                  className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                                    isCurrent
+                                      ? "bg-slate-900 text-white"
+                                      : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  <span className="truncate">{city}</span>
+                                  <span
+                                    className={`ml-1 text-[10px] ${
+                                      isCurrent ? "text-slate-300" : "text-slate-400"
+                                    }`}
+                                  >
+                                    {cityCounts[city] || 0}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
 
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -1097,8 +1124,8 @@ export default function SpotExplorer({
                   setSheetSnap("half");
                 }
               }}
-              placeholder="장소, 동네, #태그, 메뉴, 내 메모 검색"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-sm outline-none transition focus:border-slate-900 focus:bg-white"
+              placeholder="장소, 동네, 메뉴, #태그 검색..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-8 text-sm outline-none transition focus:border-slate-900 focus:bg-white"
             />
             {searchQuery && (
               <button
@@ -1118,7 +1145,7 @@ export default function SpotExplorer({
             <button
               type="button"
               onClick={() => setIsIngestOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800 sm:px-4 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800 sm:text-sm"
             >
               <Plus className="h-4 w-4" />
               <span>정보 올리기</span>
@@ -1131,7 +1158,11 @@ export default function SpotExplorer({
       <div className="relative flex flex-1 overflow-hidden">
         {/* Desktop Sidebar / Mobile Draggable Bottom Sheet */}
         <aside
-          className={`fixed inset-x-0 bottom-0 z-[450] flex flex-col rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-[height] duration-200 ease-out md:static md:z-10 md:h-full md:w-[400px] md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none lg:w-[430px] ${mobileSheetHeightClass}`}
+          className={`fixed inset-x-0 bottom-0 z-[450] flex flex-col rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-all duration-200 ease-out md:static md:z-10 md:h-full md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none ${mobileSheetHeightClass} ${
+            isSidebarCollapsed
+              ? "md:w-0 md:overflow-hidden md:border-r-0"
+              : "md:w-[390px] lg:w-[410px]"
+          }`}
         >
           {/* Mobile Drag Handle Bar */}
           <div
@@ -1216,168 +1247,204 @@ export default function SpotExplorer({
 
           {sidebarTab === "spots" ? (
             <>
-              {/* Category, Personal (Heart/Visited), Distance Sort & Theme Chips */}
-              <div className="shrink-0 space-y-2 border-b border-slate-100 px-3 py-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setCategoryFilter("all")}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                      categoryFilter === "all"
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    전체
-                  </button>
-                  {(["beauty", "food", "travel"] as Category[]).map((cat) => {
-                    const meta = CATEGORY_META[cat];
-                    const active = categoryFilter === cat;
-                    return (
+              {/* Streamlined 2-Row Filter Bar + Collapsible Detail Filters */}
+              {(() => {
+                const detailFilterCount =
+                  (priceFilter !== "all" ? 1 : 0) +
+                  (personalFilter === "visited" ? 1 : 0) +
+                  (activeThemeId ? 1 : 0);
+                return (
+                  <div className="shrink-0 space-y-2 border-b border-slate-100 px-3 py-2">
+                    {/* Row 1: Core Category Pills */}
+                    <div className="flex items-center gap-1">
                       <button
-                        key={cat}
                         type="button"
-                        onClick={() => setCategoryFilter(cat)}
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                          active
-                            ? meta.pillActiveClass
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
-                      >
-                        {meta.emoji} {meta.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Price Tier 2nd-Axis Filter (무료 / £ / ££ / £££) */}
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setPriceFilter("all")}
-                    className={`rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
-                      priceFilter === "all"
-                        ? "border-slate-800 bg-slate-800 text-white"
-                        : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-                    }`}
-                  >
-                    전체 가격
-                  </button>
-                  {(["free", "low", "mid", "high"] as PriceTier[]).map((tier) => {
-                    const meta = PRICE_TIER_META[tier];
-                    const active = priceFilter === tier;
-                    return (
-                      <button
-                        key={tier}
-                        type="button"
-                        title={meta.hint}
-                        onClick={() =>
-                          setPriceFilter((prev) => (prev === tier ? "all" : tier))
-                        }
-                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
-                          active
+                        onClick={() => setCategoryFilter("all")}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                          categoryFilter === "all"
                             ? "border-slate-900 bg-slate-900 text-white"
                             : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        {meta.label}
+                        전체
                       </button>
-                    );
-                  })}
-                </div>
+                      {(["beauty", "food", "travel"] as Category[]).map((cat) => {
+                        const meta = CATEGORY_META[cat];
+                        const active = categoryFilter === cat;
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setCategoryFilter(cat)}
+                            className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                              active
+                                ? meta.pillActiveClass
+                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            }`}
+                          >
+                            {meta.emoji} {meta.label}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPersonalFilter((p) => (p === "favorites" ? "all" : "favorites"))
-                    }
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
-                      personalFilter === "favorites"
-                        ? "border-rose-600 bg-rose-600 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <Heart
-                      className={`h-3 w-3 ${
-                        personalFilter === "favorites" ? "fill-current" : "text-rose-500"
-                      }`}
-                    />
-                    찜한 곳 {favoriteIds.length > 0 && `(${favoriteIds.length})`}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPersonalFilter((p) => (p === "visited" ? "all" : "visited"))
-                    }
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
-                      personalFilter === "visited"
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <CheckCircle2
-                      className={`h-3 w-3 ${
-                        personalFilter === "visited" ? "text-white" : "text-emerald-600"
-                      }`}
-                    />
-                    가본 곳 {visitedIds.length > 0 && `(${visitedIds.length})`}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSortByDistance((v) => !v)}
-                    className={`ml-auto inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
-                      sortByDistance || isUserNearMap
-                        ? "border-blue-600 bg-blue-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <ArrowUpDown className="h-3 w-3" />
-                    {isUserNearMap ? "내 위치 가까운 순" : "가까운 순"}
-                  </button>
-                </div>
-
-                {/* Theme & Budget Quick Filter Chips */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                  {THEME_CHIPS.map((chip) => {
-                    const active = activeThemeId === chip.id;
-                    return (
+                    {/* Row 2: Detail Filter Toggle + Heart + Sort + Result Count */}
+                    <div className="flex items-center gap-1.5">
                       <button
-                        key={chip.id}
                         type="button"
-                        onClick={() =>
-                          setActiveThemeId((prev) => (prev === chip.id ? null : chip.id))
-                        }
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                          active
-                            ? "bg-slate-900 text-white"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                        onClick={() => setShowDetailFilters((v) => !v)}
+                        aria-expanded={showDetailFilters}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+                          showDetailFilters || detailFilterCount > 0
+                            ? "border-slate-900 bg-slate-900 text-white"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        {chip.label}
+                        <SlidersHorizontal className="h-3 w-3" />
+                        필터
+                        {detailFilterCount > 0 && (
+                          <span className="rounded-full bg-rose-500 px-1.5 text-[10px] font-black text-white">
+                            {detailFilterCount}
+                          </span>
+                        )}
                       </button>
-                    );
-                  })}
-                </div>
 
-                <p className="text-[11px] font-medium text-slate-500">
-                  {personalFilter === "favorites"
-                    ? `찜한 스팟 ${listSpots.length}개`
-                    : personalFilter === "visited"
-                      ? `다녀온 스팟 ${listSpots.length}개`
-                      : isSearching
-                        ? `검색 결과 ${listSpots.length}개`
-                        : `지도 영역 스팟 ${listSpots.length}개${
-                            sortByDistance || isUserNearMap
-                              ? isUserNearMap
-                                ? " · 내 위치 기준 거리순"
-                                : " · 지도 중심 기준 거리순"
-                              : " · 지도를 움직이면 목록이 바뀝니다"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPersonalFilter((p) => (p === "favorites" ? "all" : "favorites"))
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+                          personalFilter === "favorites"
+                            ? "border-rose-600 bg-rose-600 text-white"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        <Heart
+                          className={`h-3 w-3 ${
+                            personalFilter === "favorites" ? "fill-current" : "text-rose-500"
                           }`}
-                </p>
-              </div>
+                        />
+                        찜{favoriteIds.length > 0 && ` ${favoriteIds.length}`}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSortByDistance((v) => !v)}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+                          sortByDistance || isUserNearMap
+                            ? "border-blue-600 bg-blue-50 text-blue-700"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        <ArrowUpDown className="h-3 w-3" />
+                        가까운 순
+                      </button>
+
+                      <span className="ml-auto text-[11px] font-semibold text-slate-400">
+                        {listSpots.length}곳
+                      </span>
+                    </div>
+
+                    {/* Collapsible Detail Filter Drawer (Price, Visited, Theme Keywords) */}
+                    {showDetailFilters && (
+                      <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className="mr-1 text-[10px] font-bold text-slate-400">가격</span>
+                          <button
+                            type="button"
+                            onClick={() => setPriceFilter("all")}
+                            className={`rounded-md border px-2 py-0.5 text-[11px] font-bold transition ${
+                              priceFilter === "all"
+                                ? "border-slate-800 bg-slate-800 text-white"
+                                : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                            }`}
+                          >
+                            전체
+                          </button>
+                          {(["free", "low", "mid", "high"] as PriceTier[]).map((tier) => {
+                            const meta = PRICE_TIER_META[tier];
+                            const active = priceFilter === tier;
+                            return (
+                              <button
+                                key={tier}
+                                type="button"
+                                title={meta.hint}
+                                onClick={() =>
+                                  setPriceFilter((prev) => (prev === tier ? "all" : tier))
+                                }
+                                className={`rounded-md border px-2 py-0.5 text-[11px] font-bold transition ${
+                                  active
+                                    ? "border-slate-900 bg-slate-900 text-white"
+                                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                }`}
+                              >
+                                {meta.label}
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPersonalFilter((p) => (p === "visited" ? "all" : "visited"))
+                            }
+                            className={`ml-auto inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-bold transition ${
+                              personalFilter === "visited"
+                                ? "border-emerald-600 bg-emerald-600 text-white"
+                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            }`}
+                          >
+                            <CheckCircle2
+                              className={`h-3 w-3 ${
+                                personalFilter === "visited" ? "text-white" : "text-emerald-600"
+                              }`}
+                            />
+                            가본 곳{visitedIds.length > 0 && ` (${visitedIds.length})`}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1">
+                          {THEME_CHIPS.map((chip) => {
+                            const active = activeThemeId === chip.id;
+                            return (
+                              <button
+                                key={chip.id}
+                                type="button"
+                                onClick={() =>
+                                  setActiveThemeId((prev) => (prev === chip.id ? null : chip.id))
+                                }
+                                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                                  active
+                                    ? "bg-slate-900 text-white"
+                                    : "bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-slate-100"
+                                }`}
+                              >
+                                {chip.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {detailFilterCount > 0 && (
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPriceFilter("all");
+                                setActiveThemeId(null);
+                                if (personalFilter === "visited") setPersonalFilter("all");
+                              }}
+                              className="text-[11px] font-bold text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
+                            >
+                              상세 필터 초기화
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Spot Cards List */}
               <div className="flex-1 space-y-3 overflow-y-auto p-3">
@@ -1408,7 +1475,7 @@ export default function SpotExplorer({
                     const priceTier = getPriceTier(spot);
                     const priceMeta = priceTier ? PRICE_TIER_META[priceTier] : null;
                     const isSelected = selectedSpotId === spot.id;
-                    const inDraft = draftCourseSpotIds.includes(spot.id);
+                    const inActiveDay = Boolean(activeDay?.spotIds.includes(spot.id));
                     const isFav = favoriteSet.has(spot.id);
                     const isVis = visitedSet.has(spot.id);
                     const hasNote = Boolean(notesById[spot.id]);
@@ -1548,34 +1615,28 @@ export default function SpotExplorer({
                                     <NotebookPen className="h-2.5 w-2.5" /> 메모
                                   </span>
                                 )}
-                                {spot.tags.slice(0, hasPhoto ? 2 : 3).map((tag) => (
-                                  <span
-                                    key={tag}
-                                    className="truncate rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500"
-                                  >
-                                    #{tag}
-                                  </span>
-                                ))}
                               </div>
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  toggleDraftCourseSpot(spot.id);
+                                  if (activeDay) {
+                                    toggleSpotInDay(activeDay.id, spot.id);
+                                  }
                                 }}
-                                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                                  inDraft
-                                    ? "bg-slate-900 text-white"
-                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                                  inActiveDay
+                                    ? "bg-indigo-600 text-white hover:bg-indigo-700"
+                                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                                 }`}
                               >
-                                {inDraft ? (
+                                {inActiveDay ? (
                                   <>
-                                    <Check className="h-3 w-3" /> 담김
+                                    <Check className="h-3 w-3" /> {activeDay?.label ?? "Day 1"}
                                   </>
                                 ) : (
                                   <>
-                                    <Plus className="h-3 w-3" /> 코스
+                                    <Plus className="h-3 w-3" /> {activeDay?.label ?? "Day 1"}
                                   </>
                                 )}
                               </button>
@@ -1802,190 +1863,9 @@ export default function SpotExplorer({
               )}
             </div>
           ) : (
-            /* Multi-Day Itinerary Planner Tab (isolated per city + multi-city trip chain) */
+            /* Multi-Day Itinerary Planner Tab (streamlined Day tabs + 1-line summary + overflow menu) */
             <div className="flex flex-1 flex-col overflow-hidden">
-              {/* Multi-City Connected Trip Route Bar */}
-              <div className="shrink-0 border-b border-slate-100 bg-indigo-50/60 px-3 py-2">
-                <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-indigo-950">
-                  <span>
-                    🧭 여행 루트 ({connectedCityNodes.length}개 도시)
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveCourseId(null);
-                        setShowDayOnMap(false);
-                        setMapViewMode((m) => (m === "world" ? "city" : "world"));
-                        setSheetSnap("peek");
-                      }}
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
-                        mapViewMode === "world"
-                          ? "bg-amber-500 text-white"
-                          : "bg-white text-amber-800 shadow-2xs hover:bg-amber-50"
-                      }`}
-                    >
-                      🧩 세계지도
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveCourseId(null);
-                        setShowDayOnMap(false);
-                        setMapViewMode((m) => (m === "route" ? "city" : "route"));
-                        setSheetSnap("peek");
-                      }}
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
-                        mapViewMode === "route"
-                          ? "bg-rose-600 text-white"
-                          : "bg-white text-rose-700 shadow-2xs hover:bg-rose-50"
-                      }`}
-                    >
-                      🧭 도시 연결
-                    </button>
-                    {connectedCityNodes.length >= 2 && (
-                      <button
-                        type="button"
-                        onClick={handleCopyMultiCityTrip}
-                        className="rounded-md bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 shadow-2xs transition hover:bg-indigo-100"
-                      >
-                        전체 복사
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setShowAddCityPicker((v) => !v)}
-                      className="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white transition hover:bg-indigo-700"
-                    >
-                      {showAddCityPicker ? "닫기" : "+ 도시 연결"}
-                    </button>
-                  </div>
-                </div>
-
-                {connectedCityNodes.length > 0 ? (
-                  <div className="mt-1.5 flex items-center gap-1 overflow-x-auto pb-0.5">
-                    {connectedCityNodes.map((leg, idx) => {
-                      const isCurrent = leg.city === cityFilter && mapViewMode === "city";
-                      const nextLeg = connectedCityNodes[idx + 1];
-                      const coordA = CITY_COORDS[leg.city];
-                      const coordB = nextLeg ? CITY_COORDS[nextLeg.city] : null;
-                      const rawKm =
-                        coordA && coordB ? haversineMeters(coordA, coordB) / 1000 : 0;
-                      const mode: TransportMode =
-                        leg.transportToNext ?? (rawKm > 900 ? "flight" : "train");
-                      const tMeta = TRANSPORT_META[mode];
-                      const travel =
-                        coordA && coordB
-                          ? estimateInterCityTravel(
-                              coordA,
-                              coordB,
-                              tMeta.speedKmh,
-                              mode === "flight"
-                            )
-                          : null;
-
-                      return (
-                        <div key={leg.city} className="inline-flex shrink-0 items-center gap-1">
-                          <div
-                            className={`inline-flex items-center rounded-full border text-[11px] font-bold transition ${
-                              isCurrent
-                                ? "border-indigo-600 bg-indigo-600 text-white"
-                                : "border-indigo-200 bg-white text-indigo-900 hover:border-indigo-400"
-                            }`}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setMapViewMode("city");
-                                setSelectedSpotId(null);
-                                setActiveCourseId(null);
-                                setShowDayOnMap(false);
-                                setCityFilter(leg.city);
-                              }}
-                              className="py-0.5 pl-2 pr-1.5"
-                            >
-                              {COUNTRY_FLAGS[leg.country] ?? "📍"} {leg.city}
-                              {leg.spotCount > 0 && (
-                                <span className="ml-1 text-[10px] opacity-80">
-                                  ({leg.spotCount})
-                                </span>
-                              )}
-                            </button>
-                            {leg.spotCount === 0 && (
-                              <button
-                                type="button"
-                                onClick={() => removeCityFromTripRoute(leg.city)}
-                                aria-label={`${leg.city} 루트에서 제거`}
-                                title={`${leg.city} 연결 해제`}
-                                className={`mr-1 flex h-3.5 w-3.5 items-center justify-center rounded-full transition ${
-                                  isCurrent
-                                    ? "text-indigo-100 hover:bg-white/20 hover:text-white"
-                                    : "text-slate-400 hover:bg-slate-100 hover:text-rose-600"
-                                }`}
-                              >
-                                <X className="h-2.5 w-2.5" />
-                              </button>
-                            )}
-                          </div>
-
-                          {nextLeg && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                // Ensure leg exists in tripRoute before cycling transport
-                                if (!tripRoute.some((l) => l.city === leg.city)) {
-                                  addCityToTripRoute(leg.city, leg.country, true);
-                                }
-                                cycleCityTransport(leg.city);
-                              }}
-                              title={`클릭해 이동 수단 변경 (${tMeta.label}${travel ? ` · ${travel.label}` : ""})`}
-                              className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-dashed border-indigo-300 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 transition hover:border-indigo-500 hover:bg-white"
-                            >
-                              <span>{tMeta.emoji}</span>
-                              {travel && <span>{travel.km}km</span>}
-                              <span>→</span>
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="mt-1 text-[10px] font-medium text-indigo-700/80">
-                    Day 1·Day 2에 여러 도시 스팟을 담거나 &ldquo;+ 도시 연결&rdquo;을 눌러보세요.
-                  </p>
-                )}
-
-                {showAddCityPicker && (
-                  <div className="mt-2 flex flex-wrap gap-1 border-t border-indigo-100 pt-2">
-                    {allAvailableCities
-                      .filter((c) => !connectedCityNodes.some((l) => l.city === c.city))
-                      .map((c) => (
-                        <button
-                          key={c.city}
-                          type="button"
-                          onClick={() => {
-                            addCityToTripRoute(c.city, c.country);
-                            if (connectedCityNodes.length >= 1) {
-                              setMapViewMode("route");
-                            }
-                          }}
-                          className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50"
-                        >
-                          + {COUNTRY_FLAGS[c.country] ?? "📍"} {c.city}
-                        </button>
-                      ))}
-                    {allAvailableCities.every((c) =>
-                      connectedCityNodes.some((l) => l.city === c.city)
-                    ) && (
-                      <span className="text-[10px] font-medium text-indigo-600">
-                        모든 도시가 여행 루트에 연결되어 있습니다.
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-              {/* Day Pills */}
+              {/* Day Pills (Primary Navigation) */}
               <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2.5">
                 {itinerary.map((day) => {
                   const active = day.id === activeDay?.id;
@@ -2048,91 +1928,274 @@ export default function SpotExplorer({
                 </button>
               </div>
 
-              {/* Active Day Toolbar */}
-              <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-slate-100 bg-slate-50/70 px-3 py-2">
-                {activeDaySpots.length >= 3 && (
-                  <button
-                    type="button"
-                    onClick={optimizeActiveDay}
-                    className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900 transition hover:bg-amber-200"
-                  >
-                    <Wand2 className="h-3 w-3" /> 최단 동선 정렬
-                  </button>
-                )}
-                {activeDaySpots.length >= 2 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setAutoConnectDay((v) => !v)}
-                      title="일정에 담긴 스팟과 동네를 지도 위 점선으로 자동 연결"
-                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
-                        autoConnectDay
-                          ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                          : "border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
-                      }`}
-                    >
-                      <Route className="h-3 w-3" />
-                      {autoConnectDay ? "자동 선 연결 ON" : "자동 선 연결 OFF"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveCourseId(null);
-                        setShowDayOnMap((v) => !v);
-                        setSheetSnap("peek");
-                      }}
-                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        showDayOnMap
-                          ? "bg-indigo-600 text-white"
-                          : "bg-slate-900 text-white hover:bg-slate-800"
-                      }`}
-                    >
-                      {showDayOnMap ? "집중 보기 해제" : "경로만 집중 보기"}
-                    </button>
-                    <a
-                      href={buildGoogleMapsRouteUrl(activeDaySpots)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
-                    >
-                      <Navigation className="h-3 w-3" /> 구글 지도
-                    </a>
-                  </>
-                )}
-                {totalItinerarySpots > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleCopyAllItinerary}
-                    className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
-                  >
-                    <Copy className="h-3 w-3" /> 전체 복사
-                  </button>
-                )}
-              </div>
-
-              {/* Active Day Summary (Total Walking Time + Estimated Budget) */}
-              {activeDaySpots.length > 0 && (() => {
+              {/* Compact 1-Line Summary + Overflow Actions Menu (⋯) */}
+              {(() => {
                 const budget = estimateDayBudget(activeDaySpots);
                 const totalWalk =
                   activeDaySpots.length >= 2 ? estimateTotalWalkMinutes(activeDaySpots) : 0;
                 return (
-                  <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-100 bg-white px-3 py-2 text-[11px] font-bold text-slate-600">
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">
-                      총 {activeDaySpots.length}곳
-                    </span>
-                    {totalWalk > 0 && (
-                      <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-sky-800">
-                        🚶 총 도보 약 {totalWalk}분
+                  <div className="relative flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/70 px-3 py-2 text-[11px] font-bold text-slate-600">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-white px-2 py-0.5 text-slate-700 ring-1 ring-slate-200/80">
+                        {activeDaySpots.length}곳
                       </span>
-                    )}
-                    {budget.label && (
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-800">
-                        💷 예상 경비 {budget.label}
-                      </span>
-                    )}
+                      {totalWalk > 0 && (
+                        <span className="rounded-full bg-sky-50 px-2 py-0.5 text-sky-800">
+                          🚶 {totalWalk}분
+                        </span>
+                      )}
+                      {budget.label && (
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800">
+                          💷 {budget.label}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1">
+                      {activeDaySpots.length >= 3 && (
+                        <button
+                          type="button"
+                          onClick={optimizeActiveDay}
+                          title="최단 동선 자동 정렬"
+                          className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-bold text-amber-900 transition hover:bg-amber-200"
+                        >
+                          <Wand2 className="h-3 w-3" /> 정렬
+                        </button>
+                      )}
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setShowItineraryMenu((v) => !v)}
+                          aria-label="일정 추가 기능"
+                          aria-expanded={showItineraryMenu}
+                          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition ${
+                            showItineraryMenu
+                              ? "border-slate-900 bg-slate-900 text-white"
+                              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                          }`}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+
+                        {showItineraryMenu && (
+                          <>
+                            <div
+                              className="fixed inset-0 z-40"
+                              onClick={() => setShowItineraryMenu(false)}
+                            />
+                            <div className="absolute right-0 top-full z-50 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                              {activeDaySpots.length >= 2 && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setAutoConnectDay((v) => !v);
+                                      setShowItineraryMenu(false);
+                                    }}
+                                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <span className="inline-flex items-center gap-1.5">
+                                      <Route className="h-3.5 w-3.5 text-rose-500" />
+                                      자동 선 연결
+                                    </span>
+                                    <span
+                                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                                        autoConnectDay
+                                          ? "bg-rose-100 text-rose-700"
+                                          : "bg-slate-100 text-slate-500"
+                                      }`}
+                                    >
+                                      {autoConnectDay ? "ON" : "OFF"}
+                                    </span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setActiveCourseId(null);
+                                      setShowDayOnMap((v) => !v);
+                                      setSheetSnap("peek");
+                                      setShowItineraryMenu(false);
+                                    }}
+                                    className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <MapPin className="h-3.5 w-3.5 text-indigo-500" />
+                                    {showDayOnMap ? "경로 집중 보기 해제" : "경로만 집중 보기"}
+                                  </button>
+                                  <a
+                                    href={buildGoogleMapsRouteUrl(activeDaySpots)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={() => setShowItineraryMenu(false)}
+                                    className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <Navigation className="h-3.5 w-3.5 text-sky-500" />
+                                    구글 지도 경로 열기
+                                  </a>
+                                  <div className="my-1 border-t border-slate-100" />
+                                </>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowAddCityPicker((v) => !v);
+                                  setShowItineraryMenu(false);
+                                }}
+                                className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              >
+                                <Plus className="h-3.5 w-3.5 text-indigo-600" />
+                                {showAddCityPicker ? "도시 연결 닫기" : "다른 도시 연결 추가"}
+                              </button>
+
+                              {totalItinerarySpots > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (connectedCityNodes.length >= 2) {
+                                      handleCopyMultiCityTrip();
+                                    } else {
+                                      handleCopyAllItinerary();
+                                    }
+                                    setShowItineraryMenu(false);
+                                  }}
+                                  className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                >
+                                  <Copy className="h-3.5 w-3.5 text-slate-500" />
+                                  전체 일정 텍스트 복사
+                                </button>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 );
               })()}
+
+              {/* Compact Connected Cities Strip (shown only when 2+ cities or adding a city) */}
+              {(connectedCityNodes.length >= 2 || showAddCityPicker) && (
+                <div className="shrink-0 border-b border-slate-100 bg-indigo-50/40 px-3 py-1.5">
+                  {connectedCityNodes.length >= 2 && (
+                    <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                      {connectedCityNodes.map((leg, idx) => {
+                        const isCurrent = leg.city === cityFilter && mapViewMode === "city";
+                        const nextLeg = connectedCityNodes[idx + 1];
+                        const coordA = CITY_COORDS[leg.city];
+                        const coordB = nextLeg ? CITY_COORDS[nextLeg.city] : null;
+                        const rawKm =
+                          coordA && coordB ? haversineMeters(coordA, coordB) / 1000 : 0;
+                        const mode: TransportMode =
+                          leg.transportToNext ?? (rawKm > 900 ? "flight" : "train");
+                        const tMeta = TRANSPORT_META[mode];
+                        const travel =
+                          coordA && coordB
+                            ? estimateInterCityTravel(
+                                coordA,
+                                coordB,
+                                tMeta.speedKmh,
+                                mode === "flight"
+                              )
+                            : null;
+
+                        return (
+                          <div key={leg.city} className="inline-flex shrink-0 items-center gap-1">
+                            <div
+                              className={`inline-flex items-center rounded-full border text-[10px] font-bold transition ${
+                                isCurrent
+                                  ? "border-indigo-600 bg-indigo-600 text-white"
+                                  : "border-indigo-200 bg-white text-indigo-900 hover:border-indigo-400"
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMapViewMode("city");
+                                  setSelectedSpotId(null);
+                                  setActiveCourseId(null);
+                                  setShowDayOnMap(false);
+                                  setCityFilter(leg.city);
+                                }}
+                                className="py-0.5 pl-2 pr-1.5"
+                              >
+                                {COUNTRY_FLAGS[leg.country] ?? "📍"} {leg.city}
+                              </button>
+                              {leg.spotCount === 0 && (
+                                <button
+                                  type="button"
+                                  onClick={() => removeCityFromTripRoute(leg.city)}
+                                  aria-label={`${leg.city} 루트에서 제거`}
+                                  className={`mr-1 flex h-3.5 w-3.5 items-center justify-center rounded-full ${
+                                    isCurrent
+                                      ? "text-indigo-100 hover:bg-white/20"
+                                      : "text-slate-400 hover:text-rose-600"
+                                  }`}
+                                >
+                                  <X className="h-2.5 w-2.5" />
+                                </button>
+                              )}
+                            </div>
+
+                            {nextLeg && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (!tripRoute.some((l) => l.city === leg.city)) {
+                                    addCityToTripRoute(leg.city, leg.country, true);
+                                  }
+                                  cycleCityTransport(leg.city);
+                                }}
+                                title={`이동 수단 변경 (${tMeta.label}${travel ? ` · ${travel.label}` : ""})`}
+                                className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 hover:bg-white"
+                              >
+                                <span>{tMeta.emoji}</span>
+                                {travel && <span>{travel.km}km</span>}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {showAddCityPicker && (
+                    <div className="mt-1 flex flex-wrap items-center gap-1 pt-1">
+                      {allAvailableCities
+                        .filter((c) => !connectedCityNodes.some((l) => l.city === c.city))
+                        .map((c) => (
+                          <button
+                            key={c.city}
+                            type="button"
+                            onClick={() => {
+                              addCityToTripRoute(c.city, c.country);
+                              if (connectedCityNodes.length >= 1) {
+                                setMapViewMode("route");
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50"
+                          >
+                            + {COUNTRY_FLAGS[c.country] ?? "📍"} {c.city}
+                          </button>
+                        ))}
+                      {allAvailableCities.every((c) =>
+                        connectedCityNodes.some((l) => l.city === c.city)
+                      ) && (
+                        <span className="text-[10px] font-medium text-indigo-600">
+                          모든 도시가 연결되어 있습니다.
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowAddCityPicker(false)}
+                        className="ml-auto text-[10px] font-bold text-slate-400 hover:text-slate-700"
+                      >
+                        닫기
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Connected Neighborhood (Village / District) Chain for Active Day */}
               {activeDistrictChain.length >= 2 && (
@@ -2306,6 +2369,20 @@ export default function SpotExplorer({
 
         {/* Right Interactive Map (Keep MapView mounted to prevent WebGL context loss on view switches) */}
         <main className="relative flex-1 overflow-hidden">
+          {/* Desktop Sidebar Collapse / Expand Toggle Button */}
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((v) => !v)}
+            aria-label={isSidebarCollapsed ? "목록 패널 열기" : "목록 패널 접기"}
+            title={isSidebarCollapsed ? "목록 패널 열기" : "지도 넓게 보기"}
+            className="absolute left-2.5 top-1/2 z-[440] hidden h-10 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200/90 bg-white/95 text-slate-600 shadow-md backdrop-blur transition hover:bg-white hover:text-slate-900 md:flex"
+          >
+            {isSidebarCollapsed ? (
+              <ChevronRight className="h-4 w-4" />
+            ) : (
+              <ChevronLeft className="h-4 w-4" />
+            )}
+          </button>
           <div
             className={`h-full w-full ${
               mapViewMode !== "city" && !activeCourse ? "pointer-events-none invisible" : ""

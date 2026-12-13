@@ -243,7 +243,7 @@ export default function MapView({
     };
   }, [remountKey]);
 
-  // Repaint and resize when returning from overlay views (world map / route board)
+  // Repaint and resize when returning from overlay views or when container resizes (e.g. sidebar collapse)
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !isVisible) return;
@@ -253,6 +253,17 @@ export default function MapView({
     });
     return () => window.cancelAnimationFrame(rafId);
   }, [isVisible, mapReady]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    const map = mapRef.current;
+    if (!el || !map || !mapReady || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      map.resize();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [mapReady]);
 
   // Render simplified game-island border & pastel sea mask around active city (or all connected cities)
   const connectedCitiesKey = connectedCities.map((c) => c.city).join("|");
