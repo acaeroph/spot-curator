@@ -31,65 +31,65 @@ const REAL_WORLD_CITIES: RealWorldCityDef[] = [
     city: "뉴욕",
     country: "미국",
     fillTint: "#fff3f6",
-    w: 24,
-    h: 20,
-    labelDir: { dx: 0, dy: 20, anchor: "middle" },
+    w: 12,
+    h: 10,
+    labelDir: { dx: 0, dy: 12, anchor: "middle" },
   },
   {
     city: "에든버러",
     country: "영국",
     fillTint: "#f2fbf4",
-    w: 20,
-    h: 15,
-    labelDir: { dx: -14, dy: -12, anchor: "end" },
+    w: 10,
+    h: 8,
+    labelDir: { dx: -8, dy: -6, anchor: "end" },
   },
   {
     city: "런던",
     country: "영국",
     fillTint: "#fffbeb",
-    w: 22,
-    h: 15,
-    labelDir: { dx: -16, dy: 6, anchor: "end" },
+    w: 11,
+    h: 8,
+    labelDir: { dx: -9, dy: 4, anchor: "end" },
   },
   {
     city: "파리",
     country: "프랑스",
     fillTint: "#f5f3ff",
-    w: 20,
-    h: 14,
-    labelDir: { dx: 15, dy: 12, anchor: "start" },
+    w: 10,
+    h: 7,
+    labelDir: { dx: 9, dy: 8, anchor: "start" },
   },
   {
     city: "방콕",
     country: "태국",
     fillTint: "#fff6ed",
-    w: 22,
-    h: 22,
-    labelDir: { dx: 0, dy: 22, anchor: "middle" },
+    w: 11,
+    h: 11,
+    labelDir: { dx: 0, dy: 13, anchor: "middle" },
   },
   {
     city: "상하이",
     country: "중국",
     fillTint: "#fefce8",
-    w: 24,
-    h: 18,
-    labelDir: { dx: -16, dy: 14, anchor: "end" },
+    w: 12,
+    h: 9,
+    labelDir: { dx: -9, dy: 9, anchor: "end" },
   },
   {
     city: "서울",
     country: "대한민국",
     fillTint: "#fdf2f8",
-    w: 20,
-    h: 16,
-    labelDir: { dx: 0, dy: -16, anchor: "middle" },
+    w: 10,
+    h: 8,
+    labelDir: { dx: 0, dy: -9, anchor: "middle" },
   },
   {
     city: "도쿄",
     country: "일본",
     fillTint: "#f0f9ff",
-    w: 24,
-    h: 16,
-    labelDir: { dx: 16, dy: 6, anchor: "start" },
+    w: 12,
+    h: 8,
+    labelDir: { dx: 10, dy: 4, anchor: "start" },
   },
 ];
 
@@ -181,7 +181,7 @@ export default function WorldPuzzleMap({
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const clampVb = (next: ViewBoxRect): ViewBoxRect => {
-    const w = Math.max(180, Math.min(WORLD_SVG_W, next.w));
+    const w = Math.max(90, Math.min(WORLD_SVG_W, next.w));
     const h = (w / WORLD_SVG_W) * WORLD_SVG_H;
     const x = Math.max(0, Math.min(WORLD_SVG_W - w, next.x));
     const y = Math.max(0, Math.min(WORLD_SVG_H - h, next.y));
@@ -190,7 +190,7 @@ export default function WorldPuzzleMap({
 
   const zoomBy = (factor: number, focusX?: number, focusY?: number) => {
     setVb((prev) => {
-      const nextW = Math.max(180, Math.min(WORLD_SVG_W, prev.w * factor));
+      const nextW = Math.max(90, Math.min(WORLD_SVG_W, prev.w * factor));
       const nextH = (nextW / WORLD_SVG_W) * WORLD_SVG_H;
       const fx = focusX ?? prev.x + prev.w / 2;
       const fy = focusY ?? prev.y + prev.h / 2;
@@ -450,7 +450,7 @@ export default function WorldPuzzleMap({
             const sil = silhouettes[def.city];
             if (!anchor || !sil) return null;
             const flag = COUNTRY_FLAGS[def.country] ?? "📍";
-            const pieceScale = Math.max(0.55, Math.min(1.0, invScale * 1.15));
+            const pieceScale = Math.max(0.32, Math.min(0.9, Math.pow(invScale, 0.72)));
 
             return (
               <g
@@ -464,10 +464,10 @@ export default function WorldPuzzleMap({
                   <path
                     d={sil.pathD}
                     fill="#cbe7f6"
-                    fillOpacity="0.88"
+                    fillOpacity="0.9"
                     stroke="#5c8fae"
-                    strokeWidth={1.6}
-                    strokeDasharray="3.2 2.4"
+                    strokeWidth={1.1}
+                    strokeDasharray="2 1.6"
                     strokeLinejoin="round"
                   />
                 </g>
@@ -475,11 +475,11 @@ export default function WorldPuzzleMap({
                   x={def.labelDir.dx * invScale}
                   y={def.labelDir.dy * invScale}
                   textAnchor={def.labelDir.anchor}
-                  fontSize={10 * invScale}
+                  fontSize={8.5 * invScale}
                   fontWeight="800"
                   fill="#4d748d"
                   stroke="#fffcf5"
-                  strokeWidth={2.5 * invScale}
+                  strokeWidth={2.2 * invScale}
                   paintOrder="stroke"
                 >
                   {flag} {def.city}
@@ -495,7 +495,7 @@ export default function WorldPuzzleMap({
                 d={arc.d}
                 fill="none"
                 stroke="#fffcf5"
-                strokeWidth={5.5 * invScale}
+                strokeWidth={4 * invScale}
                 strokeLinecap="round"
                 opacity="0.92"
               />
@@ -503,9 +503,9 @@ export default function WorldPuzzleMap({
                 d={arc.d}
                 fill="none"
                 stroke="#f43f5e"
-                strokeWidth={2.8 * invScale}
+                strokeWidth={2 * invScale}
                 strokeLinecap="round"
-                strokeDasharray={`${6 * invScale} ${5 * invScale}`}
+                strokeDasharray={`${5 * invScale} ${4 * invScale}`}
               />
             </g>
           ))}
@@ -523,7 +523,7 @@ export default function WorldPuzzleMap({
             const flag = COUNTRY_FLAGS[def.country] ?? "📍";
             const dayBadge =
               node.dayLabels.length > 0 ? node.dayLabels.join("·") : `Step ${orderIndex}`;
-            const pieceScale = Math.max(0.65, Math.min(1.05, invScale * 1.25));
+            const pieceScale = Math.max(0.36, Math.min(0.95, Math.pow(invScale, 0.7)));
             const lx = def.labelDir.dx * invScale;
             const ly = def.labelDir.dy * invScale;
 
@@ -541,14 +541,14 @@ export default function WorldPuzzleMap({
                     d={sil.pathD}
                     fill={def.fillTint}
                     stroke="#fde7a8"
-                    strokeWidth={4.8}
+                    strokeWidth={3.2}
                     strokeLinejoin="round"
                   />
                   <path
                     d={sil.pathD}
                     fill={def.fillTint}
                     stroke="#6b4e3d"
-                    strokeWidth={1.8}
+                    strokeWidth={1.3}
                     strokeLinejoin="round"
                   />
 
@@ -557,8 +557,8 @@ export default function WorldPuzzleMap({
                     <polyline
                       fill="none"
                       stroke="#f43f5e"
-                      strokeWidth={1.5}
-                      strokeDasharray="2.5 2"
+                      strokeWidth={1.1}
+                      strokeDasharray="1.8 1.5"
                       strokeLinecap="round"
                       points={citySpots
                         .map((sp) => {
@@ -584,10 +584,10 @@ export default function WorldPuzzleMap({
                         <circle
                           cx={pt.x}
                           cy={pt.y}
-                          r={3.2}
+                          r={2.1}
                           fill="#f43f5e"
                           stroke="#fffcf5"
-                          strokeWidth={1}
+                          strokeWidth={0.75}
                         />
                         <title>{`${sIdx + 1}. ${sp.title}`}</title>
                       </g>
@@ -601,11 +601,11 @@ export default function WorldPuzzleMap({
                     x="0"
                     y="0"
                     textAnchor={def.labelDir.anchor}
-                    fontSize={11 * invScale}
+                    fontSize={9.5 * invScale}
                     fontWeight="900"
                     fill="#5a4236"
                     stroke="#fffcf5"
-                    strokeWidth={4 * invScale}
+                    strokeWidth={3.2 * invScale}
                     paintOrder="stroke"
                   >
                     {dayBadge} · {flag} {def.city}
@@ -618,7 +618,7 @@ export default function WorldPuzzleMap({
 
           {/* 4. Clickable Transport Badges on Route Arcs (shown when arc has room) */}
           {routeArcs.map((arc) => {
-            if (arc.screenDist < 60 * invScale) return null;
+            if (arc.screenDist < 55 * invScale) return null;
             return (
               <g
                 key={`badge-${arc.key}`}
@@ -628,20 +628,20 @@ export default function WorldPuzzleMap({
                 className="cursor-pointer"
               >
                 <rect
-                  x={-36 * invScale}
-                  y={-11 * invScale}
-                  width={72 * invScale}
-                  height={22 * invScale}
-                  rx={11 * invScale}
+                  x={-31 * invScale}
+                  y={-9.5 * invScale}
+                  width={62 * invScale}
+                  height={19 * invScale}
+                  rx={9.5 * invScale}
                   fill="#fffcf5"
                   stroke="#f43f5e"
-                  strokeWidth={1.8 * invScale}
+                  strokeWidth={1.5 * invScale}
                 />
                 <text
                   x="0"
-                  y={3.6 * invScale}
+                  y={3.2 * invScale}
                   textAnchor="middle"
-                  fontSize={10 * invScale}
+                  fontSize={8.8 * invScale}
                   fontWeight="900"
                   fill="#5a4236"
                 >
