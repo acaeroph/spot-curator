@@ -9,88 +9,46 @@ import { estimateInterCityTravel, haversineMeters } from "@/lib/geo";
 import { TRANSPORT_META, type TransportMode } from "@/lib/userState";
 import {
   projectWorldLngLat,
-  WORLD_COUNTRY_PATHS,
+  WORLD_COUNTRIES,
   WORLD_SVG_H,
   WORLD_SVG_W,
 } from "@/lib/worldMapPaths";
 import type { ConnectedCityNode } from "@/components/MapView";
 
-interface RealWorldCityDef {
+export interface WorldCityOption {
   city: string;
   country: string;
-  fillTint: string;
-  /** Visual width/height of the real city silhouette in 1200x640 world SVG units */
-  w: number;
-  h: number;
-  /** Outward label offset (in world SVG units at 1x) so nearby European/Asian cities never overlap */
-  labelDir: { dx: number; dy: number; anchor: "start" | "middle" | "end" };
+  lat: number;
+  lng: number;
 }
 
-const REAL_WORLD_CITIES: RealWorldCityDef[] = [
-  {
-    city: "뉴욕",
-    country: "미국",
-    fillTint: "#fff3f6",
-    w: 12,
-    h: 10,
-    labelDir: { dx: 0, dy: 12, anchor: "middle" },
-  },
-  {
-    city: "에든버러",
-    country: "영국",
-    fillTint: "#f2fbf4",
-    w: 10,
-    h: 8,
-    labelDir: { dx: -8, dy: -6, anchor: "end" },
-  },
-  {
-    city: "런던",
-    country: "영국",
-    fillTint: "#fffbeb",
-    w: 11,
-    h: 8,
-    labelDir: { dx: -9, dy: 4, anchor: "end" },
-  },
-  {
-    city: "파리",
-    country: "프랑스",
-    fillTint: "#f5f3ff",
-    w: 10,
-    h: 7,
-    labelDir: { dx: 9, dy: 8, anchor: "start" },
-  },
-  {
-    city: "방콕",
-    country: "태국",
-    fillTint: "#fff6ed",
-    w: 11,
-    h: 11,
-    labelDir: { dx: 0, dy: 13, anchor: "middle" },
-  },
-  {
-    city: "상하이",
-    country: "중국",
-    fillTint: "#fefce8",
-    w: 12,
-    h: 9,
-    labelDir: { dx: -9, dy: 9, anchor: "end" },
-  },
-  {
-    city: "서울",
-    country: "대한민국",
-    fillTint: "#fdf2f8",
-    w: 10,
-    h: 8,
-    labelDir: { dx: 0, dy: -9, anchor: "middle" },
-  },
-  {
-    city: "도쿄",
-    country: "일본",
-    fillTint: "#f0f9ff",
-    w: 12,
-    h: 8,
-    labelDir: { dx: 10, dy: 4, anchor: "start" },
-  },
+interface LabelDir {
+  dx: number;
+  dy: number;
+  anchor: "start" | "middle" | "end";
+}
+
+/** Tuned outward label directions for closely clustered cities so labels never collide at 1x. */
+const CITY_LABEL_DIRS: Record<string, LabelDir> = {
+  뉴욕: { dx: 0, dy: 12, anchor: "middle" },
+  에든버러: { dx: -8, dy: -6, anchor: "end" },
+  런던: { dx: -9, dy: 4, anchor: "end" },
+  파리: { dx: 9, dy: 8, anchor: "start" },
+  방콕: { dx: 0, dy: 13, anchor: "middle" },
+  상하이: { dx: -9, dy: 9, anchor: "end" },
+  서울: { dx: 0, dy: -9, anchor: "middle" },
+  도쿄: { dx: 10, dy: 4, anchor: "start" },
+};
+
+const CITY_FILL_TINTS = [
+  "#fff3f6",
+  "#fffbeb",
+  "#f2fbf4",
+  "#f5f3ff",
+  "#fff6ed",
+  "#fefce8",
+  "#fdf2f8",
+  "#f0f9ff",
 ];
 
 interface ViewBoxRect {
@@ -112,9 +70,22 @@ interface NormalizedCitySvg {
   project: (lng: number, lat: number) => { x: number; y: number };
 }
 
-function buildCenteredCitySvg(city: string, width: number, height: number): NormalizedCitySvg | null {
+function buildCenteredCitySvg(
+  city: string,
+  width = 11,
+  height = 8.5
+): NormalizedCitySvg {
   const ring = CITY_OUTLINES[city];
-  if (!ring || ring.length < 3) return null;
+  if (!ring || ring.length < 3) {
+    // Fallback organic rounded island shape for any newly added city without an OSM outline yet
+    const rx = width / 2;
+    const ry = height / 2;
+    const pathD = `M ${-rx},0 C ${-rx},${-ry} ${rx},${-ry} ${rx},0 C ${rx},${ry} ${-rx},${ry} ${-rx},0 Z`;
+    return {
+      pathD,
+      project: () => ({ x: 0, y: 0 }),
+    };
+  }
 
   let minLng = Infinity;
   let maxLng = -Infinity;
@@ -154,6 +125,7 @@ function buildCenteredCitySvg(city: string, width: number, height: number): Norm
 }
 
 interface WorldPuzzleMapProps {
+  availableCities: WorldCityOption[];
   connectedCities: ConnectedCityNode[];
   allPlannedSpots: Spot[];
   activeCity: string;
@@ -164,6 +136,7 @@ interface WorldPuzzleMapProps {
 }
 
 export default function WorldPuzzleMap({
+  availableCities,
   connectedCities,
   allPlannedSpots,
   activeCity,
@@ -247,6 +220,19 @@ export default function WorldPuzzleMap({
     return m;
   }, [connectedCities]);
 
+  // Set of unlocked country names (Korean or English) for 175-country scratch-map coloring
+  const unlockedCountries = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const node of connectedCities) {
+      const key = node.country.trim();
+      if (!key) continue;
+      const arr = map.get(key) ?? [];
+      arr.push(node.city);
+      map.set(key, arr);
+    }
+    return map;
+  }, [connectedCities]);
+
   const spotsByCity = useMemo(() => {
     const m: Record<string, Spot[]> = {};
     for (const sp of allPlannedSpots) {
@@ -256,27 +242,27 @@ export default function WorldPuzzleMap({
     return m;
   }, [allPlannedSpots]);
 
-  // Exact real world Mercator anchor for each city
+  // Dynamic real-world Mercator anchor for every available city
   const cityAnchors = useMemo(() => {
-    const m = new Map<string, { x: number; y: number }>();
-    for (const def of REAL_WORLD_CITIES) {
-      const c = CITY_COORDS[def.city];
-      if (c) {
-        m.set(def.city, projectWorldLngLat(c.lng, c.lat));
-      }
+    const m = new Map<string, { x: number; y: number; lat: number; lng: number }>();
+    for (const opt of availableCities) {
+      const preset = CITY_COORDS[opt.city];
+      const lng = preset?.lng ?? opt.lng;
+      const lat = preset?.lat ?? opt.lat;
+      const pt = projectWorldLngLat(lng, lat);
+      m.set(opt.city, { ...pt, lat, lng });
     }
     return m;
-  }, []);
+  }, [availableCities]);
 
   const silhouettes = useMemo(() => {
-    const m: Record<string, NormalizedCitySvg | null> = {};
-    for (const def of REAL_WORLD_CITIES) {
-      m[def.city] = buildCenteredCitySvg(def.city, def.w, def.h);
+    const m: Record<string, NormalizedCitySvg> = {};
+    for (const opt of availableCities) {
+      m[opt.city] = buildCenteredCitySvg(opt.city, 11, 8.5);
     }
     return m;
-  }, []);
+  }, [availableCities]);
 
-  // Scale factor so strokes/labels remain crisp whether viewing whole world or zoomed into Europe/Asia
   const invScale = vb.w / WORLD_SVG_W;
 
   const routeArcs = useMemo(() => {
@@ -310,15 +296,10 @@ export default function WorldPuzzleMap({
       const cx = mx - (dy / dist) * bow * 0.35;
       const cy = Math.min(y1, y2) - Math.max(14, bow * 0.65);
 
-      const coordA = CITY_COORDS[a.city];
-      const coordB = CITY_COORDS[b.city];
-      const rawKm = coordA && coordB ? haversineMeters(coordA, coordB) / 1000 : 0;
+      const rawKm = haversineMeters(pA, pB) / 1000;
       const mode: TransportMode = a.transportToNext ?? (rawKm > 900 ? "flight" : "train");
       const meta = TRANSPORT_META[mode];
-      const travel =
-        coordA && coordB
-          ? estimateInterCityTravel(coordA, coordB, meta.speedKmh, mode === "flight")
-          : { km: 0, label: "" };
+      const travel = estimateInterCityTravel(pA, pB, meta.speedKmh, mode === "flight");
 
       const midX = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
       const midY = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
@@ -337,7 +318,8 @@ export default function WorldPuzzleMap({
     return arcs;
   }, [connectedCities, cityAnchors]);
 
-  const unlockedCount = connectedCities.length;
+  const unlockedCountryCount = unlockedCountries.size;
+  const unlockedCityCount = connectedCities.length;
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#b7e5f8]">
@@ -353,11 +335,11 @@ export default function WorldPuzzleMap({
                 나의 세계 여행 퍼즐 지도
               </h2>
               <span className="rounded-full border border-[#6b4e3d]/25 bg-[#fff2f6] px-2 py-0.5 text-[11px] font-extrabold text-[#f43f5e]">
-                {unlockedCount} / {REAL_WORLD_CITIES.length} 도시 완성
+                {unlockedCountryCount} / {WORLD_COUNTRIES.length}개국 · {unlockedCityCount}개 도시
               </span>
             </div>
             <p className="hidden text-[11px] font-medium text-[#7b6152] sm:block">
-              실제 세계지도 위치에 도시 윤곽이 딱 맞게 채워집니다 · 휠로 확대/드래그 가능
+              일정에 담긴 나라는 파스텔로 색칠되고, 그 위 정확한 위치에 도시 윤곽과 이동 경로가 채워집니다.
             </p>
           </div>
         </div>
@@ -388,7 +370,7 @@ export default function WorldPuzzleMap({
         </div>
       </div>
 
-      {/* Real Natural Earth Blank World Map Canvas */}
+      {/* Real 175-Country Scratch Map + Dynamic City Silhouette Pieces */}
       <div className="relative flex flex-1 items-center justify-center overflow-hidden p-2 sm:p-3">
         <svg
           ref={svgRef}
@@ -409,7 +391,7 @@ export default function WorldPuzzleMap({
               <stop offset="100%" stopColor="#a4dbf4" />
             </linearGradient>
             <filter id="realCityPop" x="-40%" y="-40%" width="180%" height="180%">
-              <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#5a4236" floodOpacity="0.3" />
+              <feDropShadow dx="0" dy="2" stdDeviation="1.8" floodColor="#5a4236" floodOpacity="0.3" />
             </filter>
           </defs>
 
@@ -431,33 +413,52 @@ export default function WorldPuzzleMap({
             <line x1="900" y1="0" x2="900" y2={WORLD_SVG_H} />
           </g>
 
-          {/* Real Natural Earth 110m Blank Pastel World Map Countries */}
-          <g
-            fill="#f5efe3"
-            stroke="#c4b29e"
-            strokeWidth={0.9 * invScale}
-            strokeLinejoin="round"
-          >
-            {WORLD_COUNTRY_PATHS.map((d, idx) => (
-              <path key={idx} d={d} />
-            ))}
+          {/* 175 Countries: Blank Cream for Unvisited, Vivid Chiikawa Pastel for Planned Countries */}
+          <g strokeLinejoin="round">
+            {WORLD_COUNTRIES.map((country) => {
+              const plannedCitiesInCountry =
+                unlockedCountries.get(country.nameKo) ?? unlockedCountries.get(country.name);
+              const isColored = Boolean(plannedCitiesInCountry && plannedCitiesInCountry.length > 0);
+              return (
+                <path
+                  key={country.iso}
+                  d={country.d}
+                  fill={isColored ? country.color : "#f5efe3"}
+                  stroke={isColored ? "#6b4e3d" : "#c7b7a3"}
+                  strokeWidth={(isColored ? 1.25 : 0.85) * invScale}
+                  className={isColored ? "cursor-pointer transition-colors" : undefined}
+                  onClick={() => {
+                    if (plannedCitiesInCountry && plannedCitiesInCountry[0]) {
+                      onSelectCity(plannedCitiesInCountry[0]);
+                    }
+                  }}
+                >
+                  <title>
+                    {isColored
+                      ? `${country.nameKo} · 계획된 도시: ${plannedCitiesInCountry!.join(", ")}`
+                      : `${country.nameKo} (미방문)`}
+                  </title>
+                </path>
+              );
+            })}
           </g>
 
           {/* 1. EMPTY City-Shaped Recessed Holes at EXACT Real World Locations */}
-          {REAL_WORLD_CITIES.map((def) => {
-            if (connectedMap.has(def.city)) return null;
-            const anchor = cityAnchors.get(def.city);
-            const sil = silhouettes[def.city];
+          {availableCities.map((opt) => {
+            if (connectedMap.has(opt.city)) return null;
+            const anchor = cityAnchors.get(opt.city);
+            const sil = silhouettes[opt.city];
             if (!anchor || !sil) return null;
-            const flag = COUNTRY_FLAGS[def.country] ?? "📍";
+            const flag = COUNTRY_FLAGS[opt.country] ?? "📍";
+            const labelDir = CITY_LABEL_DIRS[opt.city] ?? { dx: 0, dy: 12, anchor: "middle" };
             const pieceScale = Math.max(0.32, Math.min(0.9, Math.pow(invScale, 0.72)));
 
             return (
               <g
-                key={`hole-${def.city}`}
+                key={`hole-${opt.city}`}
                 data-clickable="true"
                 transform={`translate(${anchor.x.toFixed(2)}, ${anchor.y.toFixed(2)})`}
-                onClick={() => onSelectCity(def.city)}
+                onClick={() => onSelectCity(opt.city)}
                 className="cursor-pointer"
               >
                 <g transform={`scale(${pieceScale.toFixed(3)})`}>
@@ -472,9 +473,9 @@ export default function WorldPuzzleMap({
                   />
                 </g>
                 <text
-                  x={def.labelDir.dx * invScale}
-                  y={def.labelDir.dy * invScale}
-                  textAnchor={def.labelDir.anchor}
+                  x={labelDir.dx * invScale}
+                  y={labelDir.dy * invScale}
+                  textAnchor={labelDir.anchor}
                   fontSize={8.5 * invScale}
                   fontWeight="800"
                   fill="#4d748d"
@@ -482,7 +483,7 @@ export default function WorldPuzzleMap({
                   strokeWidth={2.2 * invScale}
                   paintOrder="stroke"
                 >
-                  {flag} {def.city}
+                  {flag} {opt.city}
                 </text>
               </g>
             );
@@ -510,43 +511,45 @@ export default function WorldPuzzleMap({
             </g>
           ))}
 
-          {/* 3. SNAPPED-IN Real City Outline Pieces at EXACT Real World Locations */}
-          {REAL_WORLD_CITIES.map((def) => {
-            const entry = connectedMap.get(def.city);
+          {/* 3. SNAPPED-IN Real City Outline Pieces on Top of Colored Countries */}
+          {availableCities.map((opt, idx) => {
+            const entry = connectedMap.get(opt.city);
             if (!entry) return null;
-            const anchor = cityAnchors.get(def.city);
-            const sil = silhouettes[def.city];
+            const anchor = cityAnchors.get(opt.city);
+            const sil = silhouettes[opt.city];
             if (!anchor || !sil) return null;
 
             const { node, orderIndex } = entry;
-            const citySpots = spotsByCity[def.city] ?? [];
-            const flag = COUNTRY_FLAGS[def.country] ?? "📍";
+            const citySpots = spotsByCity[opt.city] ?? [];
+            const flag = COUNTRY_FLAGS[opt.country] ?? "📍";
             const dayBadge =
               node.dayLabels.length > 0 ? node.dayLabels.join("·") : `Step ${orderIndex}`;
+            const labelDir = CITY_LABEL_DIRS[opt.city] ?? { dx: 0, dy: 12, anchor: "middle" };
+            const fillTint = CITY_FILL_TINTS[idx % CITY_FILL_TINTS.length];
             const pieceScale = Math.max(0.36, Math.min(0.95, Math.pow(invScale, 0.7)));
-            const lx = def.labelDir.dx * invScale;
-            const ly = def.labelDir.dy * invScale;
+            const lx = labelDir.dx * invScale;
+            const ly = labelDir.dy * invScale;
 
             return (
               <g
-                key={`piece-${def.city}`}
+                key={`piece-${opt.city}`}
                 data-clickable="true"
                 transform={`translate(${anchor.x.toFixed(2)}, ${anchor.y.toFixed(2)})`}
-                onClick={() => onSelectCity(def.city)}
+                onClick={() => onSelectCity(opt.city)}
                 className="cursor-pointer"
               >
                 {/* Raised Real City Outline Piece */}
                 <g transform={`scale(${pieceScale.toFixed(3)})`} filter="url(#realCityPop)">
                   <path
                     d={sil.pathD}
-                    fill={def.fillTint}
+                    fill={fillTint}
                     stroke="#fde7a8"
                     strokeWidth={3.2}
                     strokeLinejoin="round"
                   />
                   <path
                     d={sil.pathD}
-                    fill={def.fillTint}
+                    fill={fillTint}
                     stroke="#6b4e3d"
                     strokeWidth={1.3}
                     strokeLinejoin="round"
@@ -595,12 +598,12 @@ export default function WorldPuzzleMap({
                   })}
                 </g>
 
-                {/* Crisp Non-Overlapping City + Day Label Pill */}
+                {/* Crisp Non-Overlapping City + Day Label */}
                 <g transform={`translate(${lx.toFixed(2)}, ${ly.toFixed(2)})`}>
                   <text
                     x="0"
                     y="0"
-                    textAnchor={def.labelDir.anchor}
+                    textAnchor={labelDir.anchor}
                     fontSize={9.5 * invScale}
                     fontWeight="900"
                     fill="#5a4236"
@@ -608,7 +611,7 @@ export default function WorldPuzzleMap({
                     strokeWidth={3.2 * invScale}
                     paintOrder="stroke"
                   >
-                    {dayBadge} · {flag} {def.city}
+                    {dayBadge} · {flag} {opt.city}
                     {citySpots.length > 0 ? ` (${citySpots.length})` : ""}
                   </text>
                 </g>
@@ -616,7 +619,7 @@ export default function WorldPuzzleMap({
             );
           })}
 
-          {/* 4. Clickable Transport Badges on Route Arcs (shown when arc has room) */}
+          {/* 4. Clickable Transport Badges on Route Arcs */}
           {routeArcs.map((arc) => {
             if (arc.screenDist < 55 * invScale) return null;
             return (

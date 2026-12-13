@@ -998,14 +998,28 @@ export default function SpotExplorer({
   }, [itinerary, allSpotsById, tripRoute]);
 
   const allAvailableCities = useMemo(() => {
-    const list: { city: string; country: string }[] = [];
+    const list: { city: string; country: string; lat: number; lng: number }[] = [];
     for (const country of countries) {
       for (const city of countryToCities[country] ?? []) {
-        list.push({ city, country });
+        const preset = CITY_COORDS[city];
+        if (preset) {
+          list.push({ city, country, lat: preset.lat, lng: preset.lng });
+        } else {
+          const citySpots = spots.filter((s) => s.city === city);
+          const avgLat =
+            citySpots.length > 0
+              ? citySpots.reduce((sum, s) => sum + s.lat, 0) / citySpots.length
+              : 0;
+          const avgLng =
+            citySpots.length > 0
+              ? citySpots.reduce((sum, s) => sum + s.lng, 0) / citySpots.length
+              : 0;
+          list.push({ city, country, lat: avgLat, lng: avgLng });
+        }
       }
     }
     return list;
-  }, [countries, countryToCities]);
+  }, [countries, countryToCities, spots]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
@@ -2284,6 +2298,7 @@ export default function SpotExplorer({
         <main className="relative flex-1">
           {multiCityMapMode && !activeCourse ? (
             <WorldPuzzleMap
+              availableCities={allAvailableCities}
               connectedCities={connectedCityNodes}
               allPlannedSpots={allItinerarySpots}
               activeCity={cityFilter}
@@ -2344,7 +2359,7 @@ export default function SpotExplorer({
                     🧩 퍼즐 세계지도 보기
                     {connectedCityNodes.length > 0 && (
                       <span className="rounded-full bg-[#f43f5e] px-1.5 py-0.5 text-[10px] font-black text-white">
-                        {connectedCityNodes.length}/8
+                        {connectedCityNodes.length}/{allAvailableCities.length}
                       </span>
                     )}
                   </button>
