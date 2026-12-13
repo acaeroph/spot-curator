@@ -8,8 +8,15 @@ let cachedPastelStyle: StyleSpecification | null = null;
  * (#fffaf2 milk-cream land, #cdeeb8 baby-mint parks, #b7e5f8 baby-blue water,
  * #fff0b8 lemon-butter avenues, #5a4236 soft cocoa-brown labels).
  */
+function cloneStyle(style: StyleSpecification): StyleSpecification {
+  if (typeof structuredClone === "function") {
+    return structuredClone(style);
+  }
+  return JSON.parse(JSON.stringify(style)) as StyleSpecification;
+}
+
 export async function getNookMapStyle(): Promise<StyleSpecification> {
-  if (cachedPastelStyle) return cachedPastelStyle;
+  if (cachedPastelStyle) return cloneStyle(cachedPastelStyle);
 
   const res = await fetch("https://tiles.openfreemap.org/styles/liberty");
   if (!res.ok) {
@@ -144,7 +151,7 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
     ...raw,
     layers,
   };
-  return cachedPastelStyle;
+  return cloneStyle(cachedPastelStyle);
 }
 
 /**

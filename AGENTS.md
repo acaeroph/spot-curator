@@ -135,6 +135,17 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-13] Gemini (Antigravity) — 상세 지도 WebGL 컨텍스트 유실(파란 배경만 표시) 방지 및 자동 복구
+- **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음)
+- **변경 내역**:
+  1. **MapView 상시 마운트 유지 (`src/components/SpotExplorer.tsx`)**:
+     - `상세 지도` ↔ `세계지도` ↔ `도시 연결 루트` 전환 시 `MapView`를 언마운트·재마운트하던 구조 때문에 Chrome WebGL 컨텍스트 한도 초과/유실 시 캔버스가 투명해져 파란 배경(`#b7e5f8`) 위에 마커만 떠 있던 문제를 근본 해결. `MapView`를 유지하고 오버레이 전환(`absolute inset-0 z-[420]`) + 복귀 시 `map.resize()` / `triggerRepaint()` 호출로 즉시 전환 및 WebGL 컨텍스트 보존.
+  2. **WebGL 컨텍스트 유실 자동 복구 & 스타일 복제 (`src/components/MapView.tsx`, `src/lib/nookMapStyle.ts`)**:
+     - `webglcontextlost` / `webglcontextrestored` 이벤트 리스너 및 자동 재마운트 복구 로직 추가, `getNookMapStyle()`가 캐시된 스타일 객체의 `structuredClone` 복제본을 반환하도록 보강.
+- **다음 할 일 (TODO)**:
+  - 런던 주요 구역 빠른 필터 & 예약 필수 배지 보강
+  - Vercel 무료 배포 & PWA (모바일 홈 화면 설치)
+
 ### [2026-12-13] Gemini (Antigravity) — 세계지도(채우기 전용) & 도시 연결 루트 보드(`/route` 전용 페이지) 분리 구현
 - **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** (변동 없음)
 - **변경 내역**:

@@ -2304,109 +2304,120 @@ export default function SpotExplorer({
           )}
         </aside>
 
-        {/* Right Interactive Map (Single-City Map, World Scratch Map, or Relative-Direction City Chain) */}
-        <main className="relative flex-1">
-          {mapViewMode === "world" && !activeCourse ? (
-            <WorldPuzzleMap
-              availableCities={allAvailableCities}
-              connectedCities={connectedCityNodes}
+        {/* Right Interactive Map (Keep MapView mounted to prevent WebGL context loss on view switches) */}
+        <main className="relative flex-1 overflow-hidden">
+          <div
+            className={`h-full w-full ${
+              mapViewMode !== "city" && !activeCourse ? "pointer-events-none invisible" : ""
+            }`}
+          >
+            <MapView
+              spots={filteredSpots}
+              plannedSpots={autoConnectDay ? activeDaySpots : []}
               allPlannedSpots={allItinerarySpots}
-              activeCity={cityFilter}
-              onSelectCity={(city) => {
+              multiCityView={false}
+              connectedCities={connectedCityNodes}
+              onSelectCityFromMap={(city) => {
                 setMapViewMode("city");
-                setSelectedSpotId(null);
-                setActiveCourseId(null);
-                setShowDayOnMap(false);
                 setCityFilter(city);
               }}
-              onSelectSpot={(spot) => {
-                setSelectedSpotId(spot.id);
-              }}
-              onOpenRouteBoard={() => setMapViewMode("route")}
-              onClosePuzzle={() => setMapViewMode("city")}
+              selectedSpotId={selectedSpotId}
+              activeCourse={activeCourse}
+              allSpotsById={allSpotsById}
+              focusCity={cityFilter}
+              onSelectSpot={handleSelectSpotOnMap}
+              onBoundsChange={setMapBounds}
+              onCenterChange={setMapCenter}
+              userLocation={userLocation}
+              locateRequestKey={locateRequestKey}
+              isLocating={isLocating}
+              onRequestLocation={handleRequestLocation}
+              favoriteIds={favoriteSet}
+              visitedIds={visitedSet}
+              isVisible={mapViewMode === "city" || Boolean(activeCourse)}
             />
-          ) : mapViewMode === "route" && !activeCourse ? (
-            <CityChainMap
-              connectedCities={connectedCityNodes}
-              allPlannedSpots={allItinerarySpots}
-              activeCity={cityFilter}
-              onSelectCity={(city) => {
-                setMapViewMode("city");
-                setSelectedSpotId(null);
-                setActiveCourseId(null);
-                setShowDayOnMap(false);
-                setCityFilter(city);
-              }}
-              onSelectSpot={(spot) => {
-                setSelectedSpotId(spot.id);
-              }}
-              onCycleTransport={(city) => {
-                const target = connectedCityNodes.find((c) => c.city === city);
-                if (target && !tripRoute.some((l) => l.city === city)) {
-                  addCityToTripRoute(target.city, target.country, true);
-                }
-                cycleCityTransport(city);
-              }}
-              onOpenWorldMap={() => setMapViewMode("world")}
-              onOpenDetailMap={() => setMapViewMode("city")}
-            />
-          ) : (
-            <>
-              <MapView
-                spots={filteredSpots}
-                plannedSpots={autoConnectDay ? activeDaySpots : []}
-                allPlannedSpots={allItinerarySpots}
-                multiCityView={false}
+
+            {/* Floating Top-Center Switcher: World Map & Connected City Route Board */}
+            {!activeCourse && mapViewMode === "city" && (
+              <div className="absolute left-1/2 top-3 z-[400] flex -translate-x-1/2 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMapViewMode("world")}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fde7a8]/60"
+                >
+                  🧩 세계지도
+                  {connectedCityNodes.length > 0 && (
+                    <span className="rounded-full bg-[#6b4e3d] px-1.5 py-0.5 text-[10px] font-black text-white">
+                      {connectedCityNodes.length}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMapViewMode("route")}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+                >
+                  🧭 도시 연결 루트
+                  {connectedCityNodes.length >= 2 && (
+                    <span className="rounded-full bg-[#f43f5e] px-1.5 py-0.5 text-[10px] font-black text-white">
+                      {connectedCityNodes.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+
+          {mapViewMode === "world" && !activeCourse && (
+            <div className="absolute inset-0 z-[420]">
+              <WorldPuzzleMap
+                availableCities={allAvailableCities}
                 connectedCities={connectedCityNodes}
-                onSelectCityFromMap={(city) => {
+                allPlannedSpots={allItinerarySpots}
+                activeCity={cityFilter}
+                onSelectCity={(city) => {
                   setMapViewMode("city");
+                  setSelectedSpotId(null);
+                  setActiveCourseId(null);
+                  setShowDayOnMap(false);
                   setCityFilter(city);
                 }}
-                selectedSpotId={selectedSpotId}
-                activeCourse={activeCourse}
-                allSpotsById={allSpotsById}
-                focusCity={cityFilter}
-                onSelectSpot={handleSelectSpotOnMap}
-                onBoundsChange={setMapBounds}
-                onCenterChange={setMapCenter}
-                userLocation={userLocation}
-                locateRequestKey={locateRequestKey}
-                isLocating={isLocating}
-                onRequestLocation={handleRequestLocation}
-                favoriteIds={favoriteSet}
-                visitedIds={visitedSet}
+                onSelectSpot={(spot) => {
+                  setSelectedSpotId(spot.id);
+                }}
+                onOpenRouteBoard={() => setMapViewMode("route")}
+                onClosePuzzle={() => setMapViewMode("city")}
               />
+            </div>
+          )}
 
-              {/* Floating Top-Center Switcher: World Map & Connected City Route Board */}
-              {!activeCourse && (
-                <div className="absolute left-1/2 top-3 z-[400] flex -translate-x-1/2 items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setMapViewMode("world")}
-                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fde7a8]/60"
-                  >
-                    🧩 세계지도
-                    {connectedCityNodes.length > 0 && (
-                      <span className="rounded-full bg-[#6b4e3d] px-1.5 py-0.5 text-[10px] font-black text-white">
-                        {connectedCityNodes.length}
-                      </span>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMapViewMode("route")}
-                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
-                  >
-                    🧭 도시 연결 루트
-                    {connectedCityNodes.length >= 2 && (
-                      <span className="rounded-full bg-[#f43f5e] px-1.5 py-0.5 text-[10px] font-black text-white">
-                        {connectedCityNodes.length}
-                      </span>
-                    )}
-                  </button>
-                </div>
-              )}
-            </>
+          {mapViewMode === "route" && !activeCourse && (
+            <div className="absolute inset-0 z-[420]">
+              <CityChainMap
+                connectedCities={connectedCityNodes}
+                allPlannedSpots={allItinerarySpots}
+                activeCity={cityFilter}
+                onSelectCity={(city) => {
+                  setMapViewMode("city");
+                  setSelectedSpotId(null);
+                  setActiveCourseId(null);
+                  setShowDayOnMap(false);
+                  setCityFilter(city);
+                }}
+                onSelectSpot={(spot) => {
+                  setSelectedSpotId(spot.id);
+                }}
+                onCycleTransport={(city) => {
+                  const target = connectedCityNodes.find((c) => c.city === city);
+                  if (target && !tripRoute.some((l) => l.city === city)) {
+                    addCityToTripRoute(target.city, target.country, true);
+                  }
+                  cycleCityTransport(city);
+                }}
+                onOpenWorldMap={() => setMapViewMode("world")}
+                onOpenDetailMap={() => setMapViewMode("city")}
+              />
+            </div>
           )}
 
           {/* Active Course / Day Route Banner on Map */}

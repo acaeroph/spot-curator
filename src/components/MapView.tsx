@@ -70,6 +70,7 @@ interface MapViewProps {
   pickMode?: boolean;
   pickedCoords?: { lat: number; lng: number } | null;
   onPickCoords?: (lat: number, lng: number) => void;
+  isVisible?: boolean;
 }
 
 export default function MapView({
@@ -95,6 +96,7 @@ export default function MapView({
   pickMode = false,
   pickedCoords = null,
   onPickCoords,
+  isVisible = true,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -105,6 +107,7 @@ export default function MapView({
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
   const [mapZoom, setMapZoom] = useState<number>(13);
+  const [remountKey, setRemountKey] = useState(0);
 
   const spotsRef = useRef<Spot[]>(spots);
   spotsRef.current = spots;
@@ -118,12 +121,45 @@ export default function MapView({
   onPickCoordsRef.current = onPickCoords;
 
   // Initialize MapLibre GL map once with the unified pastel game map style
+  // (auto-recovers cleanly if Chrome evicts the WebGL context)
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     let cancelled = false;
+    let contextLostTimer: number | null = null;
+    let canvasEl: HTMLCanvasElement | null = null;
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      if (contextLostTimer !== null) window.clearTimeout(contextLostTimer);
+      contextLostTimer = window.setTimeout(() => {
+        if (!cancelled) {
+          setRemountKey((k) => k + 1);
+        }
+      }, 600);
+    };
+
+    const handleContextRestored = () => {
+      if (contextLostTimer !== null) {
+        window.clearTimeout(contextLostTimer);
+        contextLostTimer = null;
+      }
+      if (!cancelled && mapRef.current) {
+        mapRef.current.resize();
+        mapRef.current.triggerRepaint();
+        setStyleRevision((r) => r + 1);
+      }
+    };
 
     const init = async () => {
-      const initialStyle = await getNookMapStyle();
+      let initialStyle: maplibregl.StyleSpecification;
+      try {
+        initialStyle = await getNookMapStyle();
+      } catch {
+        // Retry once after short delay on transient style fetch failure
+        await new Promise((r) => setTimeout(r, 800));
+        if (cancelled) return;
+        initialStyle = await getNookMapStyle();
+      }
       if (cancelled || !containerRef.current) return;
 
       maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
@@ -138,6 +174,10 @@ export default function MapView({
         pitchWithRotate: false,
         dragRotate: false,
       });
+
+      canvasEl = map.getCanvas();
+      canvasEl.addEventListener("webglcontextlost", handleContextLost, false);
+      canvasEl.addEventListener("webglcontextrestored", handleContextRestored, false);
 
       map.addControl(
         new maplibregl.NavigationControl({ showCompass: false }),
@@ -186,6 +226,11 @@ export default function MapView({
 
     return () => {
       cancelled = true;
+      if (contextLostTimer !== null) window.clearTimeout(contextLostTimer);
+      if (canvasEl) {
+        canvasEl.removeEventListener("webglcontextlost", handleContextLost, false);
+        canvasEl.removeEventListener("webglcontextrestored", handleContextRestored, false);
+      }
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
       pickMarkerRef.current?.remove();
@@ -196,7 +241,18 @@ export default function MapView({
       mapRef.current = null;
       setMapReady(false);
     };
-  }, []);
+  }, [remountKey]);
+
+  // Repaint and resize when returning from overlay views (world map / route board)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !isVisible) return;
+    const rafId = window.requestAnimationFrame(() => {
+      map.resize();
+      map.triggerRepaint();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isVisible, mapReady]);
 
   // Render simplified game-island border & pastel sea mask around active city (or all connected cities)
   const connectedCitiesKey = connectedCities.map((c) => c.city).join("|");
