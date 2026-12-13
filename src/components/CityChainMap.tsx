@@ -11,8 +11,16 @@ import type { ConnectedCityNode } from "@/components/MapView";
 
 const CITY_ISLAND_W = 154;
 const CITY_ISLAND_H = 104;
-const MIN_CITY_GAP = 275;
-const MAX_LEG_GAP = 330;
+const MIN_CITY_GAP = 255;
+
+function toMercatorDeg(lng: number, lat: number): { x: number; y: number } {
+  const clamped = Math.max(-80, Math.min(80, lat));
+  const r = (clamped * Math.PI) / 180;
+  return {
+    x: lng,
+    y: -(Math.log(Math.tan(Math.PI / 4 + r / 2)) * 180) / Math.PI,
+  };
+}
 
 const ISLAND_TINTS = [
   "#fffaf2",
@@ -121,81 +129,48 @@ function computeRelativeDirectionLayout(
     };
   }
 
-  // Initial rank-based coordinates so W->E and N->S geographic ordering is exact from iteration 0
-  const byLng = [...Array(n).keys()].sort((a, b) => geo[a].lng - geo[b].lng);
-  const byLat = [...Array(n).keys()].sort((a, b) => geo[b].lat - geo[a].lat);
+  // Exact-bearing log-compressed Mercator placement:
+  // Preserves true compass direction & relative position between every city pair
+  // while compressing huge ocean distances (e.g. 5,800km) to cozy neighboring spacing.
+  const merc = geo.map((g) => toMercatorDeg(g.lng, g.lat));
   const pos = Array.from({ length: n }, () => ({ x: 0, y: 0 }));
-  byLng.forEach((idx, rank) => {
-    pos[idx].x = rank * 220;
-  });
-  byLat.forEach((idx, rank) => {
-    pos[idx].y = rank * 185;
-  });
 
-  // Gentle relaxation: keep no overlap (>= MIN_CITY_GAP), keep consecutive stops cozy, and preserve E/W + N/S order
-  for (let iter = 0; iter < 90; iter++) {
+  for (let i = 0; i < n; i++) {
+    let sx = 0;
+    let sy = 0;
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const rx = merc[i].x - merc[j].x;
+      const ry = merc[i].y - merc[j].y;
+      const r = Math.hypot(rx, ry) || 1e-6;
+      const ux = rx / r;
+      const uy = ry / r;
+      const targetDist = 250 + 75 * Math.log(1 + r / 5);
+      sx += ux * targetDist;
+      sy += uy * targetDist;
+    }
+    pos[i] = { x: sx / n, y: sy / n };
+  }
+
+  // Resolve any close pairs along their exact real Mercator bearing so bearings stay true & zero overlap
+  for (let iter = 0; iter < 60; iter++) {
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
         const dx = pos[j].x - pos[i].x;
         const dy = pos[j].y - pos[i].y;
         const d = Math.hypot(dx, dy);
-
-        // 1. Repel overlapping islands
         if (d < MIN_CITY_GAP) {
-          let ux: number;
-          let uy: number;
-          if (d < 1e-3) {
-            const gx = geo[j].lng - geo[i].lng;
-            const gy = -(geo[j].lat - geo[i].lat);
-            const gd = Math.hypot(gx, gy) || 1;
-            ux = gx / gd;
-            uy = gy / gd;
-          } else {
-            ux = dx / d;
-            uy = dy / d;
-          }
-          const push = (MIN_CITY_GAP - d) * 0.42;
+          const rx = merc[j].x - merc[i].x;
+          const ry = merc[j].y - merc[i].y;
+          const r = Math.hypot(rx, ry) || 1;
+          const ux = rx / r;
+          const uy = ry / r;
+          const push = (MIN_CITY_GAP - d) * 0.5;
           pos[i].x -= ux * push;
           pos[i].y -= uy * push;
           pos[j].x += ux * push;
           pos[j].y += uy * push;
         }
-
-        // 2. Softly enforce real E/W and N/S relative direction
-        const realDx = geo[j].lng - geo[i].lng;
-        const realDy = -(geo[j].lat - geo[i].lat); // North = negative Y
-        if (Math.abs(realDx) > 0.4) {
-          const wantSign = Math.sign(realDx);
-          const curDiff = pos[j].x - pos[i].x;
-          if (curDiff * wantSign < 35) {
-            const fix = (35 - curDiff * wantSign) * 0.12 * wantSign;
-            pos[i].x -= fix;
-            pos[j].x += fix;
-          }
-        }
-        if (Math.abs(realDy) > 0.4) {
-          const wantSign = Math.sign(realDy);
-          const curDiff = pos[j].y - pos[i].y;
-          if (curDiff * wantSign < 30) {
-            const fix = (30 - curDiff * wantSign) * 0.12 * wantSign;
-            pos[i].y -= fix;
-            pos[j].y += fix;
-          }
-        }
-      }
-    }
-
-    // 3. Keep consecutive trip cities comfortably close
-    for (let i = 0; i < n - 1; i++) {
-      const dx = pos[i + 1].x - pos[i].x;
-      const dy = pos[i + 1].y - pos[i].y;
-      const d = Math.hypot(dx, dy);
-      if (d > MAX_LEG_GAP) {
-        const pull = (d - MAX_LEG_GAP) * 0.14;
-        pos[i].x += (dx / d) * pull;
-        pos[i].y += (dy / d) * pull;
-        pos[i + 1].x -= (dx / d) * pull;
-        pos[i + 1].y -= (dy / d) * pull;
       }
     }
   }
