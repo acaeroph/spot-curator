@@ -1021,7 +1021,7 @@ export default function SpotExplorer({
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
       {/* Top Header (Clean Logo + Unified Country·City Selector + Roomy Search) */}
-      <header className="z-30 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 bg-white px-4 py-2 sm:px-5">
+      <header className="relative z-[600] flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 bg-white px-4 py-2 sm:px-5">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff2442] via-rose-500 to-indigo-600 text-white shadow-xs">
             <Compass className="h-4 w-4" />
