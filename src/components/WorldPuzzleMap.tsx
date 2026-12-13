@@ -1,12 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Map as MapIcon, Minus, Plus, Puzzle } from "lucide-react";
+import { Map as MapIcon, Minus, Plus, Puzzle, Route } from "lucide-react";
 import type { Spot } from "@/types";
 import { CITY_OUTLINES } from "@/lib/cityOutlines";
 import { CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
-import { estimateInterCityTravel, haversineMeters } from "@/lib/geo";
-import { TRANSPORT_META, type TransportMode } from "@/lib/userState";
 import {
   projectWorldLngLat,
   WORLD_COUNTRIES,
@@ -131,7 +129,7 @@ interface WorldPuzzleMapProps {
   activeCity: string;
   onSelectCity: (city: string) => void;
   onSelectSpot: (spot: Spot) => void;
-  onCycleTransport: (city: string) => void;
+  onOpenRouteBoard?: () => void;
   onClosePuzzle: () => void;
 }
 
@@ -142,7 +140,7 @@ export default function WorldPuzzleMap({
   activeCity,
   onSelectCity,
   onSelectSpot,
-  onCycleTransport,
+  onOpenRouteBoard,
   onClosePuzzle,
 }: WorldPuzzleMapProps) {
   const [vb, setVb] = useState<ViewBoxRect>(REGION_PRESETS[0].vb);
@@ -265,59 +263,6 @@ export default function WorldPuzzleMap({
 
   const invScale = vb.w / WORLD_SVG_W;
 
-  const routeArcs = useMemo(() => {
-    const arcs: {
-      key: string;
-      d: string;
-      midX: number;
-      midY: number;
-      screenDist: number;
-      emoji: string;
-      label: string;
-      fromCity: string;
-    }[] = [];
-
-    for (let i = 0; i < connectedCities.length - 1; i++) {
-      const a = connectedCities[i];
-      const b = connectedCities[i + 1];
-      const pA = cityAnchors.get(a.city);
-      const pB = cityAnchors.get(b.city);
-      if (!pA || !pB) continue;
-
-      const x1 = pA.x;
-      const y1 = pA.y;
-      const x2 = pB.x;
-      const y2 = pB.y;
-      const mx = (x1 + x2) / 2;
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const dist = Math.hypot(dx, dy) || 1;
-      const bow = Math.min(dist * 0.24, 64);
-      const cx = mx - (dy / dist) * bow * 0.35;
-      const cy = Math.min(y1, y2) - Math.max(14, bow * 0.65);
-
-      const rawKm = haversineMeters(pA, pB) / 1000;
-      const mode: TransportMode = a.transportToNext ?? (rawKm > 900 ? "flight" : "train");
-      const meta = TRANSPORT_META[mode];
-      const travel = estimateInterCityTravel(pA, pB, meta.speedKmh, mode === "flight");
-
-      const midX = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
-      const midY = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
-
-      arcs.push({
-        key: `${a.city}-${b.city}`,
-        d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-        midX,
-        midY,
-        screenDist: dist,
-        emoji: meta.emoji,
-        label: travel.km > 0 ? `${travel.km.toLocaleString()}km` : meta.label,
-        fromCity: a.city,
-      });
-    }
-    return arcs;
-  }, [connectedCities, cityAnchors]);
-
   const unlockedCountryCount = unlockedCountries.size;
   const unlockedCityCount = connectedCities.length;
 
@@ -339,7 +284,7 @@ export default function WorldPuzzleMap({
               </span>
             </div>
             <p className="hidden text-[11px] font-medium text-[#7b6152] sm:block">
-              일정에 담긴 나라는 파스텔로 색칠되고, 그 위 정확한 위치에 도시 윤곽과 이동 경로가 채워집니다.
+              일정에 담긴 나라와 도시가 실제 세계지도 위에 차곡차곡 채워집니다.
             </p>
           </div>
         </div>
@@ -359,10 +304,20 @@ export default function WorldPuzzleMap({
               {preset.label}
             </button>
           ))}
+          {onOpenRouteBoard && (
+            <button
+              type="button"
+              onClick={onOpenRouteBoard}
+              className="ml-1 inline-flex items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#f43f5e] px-3 py-1 text-xs font-extrabold text-white shadow-[0_2px_0_rgba(107,78,61,0.18)] transition hover:bg-rose-600"
+            >
+              <Route className="h-3.5 w-3.5" />
+              도시 연결 루트
+            </button>
+          )}
           <button
             type="button"
             onClick={onClosePuzzle}
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_2px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_2px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
           >
             <MapIcon className="h-3.5 w-3.5 text-[#f43f5e]" />
             {activeCity} 상세 지도
@@ -489,29 +444,7 @@ export default function WorldPuzzleMap({
             );
           })}
 
-          {/* 2. Curved Travel Route Arcs Connecting Planned Cities */}
-          {routeArcs.map((arc) => (
-            <g key={arc.key}>
-              <path
-                d={arc.d}
-                fill="none"
-                stroke="#fffcf5"
-                strokeWidth={4 * invScale}
-                strokeLinecap="round"
-                opacity="0.92"
-              />
-              <path
-                d={arc.d}
-                fill="none"
-                stroke="#f43f5e"
-                strokeWidth={2 * invScale}
-                strokeLinecap="round"
-                strokeDasharray={`${5 * invScale} ${4 * invScale}`}
-              />
-            </g>
-          ))}
-
-          {/* 3. SNAPPED-IN Real City Outline Pieces on Top of Colored Countries */}
+          {/* 2. SNAPPED-IN Real City Outline Pieces on Top of Colored Countries (clean fill only, no route arcs) */}
           {availableCities.map((opt, idx) => {
             const entry = connectedMap.get(opt.city);
             if (!entry) return null;
@@ -619,41 +552,6 @@ export default function WorldPuzzleMap({
             );
           })}
 
-          {/* 4. Clickable Transport Badges on Route Arcs */}
-          {routeArcs.map((arc) => {
-            if (arc.screenDist < 55 * invScale) return null;
-            return (
-              <g
-                key={`badge-${arc.key}`}
-                data-clickable="true"
-                transform={`translate(${arc.midX.toFixed(2)}, ${arc.midY.toFixed(2)})`}
-                onClick={() => onCycleTransport(arc.fromCity)}
-                className="cursor-pointer"
-              >
-                <rect
-                  x={-31 * invScale}
-                  y={-9.5 * invScale}
-                  width={62 * invScale}
-                  height={19 * invScale}
-                  rx={9.5 * invScale}
-                  fill="#fffcf5"
-                  stroke="#f43f5e"
-                  strokeWidth={1.5 * invScale}
-                />
-                <text
-                  x="0"
-                  y={3.2 * invScale}
-                  textAnchor="middle"
-                  fontSize={8.8 * invScale}
-                  fontWeight="900"
-                  fill="#5a4236"
-                >
-                  {arc.emoji} {arc.label}
-                </text>
-                <title>클릭해 이동 수단 변경</title>
-              </g>
-            );
-          })}
         </svg>
 
         {/* Bottom-Right Zoom Controls */}

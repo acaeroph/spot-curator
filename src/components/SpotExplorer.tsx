@@ -69,6 +69,7 @@ import type { ConnectedCityNode } from "@/components/MapView";
 import SpotDetailModal, { type NearbySpotItem } from "@/components/SpotDetailModal";
 import IngestModal from "@/components/IngestModal";
 import WorldPuzzleMap from "@/components/WorldPuzzleMap";
+import CityChainMap from "@/components/CityChainMap";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
@@ -82,6 +83,7 @@ const MapView = dynamic(() => import("@/components/MapView"), {
 type SheetSnap = "peek" | "half" | "full";
 type PersonalFilter = "all" | "favorites" | "visited";
 type SidebarTab = "spots" | "courses" | "itinerary";
+type MapViewMode = "city" | "world" | "route";
 
 interface SpotExplorerProps {
   initialSpots: Spot[];
@@ -127,7 +129,7 @@ export default function SpotExplorer({
   const [activeDayId, setActiveDayId] = useState<string>("day-1");
   const [showDayOnMap, setShowDayOnMap] = useState<boolean>(false);
   const [autoConnectDay, setAutoConnectDay] = useState<boolean>(true);
-  const [multiCityMapMode, setMultiCityMapMode] = useState<boolean>(false);
+  const [mapViewMode, setMapViewMode] = useState<MapViewMode>("city");
   const [tripRoute, setTripRoute] = useState<TripLeg[]>([]);
   const [showAddCityPicker, setShowAddCityPicker] = useState<boolean>(false);
 
@@ -188,6 +190,10 @@ export default function SpotExplorer({
     if (urlCourse && initialCourses.some((c) => c.id === urlCourse)) {
       setActiveCourseId(urlCourse);
       setSidebarTab("courses");
+    }
+    const urlView = params.get("view");
+    if (urlView === "world" || urlView === "route") {
+      setMapViewMode(urlView);
     }
     setUrlReady(true);
   }, [initialSpots, initialCourses]);
@@ -325,18 +331,6 @@ export default function SpotExplorer({
       const spotCity = addedSpot?.city ?? cityFilter;
       const spotCountry = addedSpot?.country ?? activeCountry;
       addCityToTripRoute(spotCity, spotCountry, true);
-
-      // If this addition connects 2+ distinct cities across the trip, show the connected islands together!
-      const citiesInTrip = new Set<string>([spotCity]);
-      for (const d of itinerary) {
-        for (const id of d.spotIds) {
-          const c = allSpotsById[id]?.city;
-          if (c) citiesInTrip.add(c);
-        }
-      }
-      if (citiesInTrip.size >= 2) {
-        setMultiCityMapMode(true);
-      }
     }
     showToast(
       exists
@@ -1049,7 +1043,7 @@ export default function SpotExplorer({
               const nextCountry = e.target.value;
               const firstCity = countryToCities[nextCountry]?.[0];
               if (firstCity) {
-                setMultiCityMapMode(false);
+                setMapViewMode("city");
                 setSelectedSpotId(null);
                 setActiveCourseId(null);
                 setShowDayOnMap(false);
@@ -1076,7 +1070,7 @@ export default function SpotExplorer({
           <select
             value={cityFilter}
             onChange={(e) => {
-              setMultiCityMapMode(false);
+              setMapViewMode("city");
               setSelectedSpotId(null);
               setActiveCourseId(null);
               setShowDayOnMap(false);
@@ -1822,16 +1816,32 @@ export default function SpotExplorer({
                       onClick={() => {
                         setActiveCourseId(null);
                         setShowDayOnMap(false);
-                        setMultiCityMapMode((v) => !v);
+                        setMapViewMode((m) => (m === "world" ? "city" : "world"));
                         setSheetSnap("peek");
                       }}
                       className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
-                        multiCityMapMode
+                        mapViewMode === "world"
+                          ? "bg-amber-500 text-white"
+                          : "bg-white text-amber-800 shadow-2xs hover:bg-amber-50"
+                      }`}
+                    >
+                      🧩 세계지도
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveCourseId(null);
+                        setShowDayOnMap(false);
+                        setMapViewMode((m) => (m === "route" ? "city" : "route"));
+                        setSheetSnap("peek");
+                      }}
+                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
+                        mapViewMode === "route"
                           ? "bg-rose-600 text-white"
                           : "bg-white text-rose-700 shadow-2xs hover:bg-rose-50"
                       }`}
                     >
-                      {multiCityMapMode ? "🧩 퍼즐 지도 ON" : "🧩 퍼즐 지도"}
+                      🧭 도시 연결
                     </button>
                     {connectedCityNodes.length >= 2 && (
                       <button
@@ -1855,7 +1865,7 @@ export default function SpotExplorer({
                 {connectedCityNodes.length > 0 ? (
                   <div className="mt-1.5 flex items-center gap-1 overflow-x-auto pb-0.5">
                     {connectedCityNodes.map((leg, idx) => {
-                      const isCurrent = leg.city === cityFilter && !multiCityMapMode;
+                      const isCurrent = leg.city === cityFilter && mapViewMode === "city";
                       const nextLeg = connectedCityNodes[idx + 1];
                       const coordA = CITY_COORDS[leg.city];
                       const coordB = nextLeg ? CITY_COORDS[nextLeg.city] : null;
@@ -1886,7 +1896,7 @@ export default function SpotExplorer({
                             <button
                               type="button"
                               onClick={() => {
-                                setMultiCityMapMode(false);
+                                setMapViewMode("city");
                                 setSelectedSpotId(null);
                                 setActiveCourseId(null);
                                 setShowDayOnMap(false);
@@ -1957,7 +1967,7 @@ export default function SpotExplorer({
                           onClick={() => {
                             addCityToTripRoute(c.city, c.country);
                             if (connectedCityNodes.length >= 1) {
-                              setMultiCityMapMode(true);
+                              setMapViewMode("route");
                             }
                           }}
                           className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700 transition hover:border-indigo-500 hover:bg-indigo-50"
@@ -2000,7 +2010,7 @@ export default function SpotExplorer({
                         type="button"
                         onClick={() => {
                           setActiveDayId(day.id);
-                          if (!multiCityMapMode && dayCities.length === 1 && dayCities[0] !== cityFilter) {
+                          if (mapViewMode === "city" && dayCities.length === 1 && dayCities[0] !== cityFilter) {
                             setCityFilter(dayCities[0]);
                           }
                         }}
@@ -2294,16 +2304,34 @@ export default function SpotExplorer({
           )}
         </aside>
 
-        {/* Right Interactive Map (Single-City Island Map or World Jigsaw Puzzle Board) */}
+        {/* Right Interactive Map (Single-City Map, World Scratch Map, or Relative-Direction City Chain) */}
         <main className="relative flex-1">
-          {multiCityMapMode && !activeCourse ? (
+          {mapViewMode === "world" && !activeCourse ? (
             <WorldPuzzleMap
               availableCities={allAvailableCities}
               connectedCities={connectedCityNodes}
               allPlannedSpots={allItinerarySpots}
               activeCity={cityFilter}
               onSelectCity={(city) => {
-                setMultiCityMapMode(false);
+                setMapViewMode("city");
+                setSelectedSpotId(null);
+                setActiveCourseId(null);
+                setShowDayOnMap(false);
+                setCityFilter(city);
+              }}
+              onSelectSpot={(spot) => {
+                setSelectedSpotId(spot.id);
+              }}
+              onOpenRouteBoard={() => setMapViewMode("route")}
+              onClosePuzzle={() => setMapViewMode("city")}
+            />
+          ) : mapViewMode === "route" && !activeCourse ? (
+            <CityChainMap
+              connectedCities={connectedCityNodes}
+              allPlannedSpots={allItinerarySpots}
+              activeCity={cityFilter}
+              onSelectCity={(city) => {
+                setMapViewMode("city");
                 setSelectedSpotId(null);
                 setActiveCourseId(null);
                 setShowDayOnMap(false);
@@ -2319,7 +2347,8 @@ export default function SpotExplorer({
                 }
                 cycleCityTransport(city);
               }}
-              onClosePuzzle={() => setMultiCityMapMode(false)}
+              onOpenWorldMap={() => setMapViewMode("world")}
+              onOpenDetailMap={() => setMapViewMode("city")}
             />
           ) : (
             <>
@@ -2330,7 +2359,7 @@ export default function SpotExplorer({
                 multiCityView={false}
                 connectedCities={connectedCityNodes}
                 onSelectCityFromMap={(city) => {
-                  setMultiCityMapMode(false);
+                  setMapViewMode("city");
                   setCityFilter(city);
                 }}
                 selectedSpotId={selectedSpotId}
@@ -2348,18 +2377,30 @@ export default function SpotExplorer({
                 visitedIds={visitedSet}
               />
 
-              {/* Floating World Puzzle Map Toggle Pill */}
+              {/* Floating Top-Center Switcher: World Map & Connected City Route Board */}
               {!activeCourse && (
-                <div className="absolute left-1/2 top-3 z-[400] -translate-x-1/2">
+                <div className="absolute left-1/2 top-3 z-[400] flex -translate-x-1/2 items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setMultiCityMapMode(true)}
-                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3.5 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+                    onClick={() => setMapViewMode("world")}
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fde7a8]/60"
                   >
-                    🧩 퍼즐 세계지도 보기
+                    🧩 세계지도
                     {connectedCityNodes.length > 0 && (
+                      <span className="rounded-full bg-[#6b4e3d] px-1.5 py-0.5 text-[10px] font-black text-white">
+                        {connectedCityNodes.length}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapViewMode("route")}
+                    className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+                  >
+                    🧭 도시 연결 루트
+                    {connectedCityNodes.length >= 2 && (
                       <span className="rounded-full bg-[#f43f5e] px-1.5 py-0.5 text-[10px] font-black text-white">
-                        {connectedCityNodes.length}/{allAvailableCities.length}
+                        {connectedCityNodes.length}
                       </span>
                     )}
                   </button>
