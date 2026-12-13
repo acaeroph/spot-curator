@@ -165,6 +165,11 @@ export default function MapView({
       if (cancelled || !containerRef.current) return;
 
       maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
+      const workerCount =
+        typeof navigator !== "undefined" && navigator.hardwareConcurrency
+          ? Math.max(2, Math.min(4, Math.floor(navigator.hardwareConcurrency / 2)))
+          : 2;
+      maplibregl.setWorkerCount(workerCount);
 
       // Compute exact target city bounds upfront so MapLibre downloads ONLY the right zoom tiles on frame 1
       const initialCity = focusCityRef.current;
@@ -191,6 +196,7 @@ export default function MapView({
         pitch: 0,
         bearing: 0,
         fadeDuration: 0,
+        maxTileCacheSize: 150,
         pitchWithRotate: false,
         dragRotate: false,
       });

@@ -144,6 +144,8 @@ export default function SpotExplorer({
   const [cityPickerContinent, setCityPickerContinent] = useState<Continent | "전체">("전체");
   const [addCityQuery, setAddCityQuery] = useState<string>("");
   const [showItineraryMenu, setShowItineraryMenu] = useState<boolean>(false);
+  const [visibleSpotCount, setVisibleSpotCount] = useState<number>(30);
+  const loadMoreSpotsRef = useRef<HTMLDivElement | null>(null);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [urlReady, setUrlReady] = useState(false);
@@ -1039,6 +1041,27 @@ export default function SpotExplorer({
     return list;
   }, [countries, countryToCities, spots]);
 
+  // Reset progressive list window whenever filters or city change
+  useEffect(() => {
+    setVisibleSpotCount(30);
+  }, [cityFilter, categoryFilter, priceFilter, personalFilter, activeThemeId, searchQuery]);
+
+  // Auto-load next 30 spot cards as user scrolls near the bottom of the list
+  useEffect(() => {
+    const el = loadMoreSpotsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleSpotCount((prev) => prev + 30);
+        }
+      },
+      { rootMargin: "240px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [sidebarTab, visibleSpotCount, cityFilter]);
+
   const worldMapCities = useMemo(() => {
     const connectedSet = new Set(connectedCityNodes.map((n) => n.city));
     return allAvailableCities.filter(
@@ -1564,7 +1587,8 @@ export default function SpotExplorer({
                     </p>
                   </div>
                 ) : (
-                  listSpots.map((spot) => {
+                  <>
+                  {listSpots.slice(0, visibleSpotCount).map((spot) => {
                     const cat = CATEGORY_META[spot.category];
                     const sub = getSpotSubType(spot);
                     const priceTier = getPriceTier(spot);
@@ -1740,7 +1764,19 @@ export default function SpotExplorer({
                         </div>
                       </article>
                     );
-                  })
+                  })}
+                  {visibleSpotCount < listSpots.length && (
+                    <div ref={loadMoreSpotsRef} className="py-2 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleSpotCount((prev) => prev + 30)}
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+                      >
+                        더 보기 ({listSpots.length - visibleSpotCount}곳 남음)
+                      </button>
+                    </div>
+                  )}
+                  </>
                 )}
               </div>
 
