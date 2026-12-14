@@ -34,6 +34,11 @@ import type { Category, Course, Spot } from "@/types";
 import { CATEGORY_META, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
 import { COUNTRY_MAJOR_CITIES, WORLD_COUNTRY_CAPITALS, type Continent } from "@/lib/worldCapitals";
 import {
+  getCityEnglishName,
+  scoreCountryMatch,
+  searchCitiesFuzzy,
+} from "@/lib/citySearch";
+import {
   buildGoogleMapsRouteUrl,
   estimateDayBudget,
   estimateInterCityTravel,
@@ -117,6 +122,7 @@ export default function SpotExplorer({
   const defaultCity = initialSpots.some((s) => s.city === "런던") ? "런던" : "전체";
   const [cityFilter, setCityFilter] = useState<string>(defaultCity);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
   const [mapBounds, setMapBounds] = useState<LatLngBounds | null>(null);
   const [mapCenter, setMapCenter] = useState<LatLngPoint>(() => {
     const preset = CITY_COORDS[defaultCity];
@@ -1190,20 +1196,36 @@ export default function SpotExplorer({
   }, [allAvailableCities, cityCounts, connectedCityNodes, cityFilter]);
 
   const filteredPickerCountries = useMemo(() => {
-    const q = cityPickerQuery.trim().toLowerCase();
-    return countries.filter((country) => {
-      if (
-        cityPickerContinent !== "전체" &&
-        countryContinentMap[country] !== cityPickerContinent
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      if (country.toLowerCase().includes(q)) return true;
-      const cities = countryToCities[country] ?? [];
-      return cities.some((c) => c.toLowerCase().includes(q));
-    });
-  }, [countries, cityPickerQuery, cityPickerContinent, countryContinentMap, countryToCities]);
+    const q = cityPickerQuery.trim();
+    const base = countries.filter(
+      (country) =>
+        cityPickerContinent === "전체" ||
+        countryContinentMap[country] === cityPickerContinent
+    );
+    if (!q) return base;
+    return base
+      .map((country) => ({ country, score: scoreCountryMatch(q, country) }))
+      .filter((x) => x.score >= 42)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.country);
+  }, [countries, cityPickerQuery, cityPickerContinent, countryContinentMap]);
+
+  const pickerFuzzyCities = useMemo(() => {
+    const q = cityPickerQuery.trim();
+    if (!q) return [];
+    const pool = allAvailableCities.filter(
+      (c) =>
+        cityPickerContinent === "전체" ||
+        countryContinentMap[c.country] === cityPickerContinent
+    );
+    return searchCitiesFuzzy(q, pool, 24);
+  }, [cityPickerQuery, allAvailableCities, cityPickerContinent, countryContinentMap]);
+
+  const mainSearchCitySuggestions = useMemo(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) return [];
+    return searchCitiesFuzzy(q, allAvailableCities, 6);
+  }, [searchQuery, allAvailableCities]);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
@@ -1314,54 +1336,50 @@ export default function SpotExplorer({
                     </div>
 
                     {q ? (
-                      /* Search Mode: Direct flat results across matching countries & cities */
-                      <div className="max-h-72 space-y-2 overflow-y-auto pr-0.5">
-                        {filteredPickerCountries.length === 0 ? (
+                      /* Search Mode: English + Korean + Typo-Tolerant Fuzzy City Results */
+                      <div className="max-h-72 space-y-1 overflow-y-auto pr-0.5">
+                        {pickerFuzzyCities.length === 0 ? (
                           <p className="py-8 text-center text-xs text-slate-400">
                             일치하는 나라 또는 도시가 없습니다.
                           </p>
                         ) : (
-                          filteredPickerCountries.map((country) => {
-                            const flag = COUNTRY_FLAGS[country] ?? "🌍";
-                            const countryMatches = country.toLowerCase().includes(q);
-                            const cities = (countryToCities[country] ?? []).filter(
-                              (c) => countryMatches || c.toLowerCase().includes(q)
-                            );
+                          pickerFuzzyCities.map((item) => {
+                            const isCurrent = item.city === cityFilter;
+                            const count = cityCounts[item.city] || 0;
+                            const flag = COUNTRY_FLAGS[item.country] ?? "🌍";
                             return (
-                              <div key={country}>
-                                <div className="px-1.5 py-0.5 text-[11px] font-bold text-slate-400">
-                                  {flag} {country}
-                                </div>
-                                <div className="grid grid-cols-2 gap-1">
-                                  {cities.map((city) => {
-                                    const isCurrent = city === cityFilter;
-                                    const count = cityCounts[city] || 0;
-                                    return (
-                                      <button
-                                        key={city}
-                                        type="button"
-                                        onClick={() => selectCityFromPicker(city)}
-                                        className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                                          isCurrent
-                                            ? "bg-slate-900 text-white"
-                                            : "bg-slate-50 text-slate-700 hover:bg-slate-100"
-                                        }`}
-                                      >
-                                        <span className="truncate">{city}</span>
-                                        {count > 0 && (
-                                          <span
-                                            className={`ml-1 text-[10px] ${
-                                              isCurrent ? "text-slate-300" : "text-slate-400"
-                                            }`}
-                                          >
-                                            {count}
-                                          </span>
-                                        )}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
+                              <button
+                                key={`${item.country}-${item.city}`}
+                                type="button"
+                                onClick={() => selectCityFromPicker(item.city)}
+                                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-bold transition ${
+                                  isCurrent
+                                    ? "bg-slate-900 text-white"
+                                    : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+                                }`}
+                              >
+                                <span className="flex min-w-0 items-center gap-1.5 truncate">
+                                  <span>{flag}</span>
+                                  <span className="truncate">{item.city}</span>
+                                  {item.englishName && (
+                                    <span
+                                      className={`truncate text-[10px] font-semibold ${
+                                        isCurrent ? "text-slate-300" : "text-slate-400"
+                                      }`}
+                                    >
+                                      {item.englishName}
+                                    </span>
+                                  )}
+                                </span>
+                                <span
+                                  className={`ml-2 shrink-0 text-[10px] font-semibold ${
+                                    isCurrent ? "text-slate-300" : "text-slate-400"
+                                  }`}
+                                >
+                                  {item.country}
+                                  {count > 0 ? ` · ${count}` : ""}
+                                </span>
+                              </button>
                             );
                           })
                         )}
@@ -1458,13 +1476,35 @@ export default function SpotExplorer({
             <input
               type="text"
               value={searchQuery}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => {
+                // Delay blur slightly so clicks on suggestion buttons register cleanly
+                window.setTimeout(() => setIsSearchFocused(false), 160);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && mainSearchCitySuggestions.length > 0) {
+                  const top = mainSearchCitySuggestions[0];
+                  // Jump directly to top fuzzy-matched city on Enter when score is strong
+                  if (top.score >= 55) {
+                    e.preventDefault();
+                    setMapViewMode("city");
+                    setSelectedSpotId(null);
+                    setActiveCourseId(null);
+                    setShowDayOnMap(false);
+                    setCityFilter(top.city);
+                    setSearchQuery("");
+                    setIsSearchFocused(false);
+                  }
+                }
+              }}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
+                setIsSearchFocused(true);
                 if (e.target.value.trim() && sheetSnap === "peek") {
                   setSheetSnap("half");
                 }
               }}
-              placeholder="장소, 동네, 메뉴, #태그 검색..."
+              placeholder="도시(한글/영문), 장소, 동네, 메뉴 검색..."
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-8 text-sm outline-none transition focus:border-slate-900 focus:bg-white"
             />
             {searchQuery && (
@@ -1475,6 +1515,52 @@ export default function SpotExplorer({
               >
                 <X className="h-4 w-4" />
               </button>
+            )}
+
+            {/* Instant English/Korean/Typo-Tolerant City Jump Suggestions */}
+            {isSearchFocused && mainSearchCitySuggestions.length > 0 && (
+              <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                <div className="px-2 py-1 text-[10px] font-bold text-slate-400">
+                  도시로 바로 이동 (Enter)
+                </div>
+                <div className="space-y-0.5">
+                  {mainSearchCitySuggestions.map((item) => {
+                    const flag = COUNTRY_FLAGS[item.country] ?? "🌍";
+                    const count = cityCounts[item.city] || 0;
+                    return (
+                      <button
+                        key={`jump-${item.country}-${item.city}`}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          setMapViewMode("city");
+                          setSelectedSpotId(null);
+                          setActiveCourseId(null);
+                          setShowDayOnMap(false);
+                          setCityFilter(item.city);
+                          setSearchQuery("");
+                          setIsSearchFocused(false);
+                        }}
+                        className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-bold text-slate-800 transition hover:bg-slate-100"
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5 truncate">
+                          <span>{flag}</span>
+                          <span className="truncate">{item.city}</span>
+                          {item.englishName && (
+                            <span className="truncate text-[11px] font-medium text-slate-400">
+                              {item.englishName}
+                            </span>
+                          )}
+                        </span>
+                        <span className="ml-2 shrink-0 text-[11px] font-semibold text-slate-400">
+                          {item.country}
+                          {count > 0 ? ` · ${count}곳` : ""}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -2722,16 +2808,18 @@ export default function SpotExplorer({
                   )}
 
                   {showAddCityPicker && (() => {
-                    const q = addCityQuery.trim().toLowerCase();
-                    const candidates = allAvailableCities.filter((c) => {
-                      if (connectedCityNodes.some((l) => l.city === c.city)) return false;
-                      if (!q) return true;
-                      return (
-                        c.city.toLowerCase().includes(q) ||
-                        c.country.toLowerCase().includes(q)
-                      );
-                    });
-                    const visible = q ? candidates.slice(0, 30) : candidates.slice(0, 18);
+                    const q = addCityQuery.trim();
+                    const unconnected = allAvailableCities.filter(
+                      (c) => !connectedCityNodes.some((l) => l.city === c.city)
+                    );
+                    const visible = q
+                      ? searchCitiesFuzzy(q, unconnected, 24)
+                      : unconnected.slice(0, 18).map((c) => ({
+                          city: c.city,
+                          country: c.country,
+                          englishName: getCityEnglishName(c.city),
+                          score: 100,
+                        }));
                     return (
                       <div className="mt-1.5 space-y-1.5 border-t border-indigo-100 pt-1.5">
                         <div className="flex items-center gap-1.5">
