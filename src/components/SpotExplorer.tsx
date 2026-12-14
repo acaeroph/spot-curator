@@ -83,6 +83,7 @@ import SpotDetailModal, { type NearbySpotItem } from "@/components/SpotDetailMod
 import IngestModal from "@/components/IngestModal";
 import WorldPuzzleMap from "@/components/WorldPuzzleMap";
 import CityChainMap from "@/components/CityChainMap";
+import DayRouteBoard from "@/components/DayRouteBoard";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
@@ -96,7 +97,7 @@ const MapView = dynamic(() => import("@/components/MapView"), {
 type SheetSnap = "peek" | "half" | "full";
 type PersonalFilter = "all" | "favorites" | "visited";
 type SidebarTab = "spots" | "courses" | "itinerary";
-type MapViewMode = "city" | "world" | "route";
+type MapViewMode = "city" | "world" | "route" | "day-route";
 
 interface SpotExplorerProps {
   initialSpots: Spot[];
@@ -153,8 +154,6 @@ export default function SpotExplorer({
   const activeTripIdRef = useRef<string>(activeTripId);
   activeTripIdRef.current = activeTripId;
   const [showTripSwitcher, setShowTripSwitcher] = useState<boolean>(false);
-  const [showNewTripForm, setShowNewTripForm] = useState<boolean>(false);
-  const [newTripName, setNewTripName] = useState<string>("");
   const [renamingTripId, setRenamingTripId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState<string>("");
   const [activeDayId, setActiveDayId] = useState<string>("day-1");
@@ -235,7 +234,7 @@ export default function SpotExplorer({
       setSidebarTab("courses");
     }
     const urlView = params.get("view");
-    if (urlView === "world" || urlView === "route") {
+    if (urlView === "world" || urlView === "route" || urlView === "day-route") {
       setMapViewMode(urlView);
     }
     setUrlReady(true);
@@ -346,8 +345,16 @@ export default function SpotExplorer({
     });
   }
 
-  function handleCreateTrip(rawName: string) {
-    const label = rawName.trim() || `내 여행 ${trips.length + 1}`;
+  function handleCreateTrip(rawName = "") {
+    let label = rawName.trim();
+    if (!label) {
+      const usedNames = new Set(trips.map((t) => t.name));
+      let nextNum = trips.length + 1;
+      while (usedNames.has(`내 여행 ${nextNum}`)) {
+        nextNum += 1;
+      }
+      label = `내 여행 ${nextNum}`;
+    }
     const created = createEmptyTrip(label);
     activeTripIdRef.current = created.id;
     setTrips((prev) => [created, ...prev]);
@@ -359,9 +366,8 @@ export default function SpotExplorer({
     setSelectedSpotId(null);
     setShowDayOnMap(false);
     setShowAddCityPicker(false);
-    setShowNewTripForm(false);
     setShowTripSwitcher(false);
-    setNewTripName("");
+    setRenamingTripId(null);
     showToast(`"${created.name}" 새 여행 일정을 만들었습니다.`);
   }
 
@@ -377,7 +383,6 @@ export default function SpotExplorer({
     setShowDayOnMap(false);
     setShowAddCityPicker(false);
     setShowTripSwitcher(false);
-    setShowNewTripForm(false);
     setRenamingTripId(null);
     showToast(`"${target.name}" 일정으로 전환했습니다.`);
   }
@@ -2361,7 +2366,6 @@ export default function SpotExplorer({
                       type="button"
                       onClick={() => {
                         setShowTripSwitcher((v) => !v);
-                        setShowNewTripForm(false);
                       }}
                       aria-expanded={showTripSwitcher}
                       className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-slate-100/90 px-2.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-slate-200/70"
@@ -2482,10 +2486,7 @@ export default function SpotExplorer({
                           </div>
                           <button
                             type="button"
-                            onClick={() => {
-                              setShowTripSwitcher(false);
-                              setShowNewTripForm(true);
-                            }}
+                            onClick={() => handleCreateTrip("")}
                             className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100/70"
                           >
                             <Plus className="h-3.5 w-3.5" /> 새 여행 일정 만들기
@@ -2497,50 +2498,12 @@ export default function SpotExplorer({
 
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowNewTripForm((v) => !v);
-                      setShowTripSwitcher(false);
-                    }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-slate-800"
+                    onClick={() => handleCreateTrip("")}
+                    className="relative z-50 inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-slate-800"
                   >
                     <Plus className="h-3 w-3" /> 새 여행
                   </button>
                 </div>
-
-                {showNewTripForm && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleCreateTrip(newTripName);
-                    }}
-                    className="mt-2 flex items-center gap-1.5"
-                  >
-                    <input
-                      type="text"
-                      autoFocus
-                      value={newTripName}
-                      onChange={(e) => setNewTripName(e.target.value)}
-                      placeholder={`새 여행 이름 (예: 도쿄 3박 4일)`}
-                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-slate-900 focus:bg-white"
-                    />
-                    <button
-                      type="submit"
-                      className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
-                    >
-                      만들기
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowNewTripForm(false);
-                        setNewTripName("");
-                      }}
-                      className="shrink-0 rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50"
-                    >
-                      취소
-                    </button>
-                  </form>
-                )}
               </div>
 
               {/* Day Pills (Primary Navigation) */}
@@ -2630,6 +2593,23 @@ export default function SpotExplorer({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveCourseId(null);
+                          setMapViewMode((m) => (m === "day-route" ? "city" : "day-route"));
+                          setSheetSnap("peek");
+                        }}
+                        title="하루 여행 동선 보드로 보기"
+                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                          mapViewMode === "day-route"
+                            ? "bg-rose-600 text-white shadow-xs"
+                            : "bg-rose-100 text-rose-800 hover:bg-rose-200"
+                        }`}
+                      >
+                        <Route className="h-3 w-3" /> 하루 동선
+                      </button>
+
                       {activeDaySpots.length >= 3 && (
                         <button
                           type="button"
@@ -3146,6 +3126,18 @@ export default function SpotExplorer({
                     </span>
                   )}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setMapViewMode("day-route")}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+                >
+                  📍 하루 동선
+                  {activeDaySpots.length > 0 && (
+                    <span className="rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+                      {activeDaySpots.length}
+                    </span>
+                  )}
+                </button>
               </div>
             )}
           </div>
@@ -3196,6 +3188,26 @@ export default function SpotExplorer({
                   }
                   cycleCityTransport(city);
                 }}
+                onOpenDayRoute={() => setMapViewMode("day-route")}
+                onOpenWorldMap={() => setMapViewMode("world")}
+                onOpenDetailMap={() => setMapViewMode("city")}
+              />
+            </div>
+          )}
+
+          {mapViewMode === "day-route" && !activeCourse && (
+            <div className="absolute inset-0 z-[420]">
+              <DayRouteBoard
+                tripName={activeTrip?.name ?? "내 여행 1"}
+                days={itinerary}
+                activeDayId={activeDay?.id ?? itinerary[0]?.id ?? "day-1"}
+                allSpotsById={allSpotsById}
+                activeCity={cityFilter}
+                onSelectDay={(dayId) => setActiveDayId(dayId)}
+                onSelectSpot={(spot) => {
+                  setSelectedSpotId(spot.id);
+                }}
+                onOpenCityRoute={() => setMapViewMode("route")}
                 onOpenWorldMap={() => setMapViewMode("world")}
                 onOpenDetailMap={() => setMapViewMode("city")}
               />

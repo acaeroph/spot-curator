@@ -218,6 +218,7 @@ interface CityChainMapProps {
   onSelectCity: (city: string) => void;
   onSelectSpot: (spot: Spot) => void;
   onCycleTransport: (city: string) => void;
+  onOpenDayRoute?: () => void;
   onOpenWorldMap?: () => void;
   onOpenDetailMap?: () => void;
 }
@@ -229,6 +230,7 @@ export default function CityChainMap({
   onSelectCity,
   onSelectSpot,
   onCycleTransport,
+  onOpenDayRoute,
   onOpenWorldMap,
   onOpenDetailMap,
 }: CityChainMapProps) {
@@ -365,6 +367,16 @@ export default function CityChainMap({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {onOpenDayRoute && (
+            <button
+              type="button"
+              onClick={onOpenDayRoute}
+              className="inline-flex items-center gap-1 rounded-full border border-[#6b4e3d]/30 bg-[#fff2f6] px-3 py-1 text-xs font-bold text-[#be123c] transition hover:bg-rose-100"
+            >
+              <Route className="h-3.5 w-3.5" />
+              하루 동선
+            </button>
+          )}
           {onOpenWorldMap && (
             <button
               type="button"
