@@ -872,15 +872,15 @@ export default function MapView({
       displaySpots.forEach((s) => renderSinglePin(s));
     } else {
       const CLUSTER_RADIUS =
-        mapZoom <= 12
-          ? 56
-          : mapZoom <= 14
-            ? 48
-            : mapZoom <= 16
+        mapZoom <= 11
+          ? 34
+          : mapZoom <= 13
+            ? 44
+            : mapZoom <= 15
               ? 40
-              : mapZoom === 17
-                ? 32
-                : 26;
+              : mapZoom <= 17
+                ? 30
+                : 24;
 
       const clusters: { x: number; y: number; spots: Spot[] }[] = [];
 
@@ -908,6 +908,9 @@ export default function MapView({
           clusters.push({ x: pt.x, y: pt.y, spots: [spot] });
         }
       }
+
+      // Sort clusters so larger clusters render on top (higher z-index) and never hide behind small 2-3 spot pills
+      clusters.sort((a, b) => a.spots.length - b.spots.length);
 
       for (const cluster of clusters) {
         if (cluster.spots.length === 1) {
@@ -976,6 +979,7 @@ export default function MapView({
           }
         });
 
+        wrapper.style.zIndex = String(100 + Math.min(cluster.spots.length, 400));
         const marker = new maplibregl.Marker({ element: wrapper, anchor: "center" })
           .setLngLat([avgLng, avgLat])
           .addTo(map);
@@ -1054,6 +1058,7 @@ export default function MapView({
 
     const outline = CITY_OUTLINES[focusCity];
     if (outline && outline.length >= 3) {
+      map.resize();
       map.setMaxBounds(null);
       map.setMinZoom(4);
 
