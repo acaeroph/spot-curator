@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import type { Spot } from "@/types";
 import {
   DEFAULT_ITINERARY,
-  loadTripRoute,
-  loadUnifiedItinerary,
-  saveTripRoute,
+  loadTripsStore,
+  saveTripsStore,
   TRANSPORT_ORDER,
   type DayPlan,
   type TransportMode,
   type TripLeg,
+  type TripsStore,
 } from "@/lib/userState";
 import type { ConnectedCityNode } from "@/components/MapView";
 import CityChainMap from "@/components/CityChainMap";
@@ -22,13 +22,19 @@ interface RoutePageClientProps {
 
 export default function RoutePageClient({ initialSpots }: RoutePageClientProps) {
   const router = useRouter();
+  const [tripsStore, setTripsStore] = useState<TripsStore | null>(null);
   const [itinerary, setItinerary] = useState<DayPlan[]>(DEFAULT_ITINERARY);
   const [tripRoute, setTripRoute] = useState<TripLeg[]>([]);
 
   useEffect(() => {
     const knownCities = Array.from(new Set(initialSpots.map((s) => s.city)));
-    setItinerary(loadUnifiedItinerary(knownCities));
-    setTripRoute(loadTripRoute());
+    const store = loadTripsStore(knownCities);
+    setTripsStore(store);
+    const active = store.trips.find((t) => t.id === store.activeTripId) ?? store.trips[0];
+    if (active) {
+      setItinerary(active.days);
+      setTripRoute(active.tripRoute);
+    }
   }, [initialSpots]);
 
   const allSpotsById = useMemo(() => {
@@ -105,7 +111,16 @@ export default function RoutePageClient({ initialSpots }: RoutePageClientProps) 
         const idx = TRANSPORT_ORDER.indexOf(curr);
         return { ...leg, transportToNext: TRANSPORT_ORDER[(idx + 1) % TRANSPORT_ORDER.length] };
       });
-      saveTripRoute(next);
+      if (tripsStore) {
+        const nextStore: TripsStore = {
+          activeTripId: tripsStore.activeTripId,
+          trips: tripsStore.trips.map((t) =>
+            t.id === tripsStore.activeTripId ? { ...t, tripRoute: next } : t
+          ),
+        };
+        setTripsStore(nextStore);
+        saveTripsStore(nextStore);
+      }
       return next;
     });
   };

@@ -18,12 +18,14 @@ import {
   MoreHorizontal,
   Navigation,
   NotebookPen,
+  Pencil,
   Plus,
   Route,
   Search,
   Share2,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   Wand2,
   X,
 } from "lucide-react";
@@ -50,16 +52,15 @@ import {
   type PriceTier,
 } from "@/lib/geo";
 import {
+  createEmptyTrip,
   DEFAULT_ITINERARY,
   loadFavorites,
   loadNotes,
-  loadTripRoute,
-  loadUnifiedItinerary,
+  loadTripsStore,
   loadVisited,
   saveFavorites,
   saveNotes,
-  saveTripRoute,
-  saveUnifiedItinerary,
+  saveTripsStore,
   saveVisited,
   TIME_SLOT_META,
   TIME_SLOT_ORDER,
@@ -69,6 +70,7 @@ import {
   type TimeSlot,
   type TransportMode,
   type TripLeg,
+  type TripPlan,
 } from "@/lib/userState";
 import type { ConnectedCityNode } from "@/components/MapView";
 import SpotDetailModal, { type NearbySpotItem } from "@/components/SpotDetailModal";
@@ -126,16 +128,29 @@ export default function SpotExplorer({
   const [isLocating, setIsLocating] = useState(false);
   const [locateRequestKey, setLocateRequestKey] = useState(0);
 
-  // Client-persisted personal state (favorites, visited, 1-line notes, multi-day itinerary)
+  // Client-persisted personal state (favorites, visited, 1-line notes, multi-trip itineraries)
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [visitedIds, setVisitedIds] = useState<string[]>([]);
   const [notesById, setNotesById] = useState<Record<string, string>>({});
-  const [itinerary, setItinerary] = useState<DayPlan[]>(DEFAULT_ITINERARY);
+  const [trips, setTrips] = useState<TripPlan[]>([
+    {
+      id: "trip-default",
+      name: "내 여행 1",
+      days: DEFAULT_ITINERARY,
+      tripRoute: [],
+      createdAt: "",
+    },
+  ]);
+  const [activeTripId, setActiveTripId] = useState<string>("trip-default");
+  const [showTripSwitcher, setShowTripSwitcher] = useState<boolean>(false);
+  const [showNewTripForm, setShowNewTripForm] = useState<boolean>(false);
+  const [newTripName, setNewTripName] = useState<string>("");
+  const [renamingTripId, setRenamingTripId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState<string>("");
   const [activeDayId, setActiveDayId] = useState<string>("day-1");
   const [showDayOnMap, setShowDayOnMap] = useState<boolean>(false);
   const [autoConnectDay, setAutoConnectDay] = useState<boolean>(true);
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("city");
-  const [tripRoute, setTripRoute] = useState<TripLeg[]>([]);
   const [showAddCityPicker, setShowAddCityPicker] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [showDetailFilters, setShowDetailFilters] = useState<boolean>(false);
@@ -171,7 +186,6 @@ export default function SpotExplorer({
     setFavoriteIds(loadFavorites());
     setVisitedIds(loadVisited());
     setNotesById(loadNotes());
-    setTripRoute(loadTripRoute());
 
     const urlCity = params.get("city");
     const resolvedCity =
@@ -180,9 +194,11 @@ export default function SpotExplorer({
         : defaultCity;
     setCityFilter(resolvedCity);
     const knownCities = Array.from(new Set(initialSpots.map((s) => s.city)));
-    const savedDays = loadUnifiedItinerary(knownCities);
-    setItinerary(savedDays);
-    if (savedDays[0]) setActiveDayId(savedDays[0].id);
+    const store = loadTripsStore(knownCities);
+    setTrips(store.trips);
+    setActiveTripId(store.activeTripId);
+    const activeT = store.trips.find((t) => t.id === store.activeTripId) ?? store.trips[0];
+    if (activeT?.days[0]) setActiveDayId(activeT.days[0].id);
     const urlCat = params.get("cat");
     if (urlCat === "beauty" || urlCat === "food" || urlCat === "travel") {
       setCategoryFilter(urlCat);
@@ -266,6 +282,14 @@ export default function SpotExplorer({
     return map;
   }, [spots]);
 
+  const activeTrip = useMemo(
+    () => trips.find((t) => t.id === activeTripId) ?? trips[0],
+    [trips, activeTripId]
+  );
+
+  const itinerary = activeTrip?.days ?? DEFAULT_ITINERARY;
+  const tripRoute = activeTrip?.tripRoute ?? [];
+
   const activeDay = useMemo(
     () => itinerary.find((d) => d.id === activeDayId) ?? itinerary[0],
     [itinerary, activeDayId]
@@ -277,31 +301,101 @@ export default function SpotExplorer({
   );
 
   function updateItinerary(updater: (prev: DayPlan[]) => DayPlan[]) {
-    setItinerary((prev) => {
-      const next = updater(prev);
-      saveUnifiedItinerary(next);
-      return next;
+    setTrips((prevTrips) => {
+      const targetId = prevTrips.some((t) => t.id === activeTripId)
+        ? activeTripId
+        : prevTrips[0]?.id;
+      const nextTrips = prevTrips.map((t) =>
+        t.id === targetId ? { ...t, days: updater(t.days) } : t
+      );
+      if (targetId) {
+        saveTripsStore({ activeTripId: targetId, trips: nextTrips });
+      }
+      return nextTrips;
     });
   }
 
   function updateTripRoute(updater: (prev: TripLeg[]) => TripLeg[]) {
-    setTripRoute((prev) => {
-      const next = updater(prev);
-      saveTripRoute(next);
-      return next;
+    setTrips((prevTrips) => {
+      const targetId = prevTrips.some((t) => t.id === activeTripId)
+        ? activeTripId
+        : prevTrips[0]?.id;
+      const nextTrips = prevTrips.map((t) =>
+        t.id === targetId ? { ...t, tripRoute: updater(t.tripRoute) } : t
+      );
+      if (targetId) {
+        saveTripsStore({ activeTripId: targetId, trips: nextTrips });
+      }
+      return nextTrips;
     });
   }
 
+  function handleCreateTrip(rawName: string) {
+    const label = rawName.trim() || `내 여행 ${trips.length + 1}`;
+    const created = createEmptyTrip(label);
+    const nextTrips = [created, ...trips];
+    setTrips(nextTrips);
+    setActiveTripId(created.id);
+    setActiveDayId(created.days[0].id);
+    setShowDayOnMap(false);
+    setShowNewTripForm(false);
+    setShowTripSwitcher(false);
+    setNewTripName("");
+    saveTripsStore({ activeTripId: created.id, trips: nextTrips });
+    showToast(`"${created.name}" 새 일정을 만들었습니다.`);
+  }
+
+  function handleSwitchTrip(tripId: string) {
+    const target = trips.find((t) => t.id === tripId);
+    if (!target) return;
+    setActiveTripId(target.id);
+    setActiveDayId(target.days[0]?.id ?? "day-1");
+    setShowDayOnMap(false);
+    setShowTripSwitcher(false);
+    setShowNewTripForm(false);
+    setRenamingTripId(null);
+    saveTripsStore({ activeTripId: target.id, trips });
+  }
+
+  function handleRenameTrip(tripId: string, rawName: string) {
+    const trimmed = rawName.trim();
+    if (!trimmed) {
+      setRenamingTripId(null);
+      return;
+    }
+    const nextTrips = trips.map((t) => (t.id === tripId ? { ...t, name: trimmed } : t));
+    setTrips(nextTrips);
+    setRenamingTripId(null);
+    saveTripsStore({ activeTripId, trips: nextTrips });
+    showToast(`일정 이름을 "${trimmed}"(으)로 변경했습니다.`);
+  }
+
+  function handleDeleteTrip(tripId: string) {
+    if (trips.length <= 1) return;
+    const target = trips.find((t) => t.id === tripId);
+    const nextTrips = trips.filter((t) => t.id !== tripId);
+    const nextActiveId = activeTripId === tripId ? nextTrips[0].id : activeTripId;
+    const nextActive = nextTrips.find((t) => t.id === nextActiveId) ?? nextTrips[0];
+    setTrips(nextTrips);
+    setActiveTripId(nextActive.id);
+    setActiveDayId(nextActive.days[0]?.id ?? "day-1");
+    setShowDayOnMap(false);
+    saveTripsStore({ activeTripId: nextActive.id, trips: nextTrips });
+    if (target) {
+      showToast(`"${target.name}" 일정을 삭제했습니다.`);
+    }
+  }
+
   function addCityToTripRoute(city: string, country: string, silent = false) {
-    setTripRoute((prev) => {
+    let added = false;
+    updateTripRoute((prev) => {
       if (prev.some((l) => l.city === city)) return prev;
-      const next: TripLeg[] = [...prev, { city, country }];
-      saveTripRoute(next);
-      if (!silent) {
-        showToast(`${city}을(를) 여행 루트에 연결했습니다.`);
-      }
-      return next;
+      added = true;
+      return [...prev, { city, country }];
     });
+    if (added && !silent) {
+      showToast(`${city}을(를) 여행 루트에 연결했습니다.`);
+    }
   }
 
   function removeCityFromTripRoute(city: string) {
@@ -1994,8 +2088,200 @@ export default function SpotExplorer({
               )}
             </div>
           ) : (
-            /* Multi-Day Itinerary Planner Tab (streamlined Day tabs + 1-line summary + overflow menu) */
+            /* Multi-Day Itinerary Planner Tab (multi-trip switcher + Day tabs + 1-line summary + overflow menu) */
             <div className="flex flex-1 flex-col overflow-hidden">
+              {/* Trip Selector & "+ 새 여행" Bar */}
+              <div className="relative shrink-0 border-b border-slate-100 bg-white px-3 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="relative min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowTripSwitcher((v) => !v);
+                        setShowNewTripForm(false);
+                      }}
+                      aria-expanded={showTripSwitcher}
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-slate-100/90 px-2.5 py-1.5 text-xs font-extrabold text-slate-800 transition hover:bg-slate-200/70"
+                    >
+                      <span className="truncate">✈️ {activeTrip?.name ?? "내 여행 1"}</span>
+                      <span className="shrink-0 text-[10px] font-bold text-slate-400">
+                        ({trips.length})
+                      </span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${
+                          showTripSwitcher ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {showTripSwitcher && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => {
+                            setShowTripSwitcher(false);
+                            setRenamingTripId(null);
+                          }}
+                        />
+                        <div className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                          <div className="mb-1.5 flex items-center justify-between px-1.5">
+                            <span className="text-[11px] font-bold text-slate-400">
+                              저장된 여행 일정 ({trips.length})
+                            </span>
+                          </div>
+                          <div className="max-h-64 space-y-1 overflow-y-auto">
+                            {trips.map((trip) => {
+                              const isCurrent = trip.id === activeTrip?.id;
+                              const spotTotal = trip.days.reduce(
+                                (sum, d) => sum + d.spotIds.length,
+                                0
+                              );
+                              const isRenaming = renamingTripId === trip.id;
+
+                              return (
+                                <div
+                                  key={trip.id}
+                                  className={`flex items-center gap-1 rounded-xl px-2 py-1.5 transition ${
+                                    isCurrent
+                                      ? "bg-indigo-50 ring-1 ring-indigo-200"
+                                      : "hover:bg-slate-50"
+                                  }`}
+                                >
+                                  {isRenaming ? (
+                                    <form
+                                      onSubmit={(e) => {
+                                        e.preventDefault();
+                                        handleRenameTrip(trip.id, renameDraft);
+                                      }}
+                                      className="flex flex-1 items-center gap-1"
+                                    >
+                                      <input
+                                        type="text"
+                                        autoFocus
+                                        value={renameDraft}
+                                        onChange={(e) => setRenameDraft(e.target.value)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === "Escape") setRenamingTripId(null);
+                                        }}
+                                        className="min-w-0 flex-1 rounded-md border border-indigo-300 bg-white px-2 py-0.5 text-xs font-bold text-slate-800 outline-none"
+                                      />
+                                      <button
+                                        type="submit"
+                                        className="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white"
+                                      >
+                                        저장
+                                      </button>
+                                    </form>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSwitchTrip(trip.id)}
+                                        className="min-w-0 flex-1 text-left"
+                                      >
+                                        <p
+                                          className={`truncate text-xs font-bold ${
+                                            isCurrent ? "text-indigo-900" : "text-slate-800"
+                                          }`}
+                                        >
+                                          {trip.name}
+                                        </p>
+                                        <p className="text-[10px] font-medium text-slate-400">
+                                          {trip.days.length}일 · 스팟 {spotTotal}곳
+                                        </p>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setRenamingTripId(trip.id);
+                                          setRenameDraft(trip.name);
+                                        }}
+                                        aria-label="일정 이름 변경"
+                                        title="이름 변경"
+                                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-white hover:text-slate-700"
+                                      >
+                                        <Pencil className="h-3 w-3" />
+                                      </button>
+                                      {trips.length > 1 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteTrip(trip.id)}
+                                          aria-label="일정 삭제"
+                                          title="일정 삭제"
+                                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                        >
+                                          <Trash2 className="h-3 w-3" />
+                                        </button>
+                                      )}
+                                    </>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowTripSwitcher(false);
+                              setShowNewTripForm(true);
+                            }}
+                            className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100/70"
+                          >
+                            <Plus className="h-3.5 w-3.5" /> 새 여행 일정 만들기
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNewTripForm((v) => !v);
+                      setShowTripSwitcher(false);
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-slate-800"
+                  >
+                    <Plus className="h-3 w-3" /> 새 여행
+                  </button>
+                </div>
+
+                {showNewTripForm && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleCreateTrip(newTripName);
+                    }}
+                    className="mt-2 flex items-center gap-1.5"
+                  >
+                    <input
+                      type="text"
+                      autoFocus
+                      value={newTripName}
+                      onChange={(e) => setNewTripName(e.target.value)}
+                      placeholder={`새 여행 이름 (예: 도쿄 3박 4일)`}
+                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-slate-900 focus:bg-white"
+                    />
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+                    >
+                      만들기
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowNewTripForm(false);
+                        setNewTripName("");
+                      }}
+                      className="shrink-0 rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-50"
+                    >
+                      취소
+                    </button>
+                  </form>
+                )}
+              </div>
+
               {/* Day Pills (Primary Navigation) */}
               <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2.5">
                 {itinerary.map((day) => {

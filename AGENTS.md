@@ -135,6 +135,17 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-14] Gemini (Antigravity) — 멀티 여행 일정(`+ 새 여행 만들기` · 전환 · 이름 변경 · 삭제) 기능 구현
+- **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** · **전 세계 197개국 및 수도**
+- **변경 내역**:
+  1. **멀티 여행 일정 저장소 (`src/lib/userState.ts`)**:
+     - `TripPlan` / `TripsStore`(`pinnote:trips:v1`)와 `loadTripsStore` / `saveTripsStore` / `createEmptyTrip`을 추가해 여행별로 Day 일정과 연결 도시 루트를 독립 저장. 기존 `pinnote:itinerary:v3` 및 `pinnote:trip-route:v1`은 최초 로드 시 자동 마이그레이션 및 양방향 동기화.
+  2. **`내 일정` 상단 여행 선택기 & `+ 새 여행` UI (`src/components/SpotExplorer.tsx`, `src/components/RoutePageClient.tsx`)**:
+     - `내 일정` 탭 최상단에 `✈️ 내 여행 1 ▾` 드롭다운(일정 전환 · 인라인 이름 변경 · 삭제)과 `+ 새 여행` 즉시 생성 폼을 추가. 여행 전환 시 지도·세계지도·`/route` 도시 연결 루트가 모두 활성 여행 기준으로 즉시 연동.
+- **다음 할 일 (TODO)**:
+  - 런던 주요 구역 빠른 필터 & 예약 필수 배지 보강
+  - Vercel 무료 배포 & PWA (모바일 홈 화면 설치)
+
 ### [2026-12-14] Gemini (Antigravity) — 초기 지도 로딩·도시 전환 속도 대폭 개선 (점진적 목록 렌더링 & 멀티 워커)
 - **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** · **전 세계 197개국 및 수도**
 - **변경 내역**:

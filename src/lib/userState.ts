@@ -5,6 +5,7 @@ const ITINERARY_LEGACY_KEY = "pinnote:itinerary:v1";
 const ITINERARY_CITY_PREFIX = "pinnote:itinerary:v2:";
 const ITINERARY_UNIFIED_KEY = "pinnote:itinerary:v3";
 const TRIP_ROUTE_KEY = "pinnote:trip-route:v1";
+const TRIPS_STORE_KEY = "pinnote:trips:v1";
 
 export type TransportMode = "train" | "flight" | "ferry" | "car";
 
@@ -237,4 +238,91 @@ export function loadTripRoute(): TripLeg[] {
 
 export function saveTripRoute(legs: TripLeg[]): void {
   safeWriteJson(TRIP_ROUTE_KEY, legs);
+}
+
+export interface TripPlan {
+  id: string;
+  name: string;
+  days: DayPlan[];
+  tripRoute: TripLeg[];
+  createdAt: string;
+}
+
+export interface TripsStore {
+  activeTripId: string;
+  trips: TripPlan[];
+}
+
+export function createEmptyTrip(name: string): TripPlan {
+  return {
+    id: `trip-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: name.trim() || "새 여행",
+    days: [
+      { id: "day-1", label: "Day 1", spotIds: [] },
+      { id: "day-2", label: "Day 2", spotIds: [] },
+      { id: "day-3", label: "Day 3", spotIds: [] },
+    ],
+    tripRoute: [],
+    createdAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Multi-trip itinerary store (v1). Each trip keeps its own Days & connected cities.
+ * Seamlessly migrates any existing v3 unified itinerary + tripRoute on first load.
+ */
+export function loadTripsStore(knownCities: string[] = []): TripsStore {
+  const raw = safeReadJson<unknown>(TRIPS_STORE_KEY, null);
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const candidate = raw as Partial<TripsStore>;
+    if (Array.isArray(candidate.trips) && candidate.trips.length > 0) {
+      const validTrips = candidate.trips
+        .filter(
+          (t): t is TripPlan =>
+            typeof t === "object" &&
+            t !== null &&
+            typeof t.id === "string" &&
+            typeof t.name === "string" &&
+            Array.isArray(t.days)
+        )
+        .map((t) => ({
+          ...t,
+          days: parseDayPlans(t.days) ?? DEFAULT_ITINERARY.map((d) => ({ ...d, spotIds: [] })),
+          tripRoute: Array.isArray(t.tripRoute) ? t.tripRoute : [],
+          createdAt: typeof t.createdAt === "string" ? t.createdAt : new Date().toISOString(),
+        }));
+      if (validTrips.length > 0) {
+        const activeId = validTrips.some((t) => t.id === candidate.activeTripId)
+          ? (candidate.activeTripId as string)
+          : validTrips[0].id;
+        return { activeTripId: activeId, trips: validTrips };
+      }
+    }
+  }
+
+  // First-time migration from existing unified itinerary + tripRoute
+  const existingDays = loadUnifiedItinerary(knownCities);
+  const existingRoute = loadTripRoute();
+  const initialTrip: TripPlan = {
+    id: "trip-default",
+    name: "내 여행 1",
+    days: existingDays,
+    tripRoute: existingRoute,
+    createdAt: new Date().toISOString(),
+  };
+  const store: TripsStore = {
+    activeTripId: initialTrip.id,
+    trips: [initialTrip],
+  };
+  saveTripsStore(store);
+  return store;
+}
+
+export function saveTripsStore(store: TripsStore): void {
+  safeWriteJson(TRIPS_STORE_KEY, store);
+  const active = store.trips.find((t) => t.id === store.activeTripId) ?? store.trips[0];
+  if (active) {
+    saveUnifiedItinerary(active.days);
+    saveTripRoute(active.tripRoute);
+  }
 }
