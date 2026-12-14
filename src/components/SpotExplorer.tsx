@@ -142,6 +142,9 @@ export default function SpotExplorer({
     },
   ]);
   const [activeTripId, setActiveTripId] = useState<string>("trip-default");
+  const [tripsHydrated, setTripsHydrated] = useState<boolean>(false);
+  const activeTripIdRef = useRef<string>(activeTripId);
+  activeTripIdRef.current = activeTripId;
   const [showTripSwitcher, setShowTripSwitcher] = useState<boolean>(false);
   const [showNewTripForm, setShowNewTripForm] = useState<boolean>(false);
   const [newTripName, setNewTripName] = useState<string>("");
@@ -197,8 +200,10 @@ export default function SpotExplorer({
     const store = loadTripsStore(knownCities);
     setTrips(store.trips);
     setActiveTripId(store.activeTripId);
+    activeTripIdRef.current = store.activeTripId;
     const activeT = store.trips.find((t) => t.id === store.activeTripId) ?? store.trips[0];
     if (activeT?.days[0]) setActiveDayId(activeT.days[0].id);
+    setTripsHydrated(true);
     const urlCat = params.get("cat");
     if (urlCat === "beauty" || urlCat === "food" || urlCat === "travel") {
       setCategoryFilter(urlCat);
@@ -300,61 +305,73 @@ export default function SpotExplorer({
     [itinerary]
   );
 
+  // Single authoritative persistence effect for multi-trip store (avoids StrictMode updater side effects)
+  useEffect(() => {
+    if (!tripsHydrated || trips.length === 0) return;
+    const validActiveId = trips.some((t) => t.id === activeTripId)
+      ? activeTripId
+      : trips[0].id;
+    saveTripsStore({ activeTripId: validActiveId, trips });
+  }, [trips, activeTripId, tripsHydrated]);
+
   function updateItinerary(updater: (prev: DayPlan[]) => DayPlan[]) {
+    const targetId = activeTripIdRef.current;
     setTrips((prevTrips) => {
-      const targetId = prevTrips.some((t) => t.id === activeTripId)
-        ? activeTripId
+      const resolvedId = prevTrips.some((t) => t.id === targetId)
+        ? targetId
         : prevTrips[0]?.id;
-      const nextTrips = prevTrips.map((t) =>
-        t.id === targetId ? { ...t, days: updater(t.days) } : t
+      return prevTrips.map((t) =>
+        t.id === resolvedId ? { ...t, days: updater(t.days) } : t
       );
-      if (targetId) {
-        saveTripsStore({ activeTripId: targetId, trips: nextTrips });
-      }
-      return nextTrips;
     });
   }
 
   function updateTripRoute(updater: (prev: TripLeg[]) => TripLeg[]) {
+    const targetId = activeTripIdRef.current;
     setTrips((prevTrips) => {
-      const targetId = prevTrips.some((t) => t.id === activeTripId)
-        ? activeTripId
+      const resolvedId = prevTrips.some((t) => t.id === targetId)
+        ? targetId
         : prevTrips[0]?.id;
-      const nextTrips = prevTrips.map((t) =>
-        t.id === targetId ? { ...t, tripRoute: updater(t.tripRoute) } : t
+      return prevTrips.map((t) =>
+        t.id === resolvedId ? { ...t, tripRoute: updater(t.tripRoute) } : t
       );
-      if (targetId) {
-        saveTripsStore({ activeTripId: targetId, trips: nextTrips });
-      }
-      return nextTrips;
     });
   }
 
   function handleCreateTrip(rawName: string) {
     const label = rawName.trim() || `내 여행 ${trips.length + 1}`;
     const created = createEmptyTrip(label);
-    const nextTrips = [created, ...trips];
-    setTrips(nextTrips);
+    activeTripIdRef.current = created.id;
+    setTrips((prev) => [created, ...prev]);
     setActiveTripId(created.id);
     setActiveDayId(created.days[0].id);
+    // Clear any active course/selection from previous trip so the new trip starts 100% clean
+    setActiveCourseId(null);
+    setDraftCourseSpotIds([]);
+    setSelectedSpotId(null);
     setShowDayOnMap(false);
+    setShowAddCityPicker(false);
     setShowNewTripForm(false);
     setShowTripSwitcher(false);
     setNewTripName("");
-    saveTripsStore({ activeTripId: created.id, trips: nextTrips });
-    showToast(`"${created.name}" 새 일정을 만들었습니다.`);
+    showToast(`"${created.name}" 새 여행 일정을 만들었습니다.`);
   }
 
   function handleSwitchTrip(tripId: string) {
     const target = trips.find((t) => t.id === tripId);
     if (!target) return;
+    activeTripIdRef.current = target.id;
     setActiveTripId(target.id);
     setActiveDayId(target.days[0]?.id ?? "day-1");
+    setActiveCourseId(null);
+    setDraftCourseSpotIds([]);
+    setSelectedSpotId(null);
     setShowDayOnMap(false);
+    setShowAddCityPicker(false);
     setShowTripSwitcher(false);
     setShowNewTripForm(false);
     setRenamingTripId(null);
-    saveTripsStore({ activeTripId: target.id, trips });
+    showToast(`"${target.name}" 일정으로 전환했습니다.`);
   }
 
   function handleRenameTrip(tripId: string, rawName: string) {
@@ -363,10 +380,8 @@ export default function SpotExplorer({
       setRenamingTripId(null);
       return;
     }
-    const nextTrips = trips.map((t) => (t.id === tripId ? { ...t, name: trimmed } : t));
-    setTrips(nextTrips);
+    setTrips((prev) => prev.map((t) => (t.id === tripId ? { ...t, name: trimmed } : t)));
     setRenamingTripId(null);
-    saveTripsStore({ activeTripId, trips: nextTrips });
     showToast(`일정 이름을 "${trimmed}"(으)로 변경했습니다.`);
   }
 
@@ -376,11 +391,14 @@ export default function SpotExplorer({
     const nextTrips = trips.filter((t) => t.id !== tripId);
     const nextActiveId = activeTripId === tripId ? nextTrips[0].id : activeTripId;
     const nextActive = nextTrips.find((t) => t.id === nextActiveId) ?? nextTrips[0];
+    activeTripIdRef.current = nextActive.id;
     setTrips(nextTrips);
     setActiveTripId(nextActive.id);
     setActiveDayId(nextActive.days[0]?.id ?? "day-1");
+    setActiveCourseId(null);
+    setDraftCourseSpotIds([]);
+    setSelectedSpotId(null);
     setShowDayOnMap(false);
-    saveTripsStore({ activeTripId: nextActive.id, trips: nextTrips });
     if (target) {
       showToast(`"${target.name}" 일정을 삭제했습니다.`);
     }
@@ -2050,6 +2068,40 @@ export default function SpotExplorer({
                           <Navigation className="h-3 w-3" /> 구글 지도 길찾기
                         </a>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!activeDay) return;
+                          const idsToAdd = courseSpots
+                            .map((sp) => sp.id)
+                            .filter((id) => !activeDay.spotIds.includes(id));
+                          if (idsToAdd.length === 0) {
+                            showToast(`이미 "${activeTrip?.name}" ${activeDay.label}에 모두 담겨 있습니다.`);
+                            return;
+                          }
+                          updateItinerary((prev) =>
+                            prev.map((d) =>
+                              d.id === activeDay.id
+                                ? { ...d, spotIds: [...d.spotIds, ...idsToAdd] }
+                                : d
+                            )
+                          );
+                          const firstSp = courseSpots[0];
+                          if (firstSp) {
+                            addCityToTripRoute(firstSp.city, firstSp.country || activeCountry, true);
+                          }
+                          showToast(
+                            `"${activeTrip?.name}" ${activeDay.label}에 ${idsToAdd.length}곳을 담았습니다.`
+                          );
+                        }}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                          isActive
+                            ? "bg-indigo-500 text-white hover:bg-indigo-400"
+                            : "bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                        }`}
+                      >
+                        <Plus className="h-3 w-3" /> {activeTrip?.name ?? "내 여행"} · {activeDay?.label ?? "Day 1"}에 담기
+                      </button>
                       <button
                         type="button"
                         onClick={() =>

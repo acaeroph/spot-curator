@@ -135,6 +135,18 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-14] Gemini (Antigravity) — 멀티 여행 일정 간 코스·일정 완전 분리 및 저장 안정화
+- **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** · **전 세계 197개국 및 수도**
+- **변경 내역**:
+  1. **여행별 고유 Day ID 및 단일 `useEffect` 영속화 (`src/lib/userState.ts`, `src/components/SpotExplorer.tsx`)**:
+     - `createEmptyTrip`이 새 여행마다 고유 `day-1-<uid>` ID와 빈 `Day 1`을 생성하도록 변경하고, React state 업데이터 내부 부수효과 대신 `activeTripIdRef` + 단일 `useEffect([trips, activeTripId, tripsHydrated])`로 `saveTripsStore`를 호출해 React StrictMode/클로저 지연으로 인한 이전 여행 덮어쓰기·중복 가능성 차단.
+  2. **여행 생성·전환 시 이전 코스/선택 상태 초기화 + 코스 카드 `현재 여행 · Day에 담기` (`src/components/SpotExplorer.tsx`, `src/components/RoutePageClient.tsx`)**:
+     - 새 여행 생성·전환 시 `activeCourseId`, `draftCourseSpotIds`, `showDayOnMap`, `selectedSpotId`를 즉시 초기화해 이전 여행의 코스가 겹치지 않도록 수정.
+     - `코스` 탭 각 카드에 현재 활성 여행·Day로 바로 담는 `+ <여행명> · Day N에 담기` 버튼 추가, `/route` 페이지도 `storage`/`focus` 이벤트로 활성 여행과 실시간 동기화.
+- **다음 할 일 (TODO)**:
+  - 런던 주요 구역 빠른 필터 & 예약 필수 배지 보강
+  - Vercel 무료 배포 & PWA (모바일 홈 화면 설치)
+
 ### [2026-12-14] Gemini (Antigravity) — 멀티 여행 일정(`+ 새 여행 만들기` · 전환 · 이름 변경 · 삭제) 기능 구현
 - **현재 데이터**: 총 **707개 스팟** / **12개 추천 코스** · **전 세계 197개국 및 수도**
 - **변경 내역**:

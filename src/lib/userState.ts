@@ -254,14 +254,11 @@ export interface TripsStore {
 }
 
 export function createEmptyTrip(name: string): TripPlan {
+  const uid = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   return {
-    id: `trip-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id: `trip-${uid}`,
     name: name.trim() || "새 여행",
-    days: [
-      { id: "day-1", label: "Day 1", spotIds: [] },
-      { id: "day-2", label: "Day 2", spotIds: [] },
-      { id: "day-3", label: "Day 3", spotIds: [] },
-    ],
+    days: [{ id: `day-1-${uid}`, label: "Day 1", spotIds: [], timeSlots: {} }],
     tripRoute: [],
     createdAt: new Date().toISOString(),
   };

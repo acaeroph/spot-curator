@@ -28,13 +28,22 @@ export default function RoutePageClient({ initialSpots }: RoutePageClientProps) 
 
   useEffect(() => {
     const knownCities = Array.from(new Set(initialSpots.map((s) => s.city)));
-    const store = loadTripsStore(knownCities);
-    setTripsStore(store);
-    const active = store.trips.find((t) => t.id === store.activeTripId) ?? store.trips[0];
-    if (active) {
-      setItinerary(active.days);
-      setTripRoute(active.tripRoute);
-    }
+    const syncFromStorage = () => {
+      const store = loadTripsStore(knownCities);
+      setTripsStore(store);
+      const active = store.trips.find((t) => t.id === store.activeTripId) ?? store.trips[0];
+      if (active) {
+        setItinerary(active.days);
+        setTripRoute(active.tripRoute);
+      }
+    };
+    syncFromStorage();
+    window.addEventListener("storage", syncFromStorage);
+    window.addEventListener("focus", syncFromStorage);
+    return () => {
+      window.removeEventListener("storage", syncFromStorage);
+      window.removeEventListener("focus", syncFromStorage);
+    };
   }, [initialSpots]);
 
   const allSpotsById = useMemo(() => {
