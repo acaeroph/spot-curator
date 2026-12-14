@@ -1517,9 +1517,7 @@ export default function SpotExplorer({
                 <MapPin className="h-3.5 w-3.5 text-rose-500" />
                 {sidebarTab === "spots"
                   ? `스팟 ${listSpots.length}개`
-                  : sidebarTab === "courses"
-                    ? `${cityFilter} 코스 ${cityCourses.length}개`
-                    : `내 일정 ${totalItinerarySpots}곳`}
+                  : `내 일정 ${totalItinerarySpots}곳`}
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                 {sheetSnap === "full" ? (
@@ -1535,8 +1533,8 @@ export default function SpotExplorer({
             </div>
           </div>
 
-          {/* Mode Tabs (3 tabs: Spots / Courses / Multi-Day Itinerary) */}
-          <div className="grid shrink-0 grid-cols-3 gap-1.5 border-b border-slate-100 p-3">
+          {/* Mode Tabs (2 clean tabs: Spots / Multi-Day Itinerary) */}
+          <div className="grid shrink-0 grid-cols-2 gap-1.5 border-b border-slate-100 p-3">
             <button
               type="button"
               onClick={() => {
@@ -1552,21 +1550,6 @@ export default function SpotExplorer({
             >
               <MapPin className="h-3.5 w-3.5" />
               스팟 ({listSpots.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSidebarTab("courses");
-                setShowDayOnMap(false);
-              }}
-              className={`inline-flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-bold transition ${
-                sidebarTab === "courses"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-              }`}
-            >
-              <Route className="h-3.5 w-3.5" />
-              코스 ({cityCourses.length})
             </button>
             <button
               type="button"
