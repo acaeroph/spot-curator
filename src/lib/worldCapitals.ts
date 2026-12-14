@@ -244,7 +244,7 @@ export interface CountryMajorCity {
  * Additional medium-to-large regional cities beyond national capitals.
  */
 export const COUNTRY_MAJOR_CITIES: CountryMajorCity[] = [
-  // ── 영국 (United Kingdom) 중대형 주요 도시 20곳 (런던·에든버러 외) ──
+  // ── 영국 (United Kingdom) 주요 도시 48곳 (런던·에든버러 포함 총 50곳) ──
   { country: "영국", city: "맨체스터", lat: 53.4808, lng: -2.2426, zoom: 12 },
   { country: "영국", city: "버밍엄", lat: 52.4862, lng: -1.8904, zoom: 12 },
   { country: "영국", city: "리버풀", lat: 53.4084, lng: -2.9916, zoom: 12 },
@@ -265,6 +265,34 @@ export const COUNTRY_MAJOR_CITIES: CountryMajorCity[] = [
   { country: "영국", city: "사우샘프턴", lat: 50.9097, lng: -1.4044, zoom: 12 },
   { country: "영국", city: "애버딘", lat: 57.1497, lng: -2.0943, zoom: 12 },
   { country: "영국", city: "인버네스", lat: 57.4778, lng: -4.2247, zoom: 12 },
+  { country: "영국", city: "포츠머스", lat: 50.8198, lng: -1.088, zoom: 12 },
+  { country: "영국", city: "플리머스", lat: 50.3755, lng: -4.1427, zoom: 12 },
+  { country: "영국", city: "본머스", lat: 50.7192, lng: -1.8808, zoom: 12 },
+  { country: "영국", city: "엑서터", lat: 50.7184, lng: -3.5339, zoom: 13 },
+  { country: "영국", city: "레딩", lat: 51.4543, lng: -0.9781, zoom: 12 },
+  { country: "영국", city: "캔터베리", lat: 51.2802, lng: 1.0789, zoom: 13 },
+  { country: "영국", city: "윈체스터", lat: 51.0632, lng: -1.308, zoom: 13 },
+  { country: "영국", city: "솔즈베리", lat: 51.0688, lng: -1.7945, zoom: 13 },
+  { country: "영국", city: "윈저", lat: 51.4839, lng: -0.6044, zoom: 13 },
+  { country: "영국", city: "길퍼드", lat: 51.2362, lng: -0.5704, zoom: 13 },
+  { country: "영국", city: "첼트넘", lat: 51.8994, lng: -2.0783, zoom: 13 },
+  { country: "영국", city: "글로스터", lat: 51.8642, lng: -2.2382, zoom: 13 },
+  { country: "영국", city: "노리치", lat: 52.6309, lng: 1.2974, zoom: 12 },
+  { country: "영국", city: "피터버러", lat: 52.5695, lng: -0.2405, zoom: 12 },
+  { country: "영국", city: "밀턴케인스", lat: 52.0406, lng: -0.7594, zoom: 12 },
+  { country: "영국", city: "코번트리", lat: 52.4068, lng: -1.5197, zoom: 12 },
+  { country: "영국", city: "더비", lat: 52.9225, lng: -1.4746, zoom: 12 },
+  { country: "영국", city: "링컨", lat: 53.2307, lng: -0.5406, zoom: 13 },
+  { country: "영국", city: "스트랫퍼드어폰에이번", lat: 52.1917, lng: -1.7083, zoom: 13 },
+  { country: "영국", city: "울버햄프턴", lat: 52.5862, lng: -2.1288, zoom: 12 },
+  { country: "영국", city: "체스터", lat: 53.1934, lng: -2.8931, zoom: 13 },
+  { country: "영국", city: "더럼", lat: 54.7753, lng: -1.5849, zoom: 13 },
+  { country: "영국", city: "킹스턴어폰헐", lat: 53.7457, lng: -0.3367, zoom: 12 },
+  { country: "영국", city: "브래드퍼드", lat: 53.796, lng: -1.7594, zoom: 12 },
+  { country: "영국", city: "블랙풀", lat: 53.8175, lng: -3.0357, zoom: 12 },
+  { country: "영국", city: "던디", lat: 56.462, lng: -2.9707, zoom: 12 },
+  { country: "영국", city: "스완지", lat: 51.6214, lng: -3.9436, zoom: 12 },
+  { country: "영국", city: "데리", lat: 54.9966, lng: -7.3086, zoom: 12 },
 ];
 
 export const WORLD_COUNTRY_FLAGS: Record<string, string> = Object.fromEntries(
