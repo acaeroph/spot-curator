@@ -393,8 +393,27 @@ export default function SpotExplorer({
   }
 
   function handleDeleteTrip(tripId: string) {
-    if (trips.length <= 1) return;
     const target = trips.find((t) => t.id === tripId);
+    if (!target) return;
+
+    if (trips.length <= 1) {
+      // Deleting the last remaining trip completely wipes it and starts a clean empty trip
+      const fresh = createEmptyTrip("내 여행 1");
+      activeTripIdRef.current = fresh.id;
+      setTrips([fresh]);
+      setActiveTripId(fresh.id);
+      setActiveDayId(fresh.days[0].id);
+      setActiveCourseId(null);
+      setDraftCourseSpotIds([]);
+      setSelectedSpotId(null);
+      setShowDayOnMap(false);
+      setShowAddCityPicker(false);
+      setShowTripSwitcher(false);
+      setRenamingTripId(null);
+      showToast(`"${target.name}" 일정을 완전히 비웠습니다.`);
+      return;
+    }
+
     const nextTrips = trips.filter((t) => t.id !== tripId);
     const nextActiveId = activeTripId === tripId ? nextTrips[0].id : activeTripId;
     const nextActive = nextTrips.find((t) => t.id === nextActiveId) ?? nextTrips[0];
@@ -406,9 +425,9 @@ export default function SpotExplorer({
     setDraftCourseSpotIds([]);
     setSelectedSpotId(null);
     setShowDayOnMap(false);
-    if (target) {
-      showToast(`"${target.name}" 일정을 삭제했습니다.`);
-    }
+    setShowAddCityPicker(false);
+    setRenamingTripId(null);
+    showToast(`"${target.name}" 일정을 완전히 삭제했습니다.`);
   }
 
   function addCityToTripRoute(city: string, country: string, silent = false) {
@@ -2454,17 +2473,15 @@ export default function SpotExplorer({
                                       >
                                         <Pencil className="h-3 w-3" />
                                       </button>
-                                      {trips.length > 1 && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleDeleteTrip(trip.id)}
-                                          aria-label="일정 삭제"
-                                          title="일정 삭제"
-                                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                                        >
-                                          <Trash2 className="h-3 w-3" />
-                                        </button>
-                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteTrip(trip.id)}
+                                        aria-label="일정 삭제"
+                                        title={trips.length === 1 ? "일정 비우기 및 초기화" : "일정 삭제"}
+                                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
                                     </>
                                   )}
                                 </div>
