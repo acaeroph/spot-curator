@@ -232,17 +232,59 @@ export const WORLD_COUNTRY_CAPITALS: WorldCountryCapital[] = [
   { iso: "TUV", country: "투발루", capital: "푸나푸티", flag: "🇹🇻", lat: -8.5211, lng: 179.1962, zoom: 13, continent: "오세아니아" },
 ];
 
+export interface CountryMajorCity {
+  country: string;
+  city: string;
+  lat: number;
+  lng: number;
+  zoom: number;
+}
+
+/**
+ * Additional medium-to-large regional cities beyond national capitals.
+ */
+export const COUNTRY_MAJOR_CITIES: CountryMajorCity[] = [
+  // ── 영국 (United Kingdom) 중대형 주요 도시 20곳 (런던·에든버러 외) ──
+  { country: "영국", city: "맨체스터", lat: 53.4808, lng: -2.2426, zoom: 12 },
+  { country: "영국", city: "버밍엄", lat: 52.4862, lng: -1.8904, zoom: 12 },
+  { country: "영국", city: "리버풀", lat: 53.4084, lng: -2.9916, zoom: 12 },
+  { country: "영국", city: "브리스톨", lat: 51.4545, lng: -2.5879, zoom: 12 },
+  { country: "영국", city: "글래스고", lat: 55.8642, lng: -4.2518, zoom: 12 },
+  { country: "영국", city: "카디프", lat: 51.4816, lng: -3.1791, zoom: 12 },
+  { country: "영국", city: "벨파스트", lat: 54.5973, lng: -5.9301, zoom: 12 },
+  { country: "영국", city: "리즈", lat: 53.8008, lng: -1.5491, zoom: 12 },
+  { country: "영국", city: "셰필드", lat: 53.3811, lng: -1.4701, zoom: 12 },
+  { country: "영국", city: "뉴캐슬", lat: 54.9783, lng: -1.6178, zoom: 12 },
+  { country: "영국", city: "옥스퍼드", lat: 51.752, lng: -1.2577, zoom: 13 },
+  { country: "영국", city: "케임브리지", lat: 52.2053, lng: 0.1218, zoom: 13 },
+  { country: "영국", city: "브라이튼", lat: 50.8225, lng: -0.1372, zoom: 13 },
+  { country: "영국", city: "바스", lat: 51.3758, lng: -2.3599, zoom: 13 },
+  { country: "영국", city: "요크", lat: 53.9591, lng: -1.0815, zoom: 13 },
+  { country: "영국", city: "노팅엄", lat: 52.9548, lng: -1.1581, zoom: 12 },
+  { country: "영국", city: "레스터", lat: 52.6369, lng: -1.1398, zoom: 12 },
+  { country: "영국", city: "사우샘프턴", lat: 50.9097, lng: -1.4044, zoom: 12 },
+  { country: "영국", city: "애버딘", lat: 57.1497, lng: -2.0943, zoom: 12 },
+  { country: "영국", city: "인버네스", lat: 57.4778, lng: -4.2247, zoom: 12 },
+];
+
 export const WORLD_COUNTRY_FLAGS: Record<string, string> = Object.fromEntries(
   WORLD_COUNTRY_CAPITALS.map((c) => [c.country, c.flag])
 );
 
-export const WORLD_CAPITAL_COORDS: Record<string, { lat: number; lng: number; zoom: number }> =
-  Object.fromEntries(
+export const WORLD_CAPITAL_COORDS: Record<string, { lat: number; lng: number; zoom: number }> = {
+  ...Object.fromEntries(
     WORLD_COUNTRY_CAPITALS.map((c) => [
       c.capital,
       { lat: c.lat, lng: c.lng, zoom: c.zoom },
     ])
-  );
+  ),
+  ...Object.fromEntries(
+    COUNTRY_MAJOR_CITIES.map((c) => [
+      c.city,
+      { lat: c.lat, lng: c.lng, zoom: c.zoom },
+    ])
+  ),
+};
 
 export const WORLD_ISO_TO_NAME_KO: Record<string, string> = Object.fromEntries(
   WORLD_COUNTRY_CAPITALS.map((c) => [c.iso, c.country])

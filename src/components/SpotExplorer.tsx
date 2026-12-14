@@ -32,7 +32,7 @@ import {
 import type { LatLngBounds } from "leaflet";
 import type { Category, Course, Spot } from "@/types";
 import { CATEGORY_META, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
-import { WORLD_COUNTRY_CAPITALS, type Continent } from "@/lib/worldCapitals";
+import { COUNTRY_MAJOR_CITIES, WORLD_COUNTRY_CAPITALS, type Continent } from "@/lib/worldCapitals";
 import {
   buildGoogleMapsRouteUrl,
   estimateDayBudget,
@@ -773,6 +773,13 @@ export default function SpotExplorer({
       if (!map[item.country]) map[item.country] = [];
       if (!map[item.country].includes(item.capital)) {
         map[item.country].push(item.capital);
+      }
+    }
+    // Seed additional regional medium-to-large cities (e.g., UK cities)
+    for (const item of COUNTRY_MAJOR_CITIES) {
+      if (!map[item.country]) map[item.country] = [];
+      if (!map[item.country].includes(item.city)) {
+        map[item.country].push(item.city);
       }
     }
     // Merge any additional curated cities from spots (e.g., Edinburgh, Shanghai, New York)
