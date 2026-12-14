@@ -58,9 +58,12 @@ interface ViewBoxRect {
 
 const REGION_PRESETS: { id: string; label: string; vb: ViewBoxRect }[] = [
   { id: "world", label: "전체", vb: { x: 0, y: 0, w: WORLD_SVG_W, h: WORLD_SVG_H } },
-  { id: "na", label: "북미", vb: { x: 70, y: 110, w: 360, h: 240 } },
-  { id: "eu", label: "유럽", vb: { x: 420, y: 68, w: 260, h: 175 } },
-  { id: "asia", label: "아시아", vb: { x: 840, y: 165, w: 335, h: 245 } },
+  { id: "asia", label: "아시아", vb: { x: 760, y: 115, w: 410, h: 310 } },
+  { id: "eu", label: "유럽", vb: { x: 455, y: 40, w: 280, h: 210 } },
+  { id: "na", label: "북미", vb: { x: 10, y: 55, w: 345, h: 300 } },
+  { id: "sa", label: "남미", vb: { x: 175, y: 315, w: 265, h: 325 } },
+  { id: "af", label: "아프리카", vb: { x: 455, y: 235, w: 325, h: 355 } },
+  { id: "oc", label: "오세아니아", vb: { x: 920, y: 380, w: 280, h: 260 } },
 ];
 
 interface NormalizedCitySvg {
