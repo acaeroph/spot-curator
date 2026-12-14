@@ -589,6 +589,18 @@ export default function SpotExplorer({
     setActiveDayId(newDay.id);
   }
 
+  function addDayWithSpot(spotId: string) {
+    const nextNum = itinerary.length + 1;
+    const newDay: DayPlan = {
+      id: `day-${Date.now()}`,
+      label: `Day ${nextNum}`,
+      spotIds: [spotId],
+    };
+    updateItinerary((prev) => [...prev, newDay]);
+    setActiveDayId(newDay.id);
+    showToast(`${newDay.label} 일정을 만들고 스팟을 추가했습니다.`);
+  }
+
   function removeDay(dayId: string) {
     if (itinerary.length <= 1) {
       showToast("최소 1개의 Day는 남겨두어야 합니다.");
@@ -3251,7 +3263,6 @@ export default function SpotExplorer({
       {/* Spot Detail Drawer */}
       <SpotDetailModal
         spot={selectedSpot}
-        isInDraftCourse={selectedSpot ? draftCourseSpotIds.includes(selectedSpot.id) : false}
         isFavorite={selectedSpot ? favoriteSet.has(selectedSpot.id) : false}
         isVisited={selectedSpot ? visitedSet.has(selectedSpot.id) : false}
         note={selectedSpot ? notesById[selectedSpot.id] ?? "" : ""}
@@ -3264,9 +3275,9 @@ export default function SpotExplorer({
         nearbySpots={nearbySpots}
         onClose={() => setSelectedSpotId(null)}
         onSelectNearbySpot={(near) => setSelectedSpotId(near.id)}
-        onToggleDraftCourse={toggleDraftCourseSpot}
         onToggleActiveDay={toggleSpotInActiveDay}
         onToggleSpotInDay={toggleSpotInDay}
+        onAddDayWithSpot={addDayWithSpot}
         onToggleFavorite={toggleFavorite}
         onToggleVisited={toggleVisited}
         onSaveNote={handleSaveNote}
