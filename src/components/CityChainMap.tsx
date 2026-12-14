@@ -352,33 +352,24 @@ export default function CityChainMap({
 
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#b7e5f8]">
-      {/* Header Bar */}
+      {/* Clean Slim Header Bar */}
       <div className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#6b4e3d]/15 bg-[#fffcf5]/95 px-4 py-2 backdrop-blur">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#6b4e3d] bg-[#fff2f6] text-[#f43f5e] shadow-[0_2px_0_rgba(107,78,61,0.18)]">
-            <Route className="h-4 w-4" />
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#6b4e3d]/40 bg-[#fff2f6] text-[#f43f5e]">
+            <Route className="h-3.5 w-3.5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm font-black text-[#5a4236]">
-                도시 연결 루트 보드
-              </h2>
-              <span className="rounded-full border border-[#6b4e3d]/25 bg-[#fde7a8]/70 px-2 py-0.5 text-[11px] font-extrabold text-[#5a4236]">
-                {connectedCities.length}개 도시 연결
-              </span>
-            </div>
-            <p className="hidden text-[11px] font-medium text-[#7b6152] sm:block">
-              실제 거리는 압축하고 동서남북 방향만 맞춰 모든 여행 도시를 가까이 배치했습니다.
-            </p>
-          </div>
+          <h2 className="text-sm font-black text-[#5a4236]">도시 연결 루트</h2>
+          <span className="rounded-full bg-[#fde7a8]/70 px-2 py-0.5 text-[11px] font-extrabold text-[#5a4236]">
+            {connectedCities.length}개 도시
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           {onOpenWorldMap && (
             <button
               type="button"
               onClick={onOpenWorldMap}
-              className="inline-flex items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#fde7a8] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_2px_0_rgba(107,78,61,0.18)] transition hover:bg-amber-200"
+              className="inline-flex items-center gap-1 rounded-full bg-[#fde7a8] px-3 py-1 text-xs font-bold text-[#5a4236] transition hover:bg-amber-200"
             >
               <Puzzle className="h-3.5 w-3.5" />
               세계지도
@@ -388,10 +379,10 @@ export default function CityChainMap({
             <button
               type="button"
               onClick={onOpenDetailMap}
-              className="inline-flex items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1 text-xs font-extrabold text-[#5a4236] shadow-[0_2px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#6b4e3d]/30 bg-white px-3 py-1 text-xs font-bold text-[#5a4236] transition hover:bg-[#fff2f6]"
             >
               <MapIcon className="h-3.5 w-3.5 text-[#f43f5e]" />
-              {activeCity} 상세 지도
+              {activeCity} 지도
             </button>
           )}
         </div>
