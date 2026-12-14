@@ -1,4 +1,5 @@
 import { WORLD_COUNTRY_CAPITALS, COUNTRY_MAJOR_CITIES } from "@/lib/worldCapitals";
+import { WORLD_TOP_CITY_TUPLES } from "@/lib/worldTopCities";
 import { WORLD_COUNTRIES } from "@/lib/worldMapPaths";
 
 /**
@@ -555,9 +556,21 @@ function scoreTerm(rawQuery: string, term: string): number {
   return 0;
 }
 
+// Index English names for all 2,272 top-20% population cities automatically
+const TOP_CITY_ENGLISH_MAP: Record<string, string> = {};
+for (const [, displayName, englishName] of WORLD_TOP_CITY_TUPLES) {
+  if (englishName && englishName !== displayName) {
+    TOP_CITY_ENGLISH_MAP[displayName] = englishName;
+  }
+}
+
 export function getCitySearchTerms(city: string): string[] {
-  const aliases = CITY_ENGLISH_ALIASES[city] ?? [];
-  return [city, ...aliases];
+  const aliases = CITY_ENGLISH_ALIASES[city];
+  const topEn = TOP_CITY_ENGLISH_MAP[city];
+  if (aliases && topEn) return [city, ...aliases, topEn];
+  if (aliases) return [city, ...aliases];
+  if (topEn) return [city, topEn];
+  return [city];
 }
 
 export function getCountrySearchTerms(country: string): string[] {
@@ -567,9 +580,10 @@ export function getCountrySearchTerms(country: string): string[] {
 
 export function getCityEnglishName(city: string): string | null {
   const aliases = CITY_ENGLISH_ALIASES[city];
-  if (!aliases || aliases.length === 0) return null;
-  const first = aliases[0];
-  return first.replace(/\b\w/g, (ch) => ch.toUpperCase());
+  if (aliases && aliases.length > 0) {
+    return aliases[0].replace(/\b\w/g, (ch) => ch.toUpperCase());
+  }
+  return TOP_CITY_ENGLISH_MAP[city] ?? null;
 }
 
 export function scoreCountryMatch(query: string, country: string): number {

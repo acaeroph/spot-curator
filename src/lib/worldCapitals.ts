@@ -1,3 +1,5 @@
+import { WORLD_TOP_CITY_TUPLES } from "@/lib/worldTopCities";
+
 export type Continent =
   | "아시아"
   | "유럽"
@@ -243,7 +245,7 @@ export interface CountryMajorCity {
 /**
  * Additional medium-to-large regional cities beyond national capitals.
  */
-export const COUNTRY_MAJOR_CITIES: CountryMajorCity[] = [
+const CURATED_MAJOR_CITIES: CountryMajorCity[] = [
   // ── 영국 (United Kingdom) 주요 도시 48곳 (런던·에든버러 포함 총 50곳) ──
   { country: "영국", city: "맨체스터", lat: 53.4808, lng: -2.2426, zoom: 12 },
   { country: "영국", city: "버밍엄", lat: 52.4862, lng: -1.8904, zoom: 12 },
@@ -560,6 +562,17 @@ export const COUNTRY_MAJOR_CITIES: CountryMajorCity[] = [
   { country: "뉴질랜드", city: "오클랜드", lat: -36.8485, lng: 174.7633, zoom: 12 },
   { country: "뉴질랜드", city: "퀸스타운", lat: -45.0312, lng: 168.6626, zoom: 12 },
   { country: "뉴질랜드", city: "크라이스트처치", lat: -43.5321, lng: 172.6362, zoom: 12 },
+];
+
+export const COUNTRY_MAJOR_CITIES: CountryMajorCity[] = [
+  ...CURATED_MAJOR_CITIES,
+  ...WORLD_TOP_CITY_TUPLES.map(([country, city, , lat, lng]) => ({
+    country,
+    city,
+    lat,
+    lng,
+    zoom: 12,
+  })),
 ];
 
 export const WORLD_COUNTRY_FLAGS: Record<string, string> = Object.fromEntries(
