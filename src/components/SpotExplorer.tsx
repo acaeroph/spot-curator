@@ -38,6 +38,7 @@ import {
   scoreCountryMatch,
   searchCitiesFuzzy,
 } from "@/lib/citySearch";
+import { hasThemeSearchIntent, matchesSpotQuery } from "@/lib/spotSearch";
 import {
   buildGoogleMapsRouteUrl,
   estimateDayBudget,
@@ -893,21 +894,8 @@ export default function SpotExplorer({
       if (personalFilter === "favorites" && !favoriteSet.has(s.id)) return false;
       if (personalFilter === "visited" && !visitedSet.has(s.id)) return false;
       if (activeTheme && !activeTheme.match(s)) return false;
-      if (q) {
-        const hay = [
-          s.title,
-          s.subtitle,
-          s.city,
-          s.country,
-          s.district ?? "",
-          s.address,
-          notesById[s.id] ?? "",
-          ...s.summary,
-          ...s.tags,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
+      if (q && !matchesSpotQuery(s, q, notesById[s.id] ?? "")) {
+        return false;
       }
       return true;
     });
@@ -1267,7 +1255,7 @@ export default function SpotExplorer({
 
   const mainSearchCitySuggestions = useMemo(() => {
     const q = searchQuery.trim();
-    if (q.length < 2) return [];
+    if (q.length < 2 || hasThemeSearchIntent(q)) return [];
     return searchCitiesFuzzy(q, allAvailableCities, 6);
   }, [searchQuery, allAvailableCities]);
 
@@ -1542,13 +1530,17 @@ export default function SpotExplorer({
                 }
               }}
               onChange={(e) => {
-                setSearchQuery(e.target.value);
+                const nextVal = e.target.value;
+                setSearchQuery(nextVal);
                 setIsSearchFocused(true);
-                if (e.target.value.trim() && sheetSnap === "peek") {
+                if (nextVal.trim() && sidebarTab !== "spots") {
+                  setSidebarTab("spots");
+                }
+                if (nextVal.trim() && sheetSnap === "peek") {
                   setSheetSnap("half");
                 }
               }}
-              placeholder="도시(한글/영문), 장소, 동네, 메뉴 검색..."
+              placeholder="도시·테마 검색 (예: paris, 인도 식당, rooftop bar)..."
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-8 text-sm outline-none transition focus:border-slate-900 focus:bg-white"
             />
             {searchQuery && (
