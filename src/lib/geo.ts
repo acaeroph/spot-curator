@@ -437,12 +437,19 @@ export function estimateInterCityTravel(
   b: LatLngPoint,
   speedKmh: number,
   isFlight: boolean
-): { km: number; label: string } {
+): { km: number; totalMins: number; timeLabel: string; label: string } {
   const km = Math.max(1, Math.round(haversineMeters(a, b) / 1000));
   const rawHours = km / Math.max(speedKmh, 20) + (isFlight ? 1.2 : 0.3);
-  const totalMins = Math.round((rawHours * 60) / 10) * 10;
+  // Round to nearest 30 mins for trips >= 2h, or nearest 10 mins for shorter trips
+  const step = rawHours >= 2 ? 30 : 10;
+  const totalMins = Math.max(10, Math.round((rawHours * 60) / step) * step);
   const h = Math.floor(totalMins / 60);
   const m = totalMins % 60;
-  const timeStr = h > 0 ? (m > 0 ? `약 ${h}시간 ${m}분` : `약 ${h}시간`) : `약 ${Math.max(10, m)}분`;
-  return { km, label: `${km.toLocaleString()}km · ${timeStr}` };
+  const timeStr =
+    h > 0
+      ? m > 0
+        ? `약 ${h}시간 ${m}분`
+        : `약 ${h}시간`
+      : `약 ${totalMins}분`;
+  return { km, totalMins, timeLabel: timeStr, label: `${timeStr} (${km.toLocaleString()}km)` };
 }

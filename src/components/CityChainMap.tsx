@@ -270,7 +270,7 @@ export default function CityChainMap({
       emoji: string;
       shortLabel: string;
       fullLabel: string;
-      km: number;
+      totalMins: number;
       fromCity: string;
     }[] = [];
 
@@ -300,16 +300,24 @@ export default function CityChainMap({
         midX,
         midY,
         emoji: meta.emoji,
-        shortLabel: `${travel.km.toLocaleString()}km`,
+        shortLabel: travel.timeLabel,
         fullLabel: `${meta.label} · ${travel.label}`,
-        km: travel.km,
+        totalMins: travel.totalMins,
         fromCity: a.node.city,
       });
     }
     return list;
   }, [layout.items]);
 
-  const totalTripKm = useMemo(() => legs.reduce((sum, l) => sum + l.km, 0), [legs]);
+  const totalTripTimeLabel = useMemo(() => {
+    const mins = legs.reduce((sum, l) => sum + l.totalMins, 0);
+    if (mins <= 0) return "";
+    const rounded = mins >= 120 ? Math.round(mins / 30) * 30 : Math.round(mins / 10) * 10;
+    const h = Math.floor(rounded / 60);
+    const m = rounded % 60;
+    if (h > 0) return m > 0 ? `총 약 ${h}시간 ${m}분` : `총 약 ${h}시간`;
+    return `총 약 ${Math.max(10, m)}분`;
+  }, [legs]);
 
   const vbW = layout.bounds.width / zoom;
   const vbH = layout.bounds.height / zoom;
@@ -604,39 +612,42 @@ export default function CityChainMap({
               );
             })}
 
-            {/* 3. Compact Clickable Real-Distance & Transport Badges on Connecting Curves */}
-            {legs.map((leg) => (
-              <g
-                key={`pill-${leg.key}`}
-                data-clickable="true"
-                transform={`translate(${leg.midX.toFixed(1)}, ${leg.midY.toFixed(1)})`}
-                onClick={() => onCycleTransport(leg.fromCity)}
-                className="cursor-pointer"
-                filter="url(#chainIslandShadow)"
-              >
-                <rect
-                  x="-39"
-                  y="-11"
-                  width="78"
-                  height="22"
-                  rx="11"
-                  fill="#fffcf5"
-                  stroke="#f43f5e"
-                  strokeWidth="1.8"
-                />
-                <text
-                  x="0"
-                  y="3.6"
-                  textAnchor="middle"
-                  fontSize="9.8"
-                  fontWeight="900"
-                  fill="#5a4236"
+            {/* 3. Compact Clickable Approximate-Time & Transport Badges on Connecting Curves */}
+            {legs.map((leg) => {
+              const pillW = Math.max(76, leg.shortLabel.length * 8.5 + 32);
+              return (
+                <g
+                  key={`pill-${leg.key}`}
+                  data-clickable="true"
+                  transform={`translate(${leg.midX.toFixed(1)}, ${leg.midY.toFixed(1)})`}
+                  onClick={() => onCycleTransport(leg.fromCity)}
+                  className="cursor-pointer"
+                  filter="url(#chainIslandShadow)"
                 >
-                  {leg.emoji} {leg.shortLabel}
-                </text>
-                <title>{`${leg.fullLabel} (클릭해 이동 수단 변경)`}</title>
-              </g>
-            ))}
+                  <rect
+                    x={(-pillW / 2).toFixed(1)}
+                    y="-11"
+                    width={pillW.toFixed(1)}
+                    height="22"
+                    rx="11"
+                    fill="#fffcf5"
+                    stroke="#f43f5e"
+                    strokeWidth="1.8"
+                  />
+                  <text
+                    x="0"
+                    y="3.6"
+                    textAnchor="middle"
+                    fontSize="9.6"
+                    fontWeight="900"
+                    fill="#5a4236"
+                  >
+                    {leg.emoji} {leg.shortLabel}
+                  </text>
+                  <title>{`${leg.fullLabel} (클릭해 이동 수단 변경)`}</title>
+                </g>
+              );
+            })}
           </svg>
         )}
 
@@ -657,9 +668,9 @@ export default function CityChainMap({
                 )}
               </span>
             ))}
-            {totalTripKm > 0 && (
+            {totalTripTimeLabel && (
               <span className="ml-1.5 shrink-0 rounded-full bg-[#fff2f6] px-2 py-0.5 text-[10px] font-black text-[#f43f5e]">
-                총 {totalTripKm.toLocaleString()}km
+                {totalTripTimeLabel}
               </span>
             )}
           </div>

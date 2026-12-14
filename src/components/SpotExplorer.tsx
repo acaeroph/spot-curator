@@ -2619,7 +2619,7 @@ export default function SpotExplorer({
                                 className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 hover:bg-white"
                               >
                                 <span>{tMeta.emoji}</span>
-                                {travel && <span>{travel.km}km</span>}
+                                {travel && <span>{travel.timeLabel}</span>}
                               </button>
                             )}
                           </div>
