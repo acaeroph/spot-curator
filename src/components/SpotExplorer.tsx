@@ -443,28 +443,35 @@ export default function SpotExplorer({
     const targetDay = itinerary.find((d) => d.id === dayId);
     if (!targetDay) return;
     const exists = targetDay.spotIds.includes(spotId);
-    updateItinerary((prev) =>
-      prev.map((d) => {
-        if (d.id !== dayId) return d;
-        const nextSlots = { ...(d.timeSlots ?? {}) };
-        if (exists) {
-          delete nextSlots[spotId];
+    const nextDays = itinerary.map((d) => {
+      if (d.id !== dayId) return d;
+      const nextSlots = { ...(d.timeSlots ?? {}) };
+      if (exists) {
+        delete nextSlots[spotId];
+      }
+      return {
+        ...d,
+        spotIds: exists
+          ? d.spotIds.filter((id) => id !== spotId)
+          : [...d.spotIds, spotId],
+        timeSlots: nextSlots,
+      };
+    });
+    updateItinerary(() => nextDays);
+
+    // If removing the last spot of a city, prune any stale city entry from tripRoute
+    if (exists) {
+      const removedCity = allSpotsById[spotId]?.city;
+      if (removedCity) {
+        const stillHasCity = nextDays.some((d) =>
+          d.spotIds.some((id) => allSpotsById[id]?.city === removedCity)
+        );
+        if (!stillHasCity) {
+          updateTripRoute((prev) => prev.filter((l) => l.city !== removedCity));
         }
-        return {
-          ...d,
-          spotIds: exists
-            ? d.spotIds.filter((id) => id !== spotId)
-            : [...d.spotIds, spotId],
-          timeSlots: nextSlots,
-        };
-      })
-    );
-    if (!exists) {
-      const addedSpot = allSpotsById[spotId];
-      const spotCity = addedSpot?.city ?? cityFilter;
-      const spotCountry = addedSpot?.country ?? activeCountry;
-      addCityToTripRoute(spotCity, spotCountry, true);
+      }
     }
+
     showToast(
       exists
         ? `${targetDay.label}에서 제거했습니다.`
@@ -581,6 +588,24 @@ export default function SpotExplorer({
       .map((d, idx) => ({ ...d, label: `Day ${idx + 1}` }));
 
     updateItinerary(() => remaining);
+    // Prune any city from tripRoute whose spots were only in the deleted Day
+    const deletedCities = new Set(
+      target.spotIds
+        .map((id) => allSpotsById[id]?.city)
+        .filter((c): c is string => Boolean(c))
+    );
+    if (deletedCities.size > 0) {
+      const remainingCities = new Set(
+        remaining.flatMap((d) =>
+          d.spotIds
+            .map((id) => allSpotsById[id]?.city)
+            .filter((c): c is string => Boolean(c))
+        )
+      );
+      updateTripRoute((prev) =>
+        prev.filter((l) => !deletedCities.has(l.city) || remainingCities.has(l.city))
+      );
+    }
     if (activeDay?.id === dayId) {
       const nextActive = remaining[Math.min(targetIndex, remaining.length - 1)];
       if (nextActive) setActiveDayId(nextActive.id);
@@ -2265,10 +2290,6 @@ export default function SpotExplorer({
                                 : d
                             )
                           );
-                          const firstSp = courseSpots[0];
-                          if (firstSp) {
-                            addCityToTripRoute(firstSp.city, firstSp.country || activeCountry, true);
-                          }
                           showToast(
                             `"${activeTrip?.name}" ${activeDay.label}에 ${idsToAdd.length}곳을 담았습니다.`
                           );
@@ -2722,10 +2743,12 @@ export default function SpotExplorer({
                 );
               })()}
 
-              {/* Compact Connected Cities Strip (shown only when 2+ cities or adding a city) */}
-              {(connectedCityNodes.length >= 2 || showAddCityPicker) && (
+              {/* Compact Connected Cities Strip (shown when 2+ cities, any 0-spot linked city, or adding a city) */}
+              {(connectedCityNodes.length >= 2 ||
+                connectedCityNodes.some((n) => n.spotCount === 0) ||
+                showAddCityPicker) && (
                 <div className="shrink-0 border-b border-slate-100 bg-indigo-50/40 px-3 py-1.5">
-                  {connectedCityNodes.length >= 2 && (
+                  {connectedCityNodes.length >= 1 && (
                     <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
                       {connectedCityNodes.map((leg, idx) => {
                         const isCurrent = leg.city === cityFilter && mapViewMode === "city";
