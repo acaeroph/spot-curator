@@ -1,24 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addSpot, addSpotsBatch, deleteSpot, getSpots, updateSpotImage } from "@/lib/store";
+import {
+  addSpot,
+  addSpotsBatch,
+  deleteSpot,
+  getCitySpotCounts,
+  getSpots,
+  getSpotsByCity,
+  getSpotsByIds,
+  updateSpotImage,
+} from "@/lib/store";
 import type { Spot } from "@/types";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
+  if (searchParams.get("counts") === "1") {
+    const citySpotCounts = await getCitySpotCounts();
+    return NextResponse.json({ citySpotCounts });
+  }
+
+  const idsParam = searchParams.get("ids");
+  if (idsParam) {
+    const ids = idsParam
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 500);
+    const spots = await getSpotsByIds(ids);
+    return NextResponse.json({ spots });
+  }
+
   const category = searchParams.get("category");
   const source = searchParams.get("source");
   const city = searchParams.get("city");
   const q = searchParams.get("q")?.trim().toLowerCase();
 
-  let spots = await getSpots();
+  let spots =
+    city && city !== "all" && city !== "전체"
+      ? await getSpotsByCity(city)
+      : await getSpots();
 
   if (category && category !== "all") {
     spots = spots.filter((s) => s.category === category);
   }
   if (source && source !== "all") {
     spots = spots.filter((s) => s.source === source);
-  }
-  if (city && city !== "all") {
-    spots = spots.filter((s) => s.city === city);
   }
   if (q) {
     spots = spots.filter((s) => {

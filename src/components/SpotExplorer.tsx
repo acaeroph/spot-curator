@@ -102,14 +102,25 @@ type MapViewMode = "city" | "world" | "route" | "day-route";
 interface SpotExplorerProps {
   initialSpots: Spot[];
   initialCourses: Course[];
+  initialCity?: string;
+  initialCitySpotCounts?: Record<string, number>;
 }
 
 export default function SpotExplorer({
   initialSpots,
   initialCourses,
+  initialCity,
+  initialCitySpotCounts = {},
 }: SpotExplorerProps) {
   const [spots, setSpots] = useState<Spot[]>(initialSpots);
   const [courses, setCourses] = useState<Course[]>(initialCourses);
+  const [loadedCities, setLoadedCities] = useState<Set<string>>(
+    () => new Set(initialCity ? [initialCity] : initialSpots.map((s) => s.city))
+  );
+  const loadedCitiesRef = useRef<Set<string>>(loadedCities);
+  loadedCitiesRef.current = loadedCities;
+  const inflightCitiesRef = useRef<Set<string>>(new Set());
+  const [isLoadingCitySpots, setIsLoadingCitySpots] = useState<boolean>(false);
 
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>("spots");
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
@@ -121,7 +132,8 @@ export default function SpotExplorer({
   const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
   const [sortByDistance, setSortByDistance] = useState<boolean>(false);
 
-  const defaultCity = initialSpots.some((s) => s.city === "런던") ? "런던" : "전체";
+  const defaultCity =
+    initialCity || (initialSpots.some((s) => s.city === "런던") ? "런던" : "전체");
   const [cityFilter, setCityFilter] = useState<string>(defaultCity);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
@@ -199,11 +211,17 @@ export default function SpotExplorer({
 
     const urlCity = params.get("city");
     const resolvedCity =
-      urlCity && urlCity !== "전체" && initialSpots.some((s) => s.city === urlCity)
+      urlCity &&
+      urlCity !== "전체" &&
+      (initialSpots.some((s) => s.city === urlCity) ||
+        Boolean(initialCitySpotCounts[urlCity]) ||
+        Boolean(CITY_COORDS[urlCity]))
         ? urlCity
         : defaultCity;
     setCityFilter(resolvedCity);
-    const knownCities = Array.from(new Set(initialSpots.map((s) => s.city)));
+    const knownCities = Array.from(
+      new Set([...initialSpots.map((s) => s.city), ...Object.keys(initialCitySpotCounts)])
+    );
     const store = loadTripsStore(knownCities);
     setTrips(store.trips);
     setActiveTripId(store.activeTripId);
@@ -238,7 +256,99 @@ export default function SpotExplorer({
       setMapViewMode(urlView);
     }
     setUrlReady(true);
-  }, [initialSpots, initialCourses]);
+  }, [initialSpots, initialCourses, initialCitySpotCounts, defaultCity]);
+
+  // Lazy-load spots for the active city when switching to a city not yet in memory
+  useEffect(() => {
+    if (!urlReady || !cityFilter || cityFilter === "전체") return;
+    if (loadedCitiesRef.current.has(cityFilter) || inflightCitiesRef.current.has(cityFilter)) {
+      return;
+    }
+    const expectedCount = initialCitySpotCounts[cityFilter];
+    if (expectedCount === 0) {
+      setLoadedCities((prev) => {
+        const next = new Set(prev);
+        next.add(cityFilter);
+        return next;
+      });
+      return;
+    }
+
+    let cancelled = false;
+    inflightCitiesRef.current.add(cityFilter);
+    setIsLoadingCitySpots(true);
+
+    fetch(`/api/spots?city=${encodeURIComponent(cityFilter)}`)
+      .then((res) => (res.ok ? res.json() : { spots: [] }))
+      .then((data: { spots?: Spot[] }) => {
+        if (cancelled) return;
+        const fetched = Array.isArray(data.spots) ? data.spots : [];
+        if (fetched.length > 0) {
+          setSpots((prev) => {
+            const seen = new Set(prev.map((s) => s.id));
+            const additions = fetched.filter((s) => !seen.has(s.id));
+            return additions.length > 0 ? [...prev, ...additions] : prev;
+          });
+        }
+        setLoadedCities((prev) => {
+          const next = new Set(prev);
+          next.add(cityFilter);
+          return next;
+        });
+      })
+      .catch(() => {
+        // Ignore transient network errors; user can re-select city
+      })
+      .finally(() => {
+        inflightCitiesRef.current.delete(cityFilter);
+        if (!cancelled) setIsLoadingCitySpots(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cityFilter, urlReady, initialCitySpotCounts]);
+
+  // Hydrate any itinerary/favorite/visited spots belonging to cities not yet loaded
+  const requestedMissingIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!tripsHydrated) return;
+    const loadedIds = new Set(spots.map((s) => s.id));
+    const needed = new Set<string>();
+    for (const t of trips) {
+      for (const d of t.days) {
+        for (const id of d.spotIds) {
+          if (!loadedIds.has(id) && !requestedMissingIdsRef.current.has(id)) {
+            needed.add(id);
+          }
+        }
+      }
+    }
+    for (const id of favoriteIds) {
+      if (!loadedIds.has(id) && !requestedMissingIdsRef.current.has(id)) needed.add(id);
+    }
+    for (const id of visitedIds) {
+      if (!loadedIds.has(id) && !requestedMissingIdsRef.current.has(id)) needed.add(id);
+    }
+    if (needed.size === 0) return;
+
+    const batch = Array.from(needed).slice(0, 250);
+    for (const id of batch) requestedMissingIdsRef.current.add(id);
+
+    fetch(`/api/spots?ids=${encodeURIComponent(batch.join(","))}`)
+      .then((res) => (res.ok ? res.json() : { spots: [] }))
+      .then((data: { spots?: Spot[] }) => {
+        const fetched = Array.isArray(data.spots) ? data.spots : [];
+        if (fetched.length > 0) {
+          setSpots((prev) => {
+            const seen = new Set(prev.map((s) => s.id));
+            const additions = fetched.filter((s) => !seen.has(s.id));
+            return additions.length > 0 ? [...prev, ...additions] : prev;
+          });
+        }
+      })
+      .catch(() => {});
+  }, [tripsHydrated, trips, favoriteIds, visitedIds, spots]);
 
   // Sync key view state to URL query params without reloading (preserves ?admin)
   useEffect(() => {
@@ -820,12 +930,20 @@ export default function SpotExplorer({
   }
 
   const cityCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
+    const liveCounts: Record<string, number> = {};
     for (const s of spots) {
-      counts[s.city] = (counts[s.city] || 0) + 1;
+      liveCounts[s.city] = (liveCounts[s.city] || 0) + 1;
     }
-    return counts;
-  }, [spots]);
+    const merged: Record<string, number> = { ...initialCitySpotCounts };
+    for (const [city, count] of Object.entries(liveCounts)) {
+      if (loadedCities.has(city)) {
+        merged[city] = count;
+      } else {
+        merged[city] = Math.max(merged[city] || 0, count);
+      }
+    }
+    return merged;
+  }, [spots, initialCitySpotCounts, loadedCities]);
 
   const countryContinentMap = useMemo(() => {
     const m: Record<string, Continent> = {};
@@ -1910,7 +2028,14 @@ export default function SpotExplorer({
 
               {/* Spot Cards List */}
               <div className="flex-1 space-y-3 overflow-y-auto p-3">
-                {listSpots.length === 0 ? (
+                {isLoadingCitySpots && listSpots.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-12 text-center">
+                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-slate-800" />
+                    <p className="mt-2.5 text-xs font-semibold text-slate-500">
+                      {cityFilter} 스팟을 불러오는 중...
+                    </p>
+                  </div>
+                ) : listSpots.length === 0 ? (
                   <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-12 text-center">
                     <Sparkles className="h-8 w-8 text-slate-300" />
                     <p className="mt-2 text-sm font-semibold text-slate-700">

@@ -1,0 +1,3386 @@
+[
+  {
+    "id": "spot-gbr-web-curated-the-milkman",
+    "title": "더 밀크맨 (The Milkman)",
+    "subtitle": "코번 스트리트 돌길 위 빈티지 감성의 스페셜티 커피 바",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20The%20Milkman",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "올드타운",
+    "address": "Cockburn Street, 52, Abbeyhill, City of Edinburgh",
+    "lat": 55.95038,
+    "lng": -3.18853,
+    "summary": [
+      "코번 스트리트 돌길 위 빈티지 감성의 스페셜티 커피 바",
+      "에든버러 올드타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "작고 아늑한 공간이라 창가 좌석을 원한다면 오전 방문이 좋습니다."
+    ],
+    "highlights": [
+      "플랫화이트",
+      "창가 포토스팟",
+      "올드타운 카페"
+    ],
+    "tips": "작고 아늑한 공간이라 창가 좌석을 원한다면 오전 방문이 좋습니다.",
+    "priceRange": "£4 ~ £10",
+    "tags": [
+      "에든버러",
+      "올드타운",
+      "플랫화이트",
+      "창가 포토스팟"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-artisan-roast",
+    "title": "아티잔 로스트 (Artisan Roast)",
+    "subtitle": "에든버러 스페셜티 커피 문화를 대표하는 로컬 로스터리 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20Artisan%20Roast",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "뉴타운",
+    "address": "Bruntsfield Place, 138, Bruntsfield, City of Edinburgh",
+    "lat": 55.93668,
+    "lng": -3.20812,
+    "summary": [
+      "에든버러 스페셜티 커피 문화를 대표하는 로컬 로스터리 카페",
+      "에든버러 뉴타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "원두 향이 진해 에든버러 산책 중간에 들러 쉬어가기 좋습니다."
+    ],
+    "highlights": [
+      "싱글 오리진",
+      "직접 로스팅",
+      "로컬 카페"
+    ],
+    "tips": "원두 향이 진해 에든버러 산책 중간에 들러 쉬어가기 좋습니다.",
+    "priceRange": "£4 ~ £10",
+    "tags": [
+      "에든버러",
+      "뉴타운",
+      "싱글 오리진",
+      "직접 로스팅"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-mimi-s-little-bakehouse",
+    "title": "미미스 리틀 베이크하우스 (Mimi's Little Bakehouse)",
+    "subtitle": "스콘과 수제 케이크, 애프터눈 티로 사랑받는 로컬 베이커리 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20Mimi%27s%20Bakehouse",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "로열마일",
+    "address": "Market Street, 2, Abbeyhill, City of Edinburgh",
+    "lat": 55.95111,
+    "lng": -3.18897,
+    "summary": [
+      "스콘과 수제 케이크, 애프터눈 티로 사랑받는 로컬 베이커리 카페",
+      "에든버러 로열마일 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "주말 애프터눈 티는 사전 예약을 권장합니다."
+    ],
+    "highlights": [
+      "스콘",
+      "애프터눈 티",
+      "수제 케이크"
+    ],
+    "tips": "주말 애프터눈 티는 사전 예약을 권장합니다.",
+    "priceRange": "£10 ~ £25",
+    "tags": [
+      "에든버러",
+      "로열마일",
+      "스콘",
+      "애프터눈 티"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-oink",
+    "title": "오잉크 호그 로스트 (Oink)",
+    "subtitle": "바삭한 껍질과 촉촉한 통돼지 바비큐 롤을 파는 에든버러 명물",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20Oink",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "빅토리아 스트리트",
+    "address": "Hanover Street, 38, New Town, City of Edinburgh",
+    "lat": 55.95299,
+    "lng": -3.19736,
+    "summary": [
+      "바삭한 껍질과 촉촉한 통돼지 바비큐 롤을 파는 에든버러 명물",
+      "에든버러 빅토리아 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "빅토리아 스트리트 산책하며 간편하게 즐기기 딱 좋습니다."
+    ],
+    "highlights": [
+      "호그 로스트 롤",
+      "애플소스",
+      "가성비 점심"
+    ],
+    "tips": "빅토리아 스트리트 산책하며 간편하게 즐기기 딱 좋습니다.",
+    "priceRange": "£6 ~ £12",
+    "tags": [
+      "에든버러",
+      "빅토리아 스트리트",
+      "호그 로스트 롤",
+      "애플소스"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-witchery-by-the-castle",
+    "title": "더 위치리 바이 더 캐슬 (The Witchery by the Castle)",
+    "subtitle": "에든버러 성 바로 아래 촛불 가득한 중세 고딕 분위기의 파인다이닝",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20The%20Witchery",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "올드타운",
+    "address": "Castlehill, 352, Abbeyhill, City of Edinburgh",
+    "lat": 55.94881,
+    "lng": -3.19563,
+    "summary": [
+      "에든버러 성 바로 아래 촛불 가득한 중세 고딕 분위기의 파인다이닝",
+      "에든버러 올드타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "디너 예약 경쟁이 치열하므로 최소 몇 주 전 예약을 추천합니다."
+    ],
+    "highlights": [
+      "스코틀랜드 스테이크",
+      "고딕 인테리어",
+      "디너 명소"
+    ],
+    "tips": "디너 예약 경쟁이 치열하므로 최소 몇 주 전 예약을 추천합니다.",
+    "priceRange": "£50 ~ £90",
+    "tags": [
+      "에든버러",
+      "올드타운",
+      "스코틀랜드 스테이크",
+      "고딕 인테리어"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-victoria-street",
+    "title": "빅토리아 스트리트 (Victoria Street)",
+    "subtitle": "알록달록 곡선 건물과 독립 상점이 늘어선 동화 같은 거리",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A%E8%A1%97",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "올드타운",
+    "address": "Victoria Street, Abbeyhill, City of Edinburgh",
+    "lat": 55.94865,
+    "lng": -3.19377,
+    "summary": [
+      "알록달록 곡선 건물과 독립 상점이 늘어선 동화 같은 거리",
+      "에든버러 올드타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "위쪽 테라스에서 내려다보는 각도가 가장 예쁩니다."
+    ],
+    "highlights": [
+      "컬러풀 거리",
+      "독립 상점",
+      "올드타운 산책"
+    ],
+    "tips": "위쪽 테라스에서 내려다보는 각도가 가장 예쁩니다.",
+    "priceRange": "무료",
+    "tags": [
+      "에든버러",
+      "올드타운",
+      "컬러풀 거리",
+      "독립 상점"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-dean-village",
+    "title": "딘 빌리지 (Dean Village)",
+    "subtitle": "리스 강을 따라 중세 석조 다리와 고풍스러운 주택이 이어진 동화 마을",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20%E8%BF%AA%E6%81%A9%E6%9D%91",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "웨스트엔드",
+    "address": "Dean Village, City of Edinburgh",
+    "lat": 55.95226,
+    "lng": -3.21822,
+    "summary": [
+      "리스 강을 따라 중세 석조 다리와 고풍스러운 주택이 이어진 동화 마을",
+      "에든버러 웨스트엔드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "아침 햇살이 부드러운 오전 시간대가 가장 한적하고 아름답습니다."
+    ],
+    "highlights": [
+      "강변 산책로",
+      "석조 다리",
+      "힐링 포토스팟"
+    ],
+    "tips": "아침 햇살이 부드러운 오전 시간대가 가장 한적하고 아름답습니다.",
+    "priceRange": "무료",
+    "tags": [
+      "에든버러",
+      "웨스트엔드",
+      "강변 산책로",
+      "석조 다리"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-calton-hill",
+    "title": "칼튼 힐 (Calton Hill)",
+    "subtitle": "에든버러 시내와 바다, 노을을 360도로 감상하는 언덕 전망대",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20%E5%8D%A1%E5%B0%94%E9%A1%BF%E5%B1%B1",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "에든버러",
+    "district": "뉴타운",
+    "address": "Broughton, City of Edinburgh",
+    "lat": 55.95525,
+    "lng": -3.1828,
+    "summary": [
+      "에든버러 시내와 바다, 노을을 360도로 감상하는 언덕 전망대",
+      "에든버러 뉴타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "바람이 강하므로 일몰 관람 시 겉옷을 챙기세요."
+    ],
+    "highlights": [
+      "일몰 명소",
+      "파노라마 뷰",
+      "내셔널 모뉴먼트"
+    ],
+    "tips": "바람이 강하므로 일몰 관람 시 겉옷을 챙기세요.",
+    "priceRange": "무료",
+    "tags": [
+      "에든버러",
+      "뉴타운",
+      "일몰 명소",
+      "파노라마 뷰"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-federal-cafe-bar",
+    "title": "페더럴 카페 앤 바 (Federal Cafe & Bar)",
+    "subtitle": "호주식 브런치와 프렌치토스트, 진한 커피로 유명한 맨체스터 대표 브런치",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%9B%BC%E5%BD%BB%E6%96%AF%E7%89%B9%20Federal%20Cafe",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "맨체스터",
+    "district": "노던 쿼터",
+    "address": "Deansgate, 194, City Centre, Manchester",
+    "lat": 53.47866,
+    "lng": -2.24953,
+    "summary": [
+      "호주식 브런치와 프렌치토스트, 진한 커피로 유명한 맨체스터 대표 브런치",
+      "맨체스터 노던 쿼터 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "주말 브런치 시간에는 웨이팅이 길어 평일 오전 방문이 편합니다."
+    ],
+    "highlights": [
+      "프렌치토스트",
+      "호주식 브런치",
+      "플랫화이트"
+    ],
+    "tips": "주말 브런치 시간에는 웨이팅이 길어 평일 오전 방문이 편합니다.",
+    "priceRange": "£12 ~ £22",
+    "tags": [
+      "맨체스터",
+      "노던 쿼터",
+      "프렌치토스트",
+      "호주식 브런치"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-john-rylands-library",
+    "title": "존 라일랜즈 도서관 (John Rylands Library)",
+    "subtitle": "웅장한 네오고딕 열람실이 마법 학교를 연상시키는 역사 도서관",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%9B%BC%E5%BD%BB%E6%96%AF%E7%89%B9%20%E7%BA%A6%E7%BF%B0%E8%8E%B1%E5%85%B0%E5%85%B9%E5%9B%BE%E4%B9%A6%E9%A6%86",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "맨체스터",
+    "district": "딘스게이트",
+    "address": "Deansgate, 150, City Centre, Manchester",
+    "lat": 53.48042,
+    "lng": -2.24914,
+    "summary": [
+      "웅장한 네오고딕 열람실이 마법 학교를 연상시키는 역사 도서관",
+      "맨체스터 딘스게이트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "월·화요일 휴무 여부를 방문 전 확인하세요."
+    ],
+    "highlights": [
+      "고딕 열람실",
+      "무료 입장",
+      "건축 명소"
+    ],
+    "tips": "월·화요일 휴무 여부를 방문 전 확인하세요.",
+    "priceRange": "무료",
+    "tags": [
+      "맨체스터",
+      "딘스게이트",
+      "고딕 열람실",
+      "무료 입장"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-selfridges-exchange-square",
+    "title": "셀프리지스 맨체스터 (Selfridges Exchange Square)",
+    "subtitle": "글로벌 럭셔리 뷰티와 니치 향수를 한자리에서 만나는 대표 백화점",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%9B%BC%E5%BD%BB%E6%96%AF%E7%89%B9%20Selfridges%20%E7%BE%8E%E5%A6%86",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "맨체스터",
+    "district": "익스체인지 스퀘어",
+    "address": "Exchange Square, 1, City Centre, Manchester",
+    "lat": 53.48395,
+    "lng": -2.24377,
+    "summary": [
+      "글로벌 럭셔리 뷰티와 니치 향수를 한자리에서 만나는 대표 백화점",
+      "맨체스터 익스체인지 스퀘어 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "뷰티 홀 규모가 커서 영국 로컬 향수·스킨케어 쇼핑에 좋습니다."
+    ],
+    "highlights": [
+      "럭셔리 뷰티",
+      "니치 향수",
+      "디자이너 쇼핑"
+    ],
+    "tips": "뷰티 홀 규모가 커서 영국 로컬 향수·스킨케어 쇼핑에 좋습니다.",
+    "priceRange": "£30 ~ £150",
+    "tags": [
+      "맨체스터",
+      "익스체인지 스퀘어",
+      "럭셔리 뷰티",
+      "니치 향수"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-pump-room",
+    "title": "더 펌프 룸 레스토랑 (The Pump Room Restaurant)",
+    "subtitle": "로마 목욕탕 옆 클래식 연주가 흐르는 조지안 스타일 애프터눈 티 홀",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E6%96%AF%20Pump%20Room%20%E4%B8%8B%E5%8D%88%E8%8C%B6",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "바스",
+    "district": "로만 배스",
+    "address": "Stall Street, Kingsmead, Bath",
+    "lat": 51.38113,
+    "lng": -2.36002,
+    "summary": [
+      "로마 목욕탕 옆 클래식 연주가 흐르는 조지안 스타일 애프터눈 티 홀",
+      "바스 로만 배스 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "로만 배스 관람과 묶어 사전 예약으로 방문하세요."
+    ],
+    "highlights": [
+      "애프터눈 티",
+      "라이브 연주",
+      "온천수 시음"
+    ],
+    "tips": "로만 배스 관람과 묶어 사전 예약으로 방문하세요.",
+    "priceRange": "£35 ~ £55",
+    "tags": [
+      "바스",
+      "로만 배스",
+      "애프터눈 티",
+      "라이브 연주"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-thermae-bath-spa",
+    "title": "써메 바스 스파 (Thermae Bath Spa)",
+    "subtitle": "바스 대성당을 바라보며 천연 온천수에 몸을 담그는 루프탑 스파",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E6%96%AF%20%E6%B8%A9%E6%B3%89%20Thermae%20Bath%20Spa",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "바스",
+    "district": "바스 중심부",
+    "address": "Hot Bath Street, Kingsmead, Bath",
+    "lat": 51.38057,
+    "lng": -2.36103,
+    "summary": [
+      "바스 대성당을 바라보며 천연 온천수에 몸을 담그는 루프탑 스파",
+      "바스 바스 중심부 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "해 질 녘 시간대가 가장 인기 많아 온라인 사전 예약이 필수입니다."
+    ],
+    "highlights": [
+      "루프탑 온천풀",
+      "천연 미네랄 스파",
+      "웰니스 힐링"
+    ],
+    "tips": "해 질 녘 시간대가 가장 인기 많아 온라인 사전 예약이 필수입니다.",
+    "priceRange": "£40 ~ £60",
+    "tags": [
+      "바스",
+      "바스 중심부",
+      "루프탑 온천풀",
+      "천연 미네랄 스파"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-covered-market",
+    "title": "옥스퍼드 커버드 마켓 (The Covered Market)",
+    "subtitle": "1774년부터 이어진 실내 시장으로 수제 쿠키·파이·로컬 숍이 가득한 곳",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%89%9B%E6%B4%A5%20%E5%AE%A4%E5%86%85%E5%B8%82%E5%9C%BA%20Covered%20Market",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "옥스퍼드",
+    "district": "옥스퍼드 중심부",
+    "address": "Avenue 2, City Centre, Oxford",
+    "lat": 51.7527,
+    "lng": -1.25671,
+    "summary": [
+      "1774년부터 이어진 실내 시장으로 수제 쿠키·파이·로컬 숍이 가득한 곳",
+      "옥스퍼드 옥스퍼드 중심부 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "벤스 쿠키 1호점에서 갓 구운 따뜻한 쿠키를 꼭 맛보세요."
+    ],
+    "highlights": [
+      "벤스 쿠키 본점",
+      "로컬 마켓",
+      "디저트 투어"
+    ],
+    "tips": "벤스 쿠키 1호점에서 갓 구운 따뜻한 쿠키를 꼭 맛보세요.",
+    "priceRange": "£5 ~ £15",
+    "tags": [
+      "옥스퍼드",
+      "옥스퍼드 중심부",
+      "벤스 쿠키 본점",
+      "로컬 마켓"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-fitzbillies",
+    "title": "피츠빌리스 (Fitzbillies)",
+    "subtitle": "1921년부터 이어진 시럽 가득한 첼시 번과 애프터눈 티 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%89%91%E6%A1%A5%20Fitzbillies",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "케임브리지",
+    "district": "트럼핑턴 스트리트",
+    "address": "Trumpington Street, 52a, Newnham, Cambridge",
+    "lat": 52.20204,
+    "lng": 0.11809,
+    "summary": [
+      "1921년부터 이어진 시럽 가득한 첼시 번과 애프터눈 티 명소",
+      "케임브리지 트럼핑턴 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "테이크아웃 카운터와 브런치 홀이 따로 있어 일정에 맞춰 이용하세요."
+    ],
+    "highlights": [
+      "첼시 번",
+      "백년 베이커리",
+      "애프터눈 티"
+    ],
+    "tips": "테이크아웃 카운터와 브런치 홀이 따로 있어 일정에 맞춰 이용하세요.",
+    "priceRange": "£6 ~ £22",
+    "tags": [
+      "케임브리지",
+      "트럼핑턴 스트리트",
+      "첼시 번",
+      "백년 베이커리"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-eagle",
+    "title": "디 이글 펍 (The Eagle)",
+    "subtitle": "1667년 개업해 DNA 이중나선 발견이 발표된 역사적인 전통 펍",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%89%91%E6%A1%A5%20%E8%80%81%E9%B9%B0%E9%85%92%E5%90%A7%20The%20Eagle",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "케임브리지",
+    "district": "베네트 스트리트",
+    "address": "Bene't Street, 8, Newnham, Cambridge",
+    "lat": 52.20407,
+    "lng": 0.11794,
+    "summary": [
+      "1667년 개업해 DNA 이중나선 발견이 발표된 역사적인 전통 펍",
+      "케임브리지 베네트 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "안쪽 RAF 바 천장의 2차 대전 조종사 서명을 꼭 둘러보세요."
+    ],
+    "highlights": [
+      "역사 펍",
+      "피쉬앤칩스",
+      "에일 맥주"
+    ],
+    "tips": "안쪽 RAF 바 천장의 2차 대전 조종사 서명을 꼭 둘러보세요.",
+    "priceRange": "£15 ~ £28",
+    "tags": [
+      "케임브리지",
+      "베네트 스트리트",
+      "역사 펍",
+      "피쉬앤칩스"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-jack-s-gelato",
+    "title": "잭스 젤라토 (Jack's Gelato)",
+    "subtitle": "매일 바뀌는 독창적인 천연 맛으로 줄 서는 수제 젤라토 전문점",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%89%91%E6%A1%A5%20Jack%27s%20Gelato",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "케임브리지",
+    "district": "베네트 스트리트",
+    "address": "All Saints' Passage, 7, Newnham, Cambridge",
+    "lat": 52.20781,
+    "lng": 0.11899,
+    "summary": [
+      "매일 바뀌는 독창적인 천연 맛으로 줄 서는 수제 젤라토 전문점",
+      "케임브리지 베네트 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "이글 펍 바로 근처라 식사 후 디저트 코스로 완벽합니다."
+    ],
+    "highlights": [
+      "수제 젤라토",
+      "시즌 한정 맛",
+      "디저트 산책"
+    ],
+    "tips": "이글 펍 바로 근처라 식사 후 디저트 코스로 완벽합니다.",
+    "priceRange": "£4 ~ £8",
+    "tags": [
+      "케임브리지",
+      "베네트 스트리트",
+      "수제 젤라토",
+      "시즌 한정 맛"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-shambles",
+    "title": "더 섐블즈 (The Shambles)",
+    "subtitle": "14세기 목조 건물이 골목 위로 기울어진 중세 동화 거리",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BA%A6%E5%85%8B%20%E8%82%89%E9%93%BA%E8%A1%97%20The%20Shambles",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "요크",
+    "district": "요크 올드타운",
+    "address": "Shambles, Bishophill, York",
+    "lat": 53.9593,
+    "lng": -1.08003,
+    "summary": [
+      "14세기 목조 건물이 골목 위로 기울어진 중세 동화 거리",
+      "요크 요크 올드타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "오전 9시 이전 방문 시 인파 없이 고즈넉한 사진을 남길 수 있습니다."
+    ],
+    "highlights": [
+      "중세 골목",
+      "포토 스팟",
+      "독립 부티크"
+    ],
+    "tips": "오전 9시 이전 방문 시 인파 없이 고즈넉한 사진을 남길 수 있습니다.",
+    "priceRange": "무료",
+    "tags": [
+      "요크",
+      "요크 올드타운",
+      "중세 골목",
+      "포토 스팟"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-lanes",
+    "title": "더 레인즈 (The Lanes)",
+    "subtitle": "미로 같은 해안 골목에 빈티지·주얼리·향수 부티크가 모인 감성 상권",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E8%8E%B1%E9%A1%BF%20The%20Lanes",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "브라이튼",
+    "district": "브라이튼 중심부",
+    "address": "Brunswick, Brighton",
+    "lat": 50.8215,
+    "lng": -0.14247,
+    "summary": [
+      "미로 같은 해안 골목에 빈티지·주얼리·향수 부티크가 모인 감성 상권",
+      "브라이튼 브라이튼 중심부 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "노스 레인(North Laine)과 이어서 반나절 쇼핑 코스로 즐겨보세요."
+    ],
+    "highlights": [
+      "빈티지 쇼핑",
+      "독립 부티크",
+      "골목 산책"
+    ],
+    "tips": "노스 레인(North Laine)과 이어서 반나절 쇼핑 코스로 즐겨보세요.",
+    "priceRange": "무료",
+    "tags": [
+      "브라이튼",
+      "브라이튼 중심부",
+      "빈티지 쇼핑",
+      "독립 부티크"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-julien-plumart",
+    "title": "줄리앙 플뤼마르 (Julien Plumart)",
+    "subtitle": "피스타치오 에클레어와 마카롱으로 유명한 프렌치 파티세리",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E8%8E%B1%E9%A1%BF%20Julien%20Plumart",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "브라이튼",
+    "district": "퀸즈 로드",
+    "address": "Queen's Road, 48, Brunswick, Brighton",
+    "lat": 50.82698,
+    "lng": -0.14209,
+    "summary": [
+      "피스타치오 에클레어와 마카롱으로 유명한 프렌치 파티세리",
+      "브라이튼 퀸즈 로드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "브라이튼 역에서 가까워 도착 직후나 돌아가기 전 들르기 좋습니다."
+    ],
+    "highlights": [
+      "에클레어",
+      "마카롱",
+      "프렌치 디저트"
+    ],
+    "tips": "브라이튼 역에서 가까워 도착 직후나 돌아가기 전 들르기 좋습니다.",
+    "priceRange": "£5 ~ £14",
+    "tags": [
+      "브라이튼",
+      "퀸즈 로드",
+      "에클레어",
+      "마카롱"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-chilli-pickle",
+    "title": "더 칠리 피클 (The Chilli Pickle)",
+    "subtitle": "다채로운 향신료와 현대적 감각으로 극찬받는 브라이튼 대표 인도 레스토랑",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E8%8E%B1%E9%A1%BF%20The%20Chilli%20Pickle",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "브라이튼",
+    "district": "더 레인즈",
+    "address": "Meeting House Lane, 6 - 8, Queen's Park, Brighton",
+    "lat": 50.82232,
+    "lng": -0.14076,
+    "summary": [
+      "다채로운 향신료와 현대적 감각으로 극찬받는 브라이튼 대표 인도 레스토랑",
+      "브라이튼 더 레인즈 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "저녁 시간대에는 예약을 권장합니다."
+    ],
+    "highlights": [
+      "탄두리",
+      "탈리 세트",
+      "모던 인도 요리"
+    ],
+    "tips": "저녁 시간대에는 예약을 권장합니다.",
+    "priceRange": "£20 ~ £38",
+    "tags": [
+      "브라이튼",
+      "더 레인즈",
+      "탄두리",
+      "탈리 세트"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-arlington-row",
+    "title": "바이버리 알링턴 로우 (Arlington Row)",
+    "subtitle": "꿀빛 석조 오두막이 나란히 서 있는 잉글랜드에서 가장 아름다운 마을 풍경",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%A7%91%E8%8C%A8%E6%B2%83%E5%B0%94%E5%BE%B7%20%E6%8B%9C%E4%BC%AF%E9%87%8C",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "코츠월드",
+    "district": "바이버리",
+    "address": "Awkward Hill, Cotswold",
+    "lat": 51.7585,
+    "lng": -1.8348,
+    "summary": [
+      "꿀빛 석조 오두막이 나란히 서 있는 잉글랜드에서 가장 아름다운 마을 풍경",
+      "코츠월드 바이버리 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "주민 거주지이므로 조용히 둘러보며 사진 촬영을 즐겨주세요."
+    ],
+    "highlights": [
+      "꿀빛 석조 마을",
+      "잉글랜드 전원",
+      "엽서 풍경"
+    ],
+    "tips": "주민 거주지이므로 조용히 둘러보며 사진 촬영을 즐겨주세요.",
+    "priceRange": "무료",
+    "tags": [
+      "코츠월드",
+      "바이버리",
+      "꿀빛 석조 마을",
+      "잉글랜드 전원"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-bourton-on-the-water",
+    "title": "버튼온더워터 (Bourton-on-the-Water)",
+    "subtitle": "맑은 개울 위로 낮은 돌다리가 이어진 '코츠월드의 베니스'",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%A7%91%E8%8C%A8%E6%B2%83%E5%B0%94%E5%BE%B7%20%E6%B0%B4%E4%B8%8A%E4%BC%AF%E9%A1%BF",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "코츠월드",
+    "district": "버튼온더워터",
+    "address": "High Street, Cotswold",
+    "lat": 51.88498,
+    "lng": -1.75788,
+    "summary": [
+      "맑은 개울 위로 낮은 돌다리가 이어진 '코츠월드의 베니스'",
+      "코츠월드 버튼온더워터 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "강변 티룸에서 크림 티를 마시며 여유롭게 산책해 보세요."
+    ],
+    "highlights": [
+      "돌다리 개울",
+      "티룸 산책",
+      "전원 마을"
+    ],
+    "tips": "강변 티룸에서 크림 티를 마시며 여유롭게 산책해 보세요.",
+    "priceRange": "무료",
+    "tags": [
+      "코츠월드",
+      "버튼온더워터",
+      "돌다리 개울",
+      "티룸 산책"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-huffkins",
+    "title": "허프킨스 티룸 (Huffkins)",
+    "subtitle": "1890년부터 이어진 코츠월드 대표 수제 스콘·애프터눈 티 베이커리",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%A7%91%E8%8C%A8%E6%B2%83%E5%B0%94%E5%BE%B7%20Huffkins",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "코츠월드",
+    "district": "스토온더월드",
+    "address": "High Street, 96-98",
+    "lat": 51.8078,
+    "lng": -1.63701,
+    "summary": [
+      "1890년부터 이어진 코츠월드 대표 수제 스콘·애프터눈 티 베이커리",
+      "코츠월드 스토온더월드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "선물용 틴 케이스 쇼트브레드 쿠키도 인기가 높습니다."
+    ],
+    "highlights": [
+      "코츠월드 스콘",
+      "크림 티",
+      "기념품 쿠키"
+    ],
+    "tips": "선물용 틴 케이스 쇼트브레드 쿠키도 인기가 높습니다.",
+    "priceRange": "£10 ~ £25",
+    "tags": [
+      "코츠월드",
+      "스토온더월드",
+      "코츠월드 스콘",
+      "크림 티"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-bold-street-coffee",
+    "title": "볼드 스트리트 커피 (Bold Street Coffee)",
+    "subtitle": "리버풀 독립 카페 문화를 이끄는 스페셜티 커피와 브런치 맛집",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%88%A9%E7%89%A9%E6%B5%A6%20Bold%20Street%20Coffee",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "리버풀",
+    "district": "볼드 스트리트",
+    "address": "Bold Street, 89, Vauxhall, Liverpool",
+    "lat": 53.40247,
+    "lng": -2.97681,
+    "summary": [
+      "리버풀 독립 카페 문화를 이끄는 스페셜티 커피와 브런치 맛집",
+      "리버풀 볼드 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "아침 브런치 메뉴가 풍성해 하루 일정을 시작하기 좋습니다."
+    ],
+    "highlights": [
+      "스페셜티 커피",
+      "부이 번 브런치",
+      "로컬 카페"
+    ],
+    "tips": "아침 브런치 메뉴가 풍성해 하루 일정을 시작하기 좋습니다.",
+    "priceRange": "£8 ~ £16",
+    "tags": [
+      "리버풀",
+      "볼드 스트리트",
+      "스페셜티 커피",
+      "부이 번 브런치"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-the-cavern-club",
+    "title": "캐번 클럽 (The Cavern Club)",
+    "subtitle": "비틀즈가 데뷔 무대를 펼친 전설적인 지하 라이브 음악 클럽",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%88%A9%E7%89%A9%E6%B5%A6%20%E6%B4%9E%E7%A9%B4%E4%BF%B1%E4%B9%90%E9%83%A8",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "리버풀",
+    "district": "매튜 스트리트",
+    "address": "Mathew Street, Cavern Quarter, Liverpool",
+    "lat": 53.40627,
+    "lng": -2.9879,
+    "summary": [
+      "비틀즈가 데뷔 무대를 펼친 전설적인 지하 라이브 음악 클럽",
+      "리버풀 매튜 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "매일 라이브 공연이 열리며 저녁 시간대 분위기가 가장 뜨겁습니다."
+    ],
+    "highlights": [
+      "라이브 밴드",
+      "비틀즈 성지",
+      "나이트라이프"
+    ],
+    "tips": "매일 라이브 공연이 열리며 저녁 시간대 분위기가 가장 뜨겁습니다.",
+    "priceRange": "£5 ~ £15",
+    "tags": [
+      "리버풀",
+      "매튜 스트리트",
+      "라이브 밴드",
+      "비틀즈 성지"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-three-brothers-burgers",
+    "title": "쓰리 브라더스 버거스 (Three Brothers Burgers)",
+    "subtitle": "운하 위 보트에서 즐기는 육즙 가득한 브리스톨 대표 수제 버거",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E9%87%8C%E6%96%AF%E6%89%98%20Three%20Brothers%20Burgers",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "브리스톨",
+    "district": "하버사이드",
+    "address": "Welsh Back, City Centre, Bristol",
+    "lat": 51.45217,
+    "lng": -2.59234,
+    "summary": [
+      "운하 위 보트에서 즐기는 육즙 가득한 브리스톨 대표 수제 버거",
+      "브리스톨 하버사이드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "오후 5시 이전 런치 세트 가성비가 뛰어납니다."
+    ],
+    "highlights": [
+      "보트 레스토랑",
+      "수제 버거",
+      "하버사이드 뷰"
+    ],
+    "tips": "오후 5시 이전 런치 세트 가성비가 뛰어납니다.",
+    "priceRange": "£10 ~ £18",
+    "tags": [
+      "브리스톨",
+      "하버사이드",
+      "보트 레스토랑",
+      "수제 버거"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-clifton-suspension-bridge",
+    "title": "클리프턴 현수교 (Clifton Suspension Bridge)",
+    "subtitle": "에이번 협곡을 가로지르는 브리스톨의 상징이자 일몰 명소",
+    "category": "travel",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E9%87%8C%E6%96%AF%E6%89%98%20%E5%85%8B%E5%88%A9%E5%A4%AB%E9%A1%BF%E6%82%AC%E7%B4%A2%E6%A1%A5",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "브리스톨",
+    "district": "클리프턴",
+    "address": "Clifton Suspension Bridge, Hotwells, Bristol",
+    "lat": 51.45497,
+    "lng": -2.62781,
+    "summary": [
+      "에이번 협곡을 가로지르는 브리스톨의 상징이자 일몰 명소",
+      "브리스톨 클리프턴 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
+      "근처 클리프턴 빌리지 카페 거리와 함께 둘러보면 좋습니다."
+    ],
+    "highlights": [
+      "협곡 전망",
+      "일몰 명소",
+      "랜드마크 다리"
+    ],
+    "tips": "근처 클리프턴 빌리지 카페 거리와 함께 둘러보면 좋습니다.",
+    "priceRange": "무료",
+    "tags": [
+      "브리스톨",
+      "클리프턴",
+      "협곡 전망",
+      "일몰 명소"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-ashton-lane",
+    "title": "애쉬튼 레인 (Ashton Lane)",
+    "subtitle": "전구 조명이 반짝이는 돌길 골목에 펍과 레스토랑이 모인 감성 거리",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%A0%BC%E6%8B%89%E6%96%AF%E5%93%A5%20Ashton%20Lane",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "글래스고",
+    "district": "웨스트엔드",
+    "address": "Ashton Lane, West End, Glasgow",
+    "lat": 55.87474,
+    "lng": -4.293,
+    "summary": [
+      "전구 조명이 반짝이는 돌길 골목에 펍과 레스토랑이 모인 감성 거리",
+      "글래스고 웨스트엔드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "글래스고 대학 클로이스터 관람 후 저녁 식사 코스로 딱입니다."
+    ],
+    "highlights": [
+      "야경 골목",
+      "로컬 펍",
+      "웨스트엔드 미식"
+    ],
+    "tips": "글래스고 대학 클로이스터 관람 후 저녁 식사 코스로 딱입니다.",
+    "priceRange": "£15 ~ £30",
+    "tags": [
+      "글래스고",
+      "웨스트엔드",
+      "야경 골목",
+      "로컬 펍"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-singl-end",
+    "title": "싱글엔드 가넷힐 (Singl-end Garnethill)",
+    "subtitle": "수제 사워도우 브런치와 시나몬 번으로 인기 높은 인더스트리얼 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%A0%BC%E6%8B%89%E6%96%AF%E5%93%A5%20Singl-end",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "글래스고",
+    "district": "가넷힐",
+    "address": "Renfrew Street, Woodside, Glasgow",
+    "lat": 55.86666,
+    "lng": -4.2685,
+    "summary": [
+      "수제 사워도우 브런치와 시나몬 번으로 인기 높은 인더스트리얼 카페",
+      "글래스고 가넷힐 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "주말에는 예약 없이 가면 대기할 수 있어 사전 예약을 추천합니다."
+    ],
+    "highlights": [
+      "스코틀랜드 브런치",
+      "시나몬 번",
+      "홈메이드 케이크"
+    ],
+    "tips": "주말에는 예약 없이 가면 대기할 수 있어 사전 예약을 추천합니다.",
+    "priceRange": "£12 ~ £22",
+    "tags": [
+      "글래스고",
+      "가넷힐",
+      "스코틀랜드 브런치",
+      "시나몬 번"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-cardiff-market",
+    "title": "카디프 센트럴 마켓 (Cardiff Market)",
+    "subtitle": "빅토리아 시대 실내 시장에서 갓 구운 웰시 케이크를 맛보는 로컬 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%A1%E8%BF%AA%E5%A4%AB%20%E5%B8%82%E5%9C%BA%20Welsh%20Cakes",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "카디프",
+    "district": "카디프 중심부",
+    "address": "Saint Mary Street, Castle, Cardiff",
+    "lat": 51.48015,
+    "lng": -3.17865,
+    "summary": [
+      "빅토리아 시대 실내 시장에서 갓 구운 웰시 케이크를 맛보는 로컬 명소",
+      "카디프 카디프 중심부 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "바키스(Bakestones)에서 따끈하게 바로 구워낸 웰시 케이크를 꼭 드셔보세요."
+    ],
+    "highlights": [
+      "웰시 케이크",
+      "빅토리아 마켓",
+      "로컬 스낵"
+    ],
+    "tips": "바키스(Bakestones)에서 따끈하게 바로 구워낸 웰시 케이크를 꼭 드셔보세요.",
+    "priceRange": "£3 ~ £10",
+    "tags": [
+      "카디프",
+      "카디프 중심부",
+      "웰시 케이크",
+      "빅토리아 마켓"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-morgan-arcade",
+    "title": "모건 아케이드 (Morgan Arcade)",
+    "subtitle": "19세기 유리 천장 아래 독립 부티크·빈티지·레코드 숍이 모인 아케이드",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%8D%A1%E8%BF%AA%E5%A4%AB%20%E6%8B%B1%E5%BB%8A%20Morgan%20Arcade",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "카디프",
+    "district": "카디프 중심부",
+    "address": "Morgan Arcade, Cardiff City Centre, Cardiff",
+    "lat": 51.47888,
+    "lng": -3.1771,
+    "summary": [
+      "19세기 유리 천장 아래 독립 부티크·빈티지·레코드 숍이 모인 아케이드",
+      "카디프 카디프 중심부 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "로열 아케이드와 나란히 이어져 있어 비 오는 날 쇼핑하기 완벽합니다."
+    ],
+    "highlights": [
+      "빅토리아 아케이드",
+      "독립 편집숍",
+      "감성 쇼핑"
+    ],
+    "tips": "로열 아케이드와 나란히 이어져 있어 비 오는 날 쇼핑하기 완벽합니다.",
+    "priceRange": "무료",
+    "tags": [
+      "카디프",
+      "카디프 중심부",
+      "빅토리아 아케이드",
+      "독립 편집숍"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-jannettas-gelateria",
+    "title": "재네타스 젤라테리아 (Jannettas Gelateria)",
+    "subtitle": "1908년부터 4대째 이어오는 스코틀랜드 대표 수제 젤라토 명가",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%9C%A3%E5%AE%89%E5%BE%B7%E9%B2%81%E6%96%AF%20Jannettas%20%E5%86%B0%E6%B7%87%E6%B7%8B",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "세인트앤드루스",
+    "district": "사우스 스트리트",
+    "address": "South Street, 31",
+    "lat": 56.33974,
+    "lng": -2.79158,
+    "summary": [
+      "1908년부터 4대째 이어오는 스코틀랜드 대표 수제 젤라토 명가",
+      "세인트앤드루스 사우스 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "50가지가 넘는 맛 중 스코틀랜드 특유의 아이언브루·타블렛 맛을 추천합니다."
+    ],
+    "highlights": [
+      "백년 젤라토",
+      "아이언브루 맛",
+      "해변 디저트"
+    ],
+    "tips": "50가지가 넘는 맛 중 스코틀랜드 특유의 아이언브루·타블렛 맛을 추천합니다.",
+    "priceRange": "£4 ~ £8",
+    "tags": [
+      "세인트앤드루스",
+      "사우스 스트리트",
+      "백년 젤라토",
+      "아이언브루 맛"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-gbr-web-curated-northpoint-cafe",
+    "title": "노스포인트 카페 (Northpoint Cafe)",
+    "subtitle": "영국 왕실 커플이 대학 시절 자주 찾던 아늑한 스코틀랜드 브런치 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%9C%A3%E5%AE%89%E5%BE%B7%E9%B2%81%E6%96%AF%20Northpoint%20Cafe",
+    "authorHandle": "",
+    "country": "영국",
+    "city": "세인트앤드루스",
+    "district": "노스 스트리트",
+    "address": "North Street, 24",
+    "lat": 56.34061,
+    "lng": -2.79093,
+    "summary": [
+      "영국 왕실 커플이 대학 시절 자주 찾던 아늑한 스코틀랜드 브런치 카페",
+      "세인트앤드루스 노스 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "오전 브런치 시간대에는 자리가 금방 차니 여유 있게 방문하세요."
+    ],
+    "highlights": [
+      "브런치",
+      "스콘",
+      "대학가 카페"
+    ],
+    "tips": "오전 브런치 시간대에는 자리가 금방 차니 여유 있게 방문하세요.",
+    "priceRange": "£8 ~ £16",
+    "tags": [
+      "세인트앤드루스",
+      "노스 스트리트",
+      "브런치",
+      "스콘"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-fra-web-curated-cedric-grolet-opera",
+    "title": "세드릭 그롤레 오페라 (Cédric Grolet Opéra)",
+    "subtitle": "과일 모양 예술 디저트와 완벽한 크루아상으로 유명한 파리 대표 파티세리",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20Cedric%20Grolet%20%E7%94%9C%E5%93%81",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "오페라",
+    "address": "Avenue de l'Opéra, 35, Paris 2e Arrondissement, Paris",
+    "lat": 48.86796,
+    "lng": 2.3332,
+    "summary": [
+      "과일 모양 예술 디저트와 완벽한 크루아상으로 유명한 파리 대표 파티세리",
+      "파리 오페라 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "온라인 사전 예약 픽업을 이용하면 긴 줄을 피할 수 있습니다."
+    ],
+    "highlights": [
+      "과일 케이크",
+      "크루아상",
+      "파리 파티세리"
+    ],
+    "tips": "온라인 사전 예약 픽업을 이용하면 긴 줄을 피할 수 있습니다.",
+    "priceRange": "€15 ~ €35",
+    "tags": [
+      "파리",
+      "오페라",
+      "과일 케이크",
+      "크루아상"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-fra-web-curated-pierre-herme",
+    "title": "피에르 에르메 (Pierre Hermé Bonaparte)",
+    "subtitle": "장미·라즈베리·리치 조합의 이스파한 마카롱으로 유명한 디저트 부티크",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20Pierre%20Herme%20%E9%A9%AC%E5%8D%A1%E9%BE%99",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "생제르맹",
+    "address": "Rue Jean du Bellay, Paris 4e Arrondissement, Paris",
+    "lat": 48.85319,
+    "lng": 2.35356,
+    "summary": [
+      "장미·라즈베리·리치 조합의 이스파한 마카롱으로 유명한 디저트 부티크",
+      "파리 생제르맹 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "선물용 마카롱 박스와 이스파한 케이크를 함께 맛보세요."
+    ],
+    "highlights": [
+      "이스파한",
+      "마카롱",
+      "프렌치 디저트"
+    ],
+    "tips": "선물용 마카롱 박스와 이스파한 케이크를 함께 맛보세요.",
+    "priceRange": "€10 ~ €28",
+    "tags": [
+      "파리",
+      "생제르맹",
+      "이스파한",
+      "마카롱"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-fra-web-curated-cafe-de-flore",
+    "title": "카페 드 플로르 (Café de Flore)",
+    "subtitle": "파리 문학·예술가들이 사랑한 생제르맹 대표 노천 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20%E8%8A%B1%E7%A5%9E%E5%92%96%E5%95%A1%E9%A6%86",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "생제르맹",
+    "address": "Rue Saint-Benoît, Paris 6e Arrondissement, Paris",
+    "lat": 48.85414,
+    "lng": 2.33263,
+    "summary": [
+      "파리 문학·예술가들이 사랑한 생제르맹 대표 노천 카페",
+      "파리 생제르맹 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "오전 8~9시 사이 방문하면 비교적 한적하게 테라스에 앉을 수 있습니다."
+    ],
+    "highlights": [
+      "핫초콜릿",
+      "크루아상",
+      "파리 노천카페"
+    ],
+    "tips": "오전 8~9시 사이 방문하면 비교적 한적하게 테라스에 앉을 수 있습니다.",
+    "priceRange": "€12 ~ €25",
+    "tags": [
+      "파리",
+      "생제르맹",
+      "핫초콜릿",
+      "크루아상"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-fra-web-curated-l-as-du-fallafel",
+    "title": "라스 뒤 팔라펠 (L'As du Fallafel)",
+    "subtitle": "바삭한 팔라펠과 가지·소스가 어우러진 마레 지구 최고 가성비 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20%E7%8E%9B%E9%BB%91%E5%8C%BA%20Falafel",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "마레 지구",
+    "address": "Rue des Rosiers, Paris 4e Arrondissement, Paris",
+    "lat": 48.85742,
+    "lng": 2.35907,
+    "summary": [
+      "바삭한 팔라펠과 가지·소스가 어우러진 마레 지구 최고 가성비 명소",
+      "파리 마레 지구 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "토요일은 휴무이며, 테이크아웃 줄이 훨씬 빠릅니다."
+    ],
+    "highlights": [
+      "팔라펠 피타",
+      "마레 맛집",
+      "가성비 점심"
+    ],
+    "tips": "토요일은 휴무이며, 테이크아웃 줄이 훨씬 빠릅니다.",
+    "priceRange": "€9 ~ €15",
+    "tags": [
+      "파리",
+      "마레 지구",
+      "팔라펠 피타",
+      "마레 맛집"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-fra-web-curated-citypharma",
+    "title": "시티파르마 (Citypharma)",
+    "subtitle": "프랑스 더마 코스메틱과 약국 화장품을 합리적인 가격에 쇼핑하는 성지",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20Citypharma%20%E8%8D%AF%E5%A6%86",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "생제르맹",
+    "address": "Rue du Four, 26, Paris 6e Arrondissement, Paris",
+    "lat": 48.85274,
+    "lng": 2.33336,
+    "summary": [
+      "프랑스 더마 코스메틱과 약국 화장품을 합리적인 가격에 쇼핑하는 성지",
+      "파리 생제르맹 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "평일 오전 오픈 직후 방문하면 가장 쾌적하게 쇼핑할 수 있습니다."
+    ],
+    "highlights": [
+      "프랑스 약국 화장품",
+      "더마 스킨케어",
+      "택스리펀"
+    ],
+    "tips": "평일 오전 오픈 직후 방문하면 가장 쾌적하게 쇼핑할 수 있습니다.",
+    "priceRange": "€20 ~ €100",
+    "tags": [
+      "파리",
+      "생제르맹",
+      "프랑스 약국 화장품",
+      "더마 스킨케어"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-fra-web-curated-merci",
+    "title": "메르시 (Merci)",
+    "subtitle": "빨간 클래식 자동차가 반기는 마레 지구의 라이프스타일·패션 편집숍",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20Merci%20%E4%B9%B0%E6%89%8B%E5%BA%97",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "마레 지구",
+    "address": "Boulevard Beaumarchais, 111, Paris 11e Arrondissement, Paris",
+    "lat": 48.86077,
+    "lng": 2.36693,
+    "summary": [
+      "빨간 클래식 자동차가 반기는 마레 지구의 라이프스타일·패션 편집숍",
+      "파리 마레 지구 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "1층 리빙·문구와 함께 안쪽 북카페에서 잠시 쉬어가기 좋습니다."
+    ],
+    "highlights": [
+      "에코백",
+      "리빙 편집숍",
+      "북카페"
+    ],
+    "tips": "1층 리빙·문구와 함께 안쪽 북카페에서 잠시 쉬어가기 좋습니다.",
+    "priceRange": "€25 ~ €150",
+    "tags": [
+      "파리",
+      "마레 지구",
+      "에코백",
+      "리빙 편집숍"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-fra-web-curated-nose-paris",
+    "title": "노즈 파리 (Nose Paris)",
+    "subtitle": "취향 진단을 통해 세계 니치 향수를 추천받는 파리 대표 향수 부티크",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20Nose%20%E9%A6%99%E6%B0%B4%E4%B9%B0%E6%89%8B%E5%BA%97",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "몽토르게이",
+    "address": "Rue Bachaumont, 20, Paris 2e Arrondissement, Paris",
+    "lat": 48.86625,
+    "lng": 2.34476,
+    "summary": [
+      "취향 진단을 통해 세계 니치 향수를 추천받는 파리 대표 향수 부티크",
+      "파리 몽토르게이 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "무료 향기 진단 서비스로 나만의 파리 향수를 찾아보세요."
+    ],
+    "highlights": [
+      "니치 향수",
+      "맞춤 향 추천",
+      "향수 편집숍"
+    ],
+    "tips": "무료 향기 진단 서비스로 나만의 파리 향수를 찾아보세요.",
+    "priceRange": "€80 ~ €250",
+    "tags": [
+      "파리",
+      "몽토르게이",
+      "니치 향수",
+      "맞춤 향 추천"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-esp-web-curated-el-nacional",
+    "title": "엘 나시오날 (El Nacional)",
+    "subtitle": "19세기 차고를 개조한 화려한 공간에 타파스·해산물 바가 모인 미식 홀",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3%20El%20Nacional",
+    "authorHandle": "",
+    "country": "스페인",
+    "city": "바르셀로나",
+    "district": "에이샴플라",
+    "address": "Carrer de la Diputació, l'Eixample, Barcelona",
+    "lat": 41.39069,
+    "lng": 2.16848,
+    "summary": [
+      "19세기 차고를 개조한 화려한 공간에 타파스·해산물 바가 모인 미식 홀",
+      "바르셀로나 에이샴플라 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "4개 레스토랑 구역 중 원하는 스타일에 맞춰 줄을 서면 됩니다."
+    ],
+    "highlights": [
+      "타파스 바",
+      "해산물 플래터",
+      "웅장한 인테리어"
+    ],
+    "tips": "4개 레스토랑 구역 중 원하는 스타일에 맞춰 줄을 서면 됩니다.",
+    "priceRange": "€20 ~ €45",
+    "tags": [
+      "바르셀로나",
+      "에이샴플라",
+      "타파스 바",
+      "해산물 플래터"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-esp-web-curated-bubo-barcelona",
+    "title": "부보 바르셀로나 (Bubó Barcelona)",
+    "subtitle": "세계 페이스트리 대회 수상작 초콜릿 케이크로 유명한 디저트 부티크",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3%20Bubo%20%E7%94%9C%E5%93%81",
+    "authorHandle": "",
+    "country": "스페인",
+    "city": "바르셀로나",
+    "district": "보른 지구",
+    "address": "Carrer de les Caputxes, 10, Ciutat Vella, Barcelona",
+    "lat": 41.38313,
+    "lng": 2.18185,
+    "summary": [
+      "세계 페이스트리 대회 수상작 초콜릿 케이크로 유명한 디저트 부티크",
+      "바르셀로나 보른 지구 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "산타 마리아 델 마르 성당 바로 앞이라 동선이 완벽합니다."
+    ],
+    "highlights": [
+      "샤비나 초콜릿 케이크",
+      "수제 봉봉",
+      "디저트 카페"
+    ],
+    "tips": "산타 마리아 델 마르 성당 바로 앞이라 동선이 완벽합니다.",
+    "priceRange": "€7 ~ €18",
+    "tags": [
+      "바르셀로나",
+      "보른 지구",
+      "샤비나 초콜릿 케이크",
+      "수제 봉봉"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-esp-web-curated-santa-eulalia",
+    "title": "산타 에울랄리아 (Santa Eulalia)",
+    "subtitle": "1843년 설립된 바르셀로나 대표 럭셔리 패션·니치 향수 편집숍",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E5%A1%9E%E7%BD%97%E9%82%A3%20Santa%20Eulalia%20%E4%B9%B0%E6%89%8B%E5%BA%97",
+    "authorHandle": "",
+    "country": "스페인",
+    "city": "바르셀로나",
+    "district": "그라시아 거리",
+    "address": "Carrer de Santiago Ramón y Cajal, l'Hospitalet de Llobregat",
+    "lat": 41.36877,
+    "lng": 2.12858,
+    "summary": [
+      "1843년 설립된 바르셀로나 대표 럭셔리 패션·니치 향수 편집숍",
+      "바르셀로나 그라시아 거리 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "자체 제작 향수 라인과 정원 테라스 카페도 함께 운영합니다."
+    ],
+    "highlights": [
+      "럭셔리 편집숍",
+      "니치 향수",
+      "그라시아 쇼핑"
+    ],
+    "tips": "자체 제작 향수 라인과 정원 테라스 카페도 함께 운영합니다.",
+    "priceRange": "€50 ~ €300",
+    "tags": [
+      "바르셀로나",
+      "그라시아 거리",
+      "럭셔리 편집숍",
+      "니치 향수"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-ita-web-curated-la-casa-del-caffe-tazza-d-oro",
+    "title": "타짜 도로 (La Casa del Caffè Tazza d'Oro)",
+    "subtitle": "판테온 옆에서 즐기는 에스프레소와 생크림 얹은 커피 그라니타 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BD%97%E9%A9%AC%20%E9%87%91%E6%9D%AF%E5%92%96%E5%95%A1%20Tazza%20d%27Oro",
+    "authorHandle": "",
+    "country": "이탈리아",
+    "city": "로마",
+    "district": "판테온",
+    "address": "Via degli Orfani, 84, Municipio Roma I, Roma",
+    "lat": 41.89959,
+    "lng": 12.47749,
+    "summary": [
+      "판테온 옆에서 즐기는 에스프레소와 생크림 얹은 커피 그라니타 명소",
+      "로마 판테온 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "먼저 카운터에서 결제한 뒤 영수증을 바리스타에게 건네세요."
+    ],
+    "highlights": [
+      "커피 그라니타",
+      "에스프레소",
+      "원두 기념품"
+    ],
+    "tips": "먼저 카운터에서 결제한 뒤 영수증을 바리스타에게 건네세요.",
+    "priceRange": "€2 ~ €6",
+    "tags": [
+      "로마",
+      "판테온",
+      "커피 그라니타",
+      "에스프레소"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-ita-web-curated-giolitti",
+    "title": "지올리티 (Giolitti)",
+    "subtitle": "1900년부터 이어진 로마 최고령 클래식 젤라테리아",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BD%97%E9%A9%AC%20Giolitti%20%E5%86%B0%E6%B7%87%E6%B7%8B",
+    "authorHandle": "",
+    "country": "이탈리아",
+    "city": "로마",
+    "district": "판테온",
+    "address": "Via Giovanni Giolitti, Municipio Roma I, Roma",
+    "lat": 41.89755,
+    "lng": 12.50536,
+    "summary": [
+      "1900년부터 이어진 로마 최고령 클래식 젤라테리아",
+      "로마 판테온 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "생크림(Panna) 추가를 요청하면 더욱 부드럽습니다."
+    ],
+    "highlights": [
+      "피스타치오 젤라토",
+      "리소(쌀) 맛",
+      "클래식 젤라토"
+    ],
+    "tips": "생크림(Panna) 추가를 요청하면 더욱 부드럽습니다.",
+    "priceRange": "€4 ~ €8",
+    "tags": [
+      "로마",
+      "판테온",
+      "피스타치오 젤라토",
+      "리소(쌀) 맛"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-ita-web-curated-pompi-tiramisu",
+    "title": "폼피 티라미수 (Pompi)",
+    "subtitle": "클래식과 피스타치오·딸기 맛으로 유명한 로마 대표 티라미수 전문점",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BD%97%E9%A9%AC%20Pompi%20%E6%8F%90%E6%8B%89%E7%B1%B3%E8%8B%8F",
+    "authorHandle": "",
+    "country": "이탈리아",
+    "city": "로마",
+    "district": "스페인 광장",
+    "address": "Via della Croce, 88, Municipio Roma I, Roma",
+    "lat": 41.9065,
+    "lng": 12.48081,
+    "summary": [
+      "클래식과 피스타치오·딸기 맛으로 유명한 로마 대표 티라미수 전문점",
+      "로마 스페인 광장 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "스페인 광장 계단 근처 지점에서 간편하게 픽업할 수 있습니다."
+    ],
+    "highlights": [
+      "클래식 티라미수",
+      "피스타치오 티라미수",
+      "디저트"
+    ],
+    "tips": "스페인 광장 계단 근처 지점에서 간편하게 픽업할 수 있습니다.",
+    "priceRange": "€5 ~ €8",
+    "tags": [
+      "로마",
+      "스페인 광장",
+      "클래식 티라미수",
+      "피스타치오 티라미수"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-ita-web-curated-pasticceria-marchesi",
+    "title": "마르케시 1824 (Pasticceria Marchesi 1824)",
+    "subtitle": "민트 그린 클래식 인테리어 속에서 에스프레소와 페이스트리를 즐기는 200년 명가",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%B1%B3%E5%85%B0%20Marchesi%201824",
+    "authorHandle": "",
+    "country": "이탈리아",
+    "city": "밀라노",
+    "district": "갤러리아",
+    "address": "Via Santa Maria alla Porta, 11a, Municipio 1, Milano",
+    "lat": 45.46549,
+    "lng": 9.18065,
+    "summary": [
+      "민트 그린 클래식 인테리어 속에서 에스프레소와 페이스트리를 즐기는 200년 명가",
+      "밀라노 갤러리아 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "갈레리아 2층 지점은 아케이드가 내려다보여 전망이 훌륭합니다."
+    ],
+    "highlights": [
+      "파네토네",
+      "카푸치노",
+      "민트 인테리어"
+    ],
+    "tips": "갈레리아 2층 지점은 아케이드가 내려다보여 전망이 훌륭합니다.",
+    "priceRange": "€8 ~ €22",
+    "tags": [
+      "밀라노",
+      "갤러리아",
+      "파네토네",
+      "카푸치노"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-ita-web-curated-10-corso-como",
+    "title": "10 꼬르소 꼬모 (10 Corso Como)",
+    "subtitle": "패션·뷰티·디자인 서적과 정원 카페가 공존하는 세계 최초 콘셉트 스토어",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%B1%B3%E5%85%B0%2010%20Corso%20Como",
+    "authorHandle": "",
+    "country": "이탈리아",
+    "city": "밀라노",
+    "district": "꼬르소 꼬모",
+    "address": "Corso Como, 10, Porta Garibaldi, Milano",
+    "lat": 45.48186,
+    "lng": 9.18778,
+    "summary": [
+      "패션·뷰티·디자인 서적과 정원 카페가 공존하는 세계 최초 콘셉트 스토어",
+      "밀라노 꼬르소 꼬모 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "옥상 테라스와 2층 갤러리 전시까지 함께 둘러보세요."
+    ],
+    "highlights": [
+      "콘셉트 스토어",
+      "니치 뷰티",
+      "정원 카페"
+    ],
+    "tips": "옥상 테라스와 2층 갤러리 전시까지 함께 둘러보세요.",
+    "priceRange": "€30 ~ €200",
+    "tags": [
+      "밀라노",
+      "꼬르소 꼬모",
+      "콘셉트 스토어",
+      "니치 뷰티"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-nld-web-curated-van-stapele-koekmakerij",
+    "title": "반 스타펠레 쿠키 (Van Stapele Koekmakerij)",
+    "subtitle": "화이트 초콜릿이 녹아내리는 단 한 가지 다크 초코 쿠키로 유명한 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%98%BF%E5%A7%86%E6%96%AF%E7%89%B9%E4%B8%B9%20Van%20Stapele%20%E6%9B%B2%E5%A5%87",
+    "authorHandle": "",
+    "country": "네덜란드",
+    "city": "암스테르담",
+    "district": "싱겔 운하",
+    "address": "Rokin, 17, Centrum, Amsterdam",
+    "lat": 52.37198,
+    "lng": 4.89337,
+    "summary": [
+      "화이트 초콜릿이 녹아내리는 단 한 가지 다크 초코 쿠키로 유명한 명소",
+      "암스테르담 싱겔 운하 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "갓 구워져 따뜻할 때 바로 한 입 먹는 것이 최고입니다."
+    ],
+    "highlights": [
+      "초콜릿 용암 쿠키",
+      "싱겔 운하",
+      "선물용 틴박스"
+    ],
+    "tips": "갓 구워져 따뜻할 때 바로 한 입 먹는 것이 최고입니다.",
+    "priceRange": "€3 ~ €15",
+    "tags": [
+      "암스테르담",
+      "싱겔 운하",
+      "초콜릿 용암 쿠키",
+      "싱겔 운하"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-nld-web-curated-winkel-43",
+    "title": "빙켈 43 (Winkel 43)",
+    "subtitle": "두툼한 시나몬 사과와 생크림을 듬뿍 올린 암스테르담 최고 애플파이",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%98%BF%E5%A7%86%E6%96%AF%E7%89%B9%E4%B8%B9%20Winkel%2043%20%E8%8B%B9%E6%9E%9C%E6%B4%BE",
+    "authorHandle": "",
+    "country": "네덜란드",
+    "city": "암스테르담",
+    "district": "요르단 지구",
+    "address": "Noordermarkt, 43, Centrum, Amsterdam",
+    "lat": 52.37908,
+    "lng": 4.88623,
+    "summary": [
+      "두툼한 시나몬 사과와 생크림을 듬뿍 올린 암스테르담 최고 애플파이",
+      "암스테르담 요르단 지구 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "토요일 노르더르마르크트 시장과 함께 들르면 완벽합니다."
+    ],
+    "highlights": [
+      "네덜란드 애플파이",
+      "요르단 지구",
+      "운하 테라스"
+    ],
+    "tips": "토요일 노르더르마르크트 시장과 함께 들르면 완벽합니다.",
+    "priceRange": "€7 ~ €15",
+    "tags": [
+      "암스테르담",
+      "요르단 지구",
+      "네덜란드 애플파이",
+      "요르단 지구"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-nld-web-curated-skins-cosmetics",
+    "title": "스킨스 코스메틱스 (Skins Cosmetics)",
+    "subtitle": "유럽 니치 향수와 클린 뷰티 브랜드를 엄선해 선보이는 뷰티 부티크",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%98%BF%E5%A7%86%E6%96%AF%E7%89%B9%E4%B8%B9%20Skins%20Cosmetics%20%E7%BE%8E%E5%A6%86",
+    "authorHandle": "",
+    "country": "네덜란드",
+    "city": "암스테르담",
+    "district": "나인 스트리트",
+    "address": "Runstraat, 11-H, Centrum, Amsterdam",
+    "lat": 52.36883,
+    "lng": 4.88368,
+    "summary": [
+      "유럽 니치 향수와 클린 뷰티 브랜드를 엄선해 선보이는 뷰티 부티크",
+      "암스테르담 나인 스트리트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "나인 스트리트 운하 쇼핑 동선 중 꼭 들러볼 만합니다."
+    ],
+    "highlights": [
+      "니치 향수",
+      "유럽 스킨케어",
+      "나인 스트리트"
+    ],
+    "tips": "나인 스트리트 운하 쇼핑 동선 중 꼭 들러볼 만합니다.",
+    "priceRange": "€40 ~ €180",
+    "tags": [
+      "암스테르담",
+      "나인 스트리트",
+      "니치 향수",
+      "유럽 스킨케어"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-glitch-coffee-roasters",
+    "title": "글리치 커피 앤 로스터스 (Glitch Coffee & Roasters)",
+    "subtitle": "싱글 오리진 라이트 로스팅 핸드드립으로 세계 커피 애호가가 찾는 로스터리",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E4%BA%AC%20Glitch%20Coffee",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "도쿄",
+    "district": "진보초",
+    "address": "築地川銀座公園, 中央区",
+    "lat": 35.66889,
+    "lng": 139.76867,
+    "summary": [
+      "싱글 오리진 라이트 로스팅 핸드드립으로 세계 커피 애호가가 찾는 로스터리",
+      "도쿄 진보초 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "바리스타와 원두 향을 직접 고르는 테이스팅 경험이 특별합니다."
+    ],
+    "highlights": [
+      "핸드드립",
+      "라이트 로스팅",
+      "진보초 카페"
+    ],
+    "tips": "바리스타와 원두 향을 직접 고르는 테이스팅 경험이 특별합니다.",
+    "priceRange": "¥800 ~ ¥2,000",
+    "tags": [
+      "도쿄",
+      "진보초",
+      "핸드드립",
+      "라이트 로스팅"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-koffee-mameya",
+    "title": "커피 마메야 (Koffee Mameya)",
+    "subtitle": "원두 컨설팅과 맞춤형 핸드드립을 경험하는 미니멀한 커피 바",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E4%BA%AC%20Koffee%20Mameya",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "도쿄",
+    "district": "오모테산도",
+    "address": "原二本通り, 渋谷区",
+    "lat": 35.66848,
+    "lng": 139.7109,
+    "summary": [
+      "원두 컨설팅과 맞춤형 핸드드립을 경험하는 미니멀한 커피 바",
+      "도쿄 오모테산도 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "좌석 없이 서서 즐기는 바 형태이며 오전 오픈 전 대기가 적습니다."
+    ],
+    "highlights": [
+      "원두 컨설팅",
+      "오모테산도",
+      "스페셜티 커피"
+    ],
+    "tips": "좌석 없이 서서 즐기는 바 형태이며 오전 오픈 전 대기가 적습니다.",
+    "priceRange": "¥700 ~ ¥1,800",
+    "tags": [
+      "도쿄",
+      "오모테산도",
+      "원두 컨설팅",
+      "오모테산도"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-cosme-tokyo",
+    "title": "앳코스메 도쿄 (@cosme TOKYO)",
+    "subtitle": "일본 인기 스킨케어·메이크업 베스트셀러를 한눈에 테스트하는 대형 뷰티 스토어",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E4%BA%AC%20%E5%8E%9F%E5%AE%BF%20cosme%20%E7%BE%8E%E5%A6%86",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "도쿄",
+    "district": "하라주쿠",
+    "address": "表参道, 渋谷区",
+    "lat": 35.67016,
+    "lng": 139.70313,
+    "summary": [
+      "일본 인기 스킨케어·메이크업 베스트셀러를 한눈에 테스트하는 대형 뷰티 스토어",
+      "도쿄 하라주쿠 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "하라주쿠역 바로 앞이라 여권을 챙겨 면세 혜택을 받으세요."
+    ],
+    "highlights": [
+      "일본 뷰티 랭킹",
+      "드럭스토어+백화점",
+      "면세 쇼핑"
+    ],
+    "tips": "하라주쿠역 바로 앞이라 여권을 챙겨 면세 혜택을 받으세요.",
+    "priceRange": "¥1,000 ~ ¥15,000",
+    "tags": [
+      "도쿄",
+      "하라주쿠",
+      "일본 뷰티 랭킹",
+      "드럭스토어+백화점"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-dover-street-market-ginza",
+    "title": "도버 스트리트 마켓 긴자 (Dover Street Market Ginza)",
+    "subtitle": "아방가르드 패션과 예술 설치물이 어우러진 7층 규모 대표 편집숍",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E4%BA%AC%20%E9%93%B6%E5%BA%A7%20DSMG%20%E4%B9%B0%E6%89%8B%E5%BA%97",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "도쿄",
+    "district": "긴자",
+    "address": "銀座すずらん通り, 中央区",
+    "lat": 35.67046,
+    "lng": 139.76315,
+    "summary": [
+      "아방가르드 패션과 예술 설치물이 어우러진 7층 규모 대표 편집숍",
+      "도쿄 긴자 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "꼭대기 층 로즈 베이커리 카페에서 잠시 쉬어가기 좋습니다."
+    ],
+    "highlights": [
+      "디자이너 편집숍",
+      "로즈 베이커리",
+      "긴자 쇼핑"
+    ],
+    "tips": "꼭대기 층 로즈 베이커리 카페에서 잠시 쉬어가기 좋습니다.",
+    "priceRange": "¥10,000 ~ ¥80,000",
+    "tags": [
+      "도쿄",
+      "긴자",
+      "디자이너 편집숍",
+      "로즈 베이커리"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-mel-coffee-roasters",
+    "title": "멜 커피 로스터스 (Mel Coffee Roasters)",
+    "subtitle": "따뜻한 우드 톤 공간에서 정교한 핸드드립을 내리는 오사카 대표 로스터리",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E9%98%AA%20Mel%20Coffee",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "오사카",
+    "district": "신마치",
+    "address": "新町通, 西区, 大阪市",
+    "lat": 34.67682,
+    "lng": 135.49587,
+    "summary": [
+      "따뜻한 우드 톤 공간에서 정교한 핸드드립을 내리는 오사카 대표 로스터리",
+      "오사카 신마치 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "테이크아웃 위주의 아담한 공간이라 산책하며 즐기기 좋습니다."
+    ],
+    "highlights": [
+      "핸드드립",
+      "싱글 오리진",
+      "신마치 카페"
+    ],
+    "tips": "테이크아웃 위주의 아담한 공간이라 산책하며 즐기기 좋습니다.",
+    "priceRange": "¥600 ~ ¥1,200",
+    "tags": [
+      "오사카",
+      "신마치",
+      "핸드드립",
+      "싱글 오리진"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-kuromon-ichiba-market",
+    "title": "구로몬 시장 (Kuromon Ichiba Market)",
+    "subtitle": "신선한 해산물 꼬치·성게·와규를 즉석에서 맛보는 오사카의 부엌",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E9%98%AA%20%E9%BB%91%E9%97%A8%E5%B8%82%E5%9C%BA",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "오사카",
+    "district": "닛폰바시",
+    "address": "黒門市場 親栄会, 中央区, 大阪市",
+    "lat": 34.6658,
+    "lng": 135.50702,
+    "summary": [
+      "신선한 해산물 꼬치·성게·와규를 즉석에서 맛보는 오사카의 부엌",
+      "오사카 닛폰바시 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "오전 10시~오후 2시 사이에 가장 활기차고 재료가 신선합니다."
+    ],
+    "highlights": [
+      "해산물 꼬치",
+      "와규 구이",
+      "로컬 시장"
+    ],
+    "tips": "오전 10시~오후 2시 사이에 가장 활기차고 재료가 신선합니다.",
+    "priceRange": "¥1,500 ~ ¥4,000",
+    "tags": [
+      "오사카",
+      "닛폰바시",
+      "해산물 꼬치",
+      "와규 구이"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-biotop-osaka",
+    "title": "비오톱 오사카 (BIOTOP Osaka)",
+    "subtitle": "그린 플랜트·니치 뷰티·패션과 루프탑 피자 카페가 어우러진 라이프스타일 공간",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E9%98%AA%20BIOTOP%20%E4%B9%B0%E6%89%8B%E5%BA%97",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "오사카",
+    "district": "호리에",
+    "address": "南堀江立花通（オレンジストリート）, 西区, 大阪市",
+    "lat": 34.67091,
+    "lng": 135.49543,
+    "summary": [
+      "그린 플랜트·니치 뷰티·패션과 루프탑 피자 카페가 어우러진 라이프스타일 공간",
+      "오사카 호리에 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "오렌지 스트리트 빈티지 숍 투어와 함께 묶어 둘러보세요."
+    ],
+    "highlights": [
+      "보태니컬 뷰티",
+      "편집숍",
+      "호리에 쇼핑"
+    ],
+    "tips": "오렌지 스트리트 빈티지 숍 투어와 함께 묶어 둘러보세요.",
+    "priceRange": "¥3,000 ~ ¥30,000",
+    "tags": [
+      "오사카",
+      "호리에",
+      "보태니컬 뷰티",
+      "편집숍"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-arabica-kyoto-higashiyama",
+    "title": "아라비카 교토 히가시야마 (% Arabica Kyoto Higashiyama)",
+    "subtitle": "야사카의 탑 골목에서 즐기는 고소한 교토 라떼 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BA%AC%E9%83%BD%20%E4%B8%9C%E5%B1%B1%20Arabica%20%E5%92%96%E5%95%A1",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "교토",
+    "district": "히가시야마",
+    "address": "八坂通, 東山区, 京都市",
+    "lat": 34.99864,
+    "lng": 135.77828,
+    "summary": [
+      "야사카의 탑 골목에서 즐기는 고소한 교토 라떼 명소",
+      "교토 히가시야마 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "이른 아침 8~9시에 방문하면 한적한 골목 풍경과 함께 즐길 수 있습니다."
+    ],
+    "highlights": [
+      "교토 라떼",
+      "야사카의 탑 뷰",
+      "히가시야마 산책"
+    ],
+    "tips": "이른 아침 8~9시에 방문하면 한적한 골목 풍경과 함께 즐길 수 있습니다.",
+    "priceRange": "¥600 ~ ¥900",
+    "tags": [
+      "교토",
+      "히가시야마",
+      "교토 라떼",
+      "야사카의 탑 뷰"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-nakamura-tokichi",
+    "title": "나카무라 토키치 교토역점 (Nakamura Tokichi)",
+    "subtitle": "1854년 창업한 우지 말차 명가의 진한 말차 파르페와 생초콜릿",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BA%AC%E9%83%BD%20%E4%B8%AD%E6%9D%91%E8%97%A4%E5%90%89%20%E6%8A%B9%E8%8C%B6",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "교토",
+    "district": "교토역",
+    "address": "南通り, 下京区, 京都市",
+    "lat": 34.98605,
+    "lng": 135.75825,
+    "summary": [
+      "1854년 창업한 우지 말차 명가의 진한 말차 파르페와 생초콜릿",
+      "교토 교토역 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "교토역점은 대기표 발급 후 주변 쇼핑을 하며 기다리면 효율적입니다."
+    ],
+    "highlights": [
+      "말차 파르페",
+      "말차 소바",
+      "우지 말차"
+    ],
+    "tips": "교토역점은 대기표 발급 후 주변 쇼핑을 하며 기다리면 효율적입니다.",
+    "priceRange": "¥1,200 ~ ¥2,200",
+    "tags": [
+      "교토",
+      "교토역",
+      "말차 파르페",
+      "말차 소바"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-jpn-web-curated-yojiya",
+    "title": "요지야 기온 본점 (Yojiya Gion)",
+    "subtitle": "교토 전통 기름종이와 유자 립밤·핸드크림으로 유명한 로컬 뷰티 브랜드",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BA%AC%E9%83%BD%20%E4%BC%98%E4%BD%B3%E9%9B%85%20Yojiya%20%E7%BE%8E%E5%A6%86",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "교토",
+    "district": "기온",
+    "address": "花遊小路, 中京区, 京都市",
+    "lat": 35.00408,
+    "lng": 135.76773,
+    "summary": [
+      "교토 전통 기름종이와 유자 립밤·핸드크림으로 유명한 로컬 뷰티 브랜드",
+      "교토 기온 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "기온 산책길에서 가볍게 선물용 뷰티 아이템을 고르기 좋습니다."
+    ],
+    "highlights": [
+      "전통 기름종이",
+      "유자 립밤",
+      "교토 기념품"
+    ],
+    "tips": "기온 산책길에서 가볍게 선물용 뷰티 아이템을 고르기 좋습니다.",
+    "priceRange": "¥500 ~ ¥4,000",
+    "tags": [
+      "교토",
+      "기온",
+      "전통 기름종이",
+      "유자 립밤"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-kor-web-curated-nudake-seongsu",
+    "title": "누데이크 성수 (Nudake Seongsu)",
+    "subtitle": "조형 예술 같은 말차 피크 케이크와 블랙 크루아상을 선보이는 디저트 공간",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%A6%96%E5%B0%94%20%E5%9C%A3%E6%B0%B4%E6%B4%9E%20Nudake",
+    "authorHandle": "",
+    "country": "대한민국",
+    "city": "서울",
+    "district": "성수동",
+    "address": "성수이로7길, 성수2가1동, 서울특별시",
+    "lat": 37.54151,
+    "lng": 127.05416,
+    "summary": [
+      "조형 예술 같은 말차 피크 케이크와 블랙 크루아상을 선보이는 디저트 공간",
+      "서울 성수동 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "오픈 직후 방문해야 대표 메뉴가 모두 진열된 모습을 볼 수 있습니다."
+    ],
+    "highlights": [
+      "피크 케이크",
+      "아트 디저트",
+      "성수동 카페"
+    ],
+    "tips": "오픈 직후 방문해야 대표 메뉴가 모두 진열된 모습을 볼 수 있습니다.",
+    "priceRange": "₩12,000 ~ ₩28,000",
+    "tags": [
+      "서울",
+      "성수동",
+      "피크 케이크",
+      "아트 디저트"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-kor-web-curated-gwangjang-market",
+    "title": "광장시장 (Gwangjang Market)",
+    "subtitle": "빈대떡·육회·마약김밥 등 서울 전통 길거리 미식을 한자리에서 즐기는 시장",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%A6%96%E5%B0%94%20%E5%B9%BF%E8%97%8F%E5%B8%82%E5%9C%BA",
+    "authorHandle": "",
+    "country": "대한민국",
+    "city": "서울",
+    "district": "종로",
+    "address": "창경궁로12길, 종로1·2·3·4가동, 서울특별시",
+    "lat": 37.56978,
+    "lng": 127.00065,
+    "summary": [
+      "빈대떡·육회·마약김밥 등 서울 전통 길거리 미식을 한자리에서 즐기는 시장",
+      "서울 종로 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "평일 오후 이른 시간대가 주말 저녁보다 쾌적하게 식사할 수 있습니다."
+    ],
+    "highlights": [
+      "녹두빈대떡",
+      "육회",
+      "전통 시장"
+    ],
+    "tips": "평일 오후 이른 시간대가 주말 저녁보다 쾌적하게 식사할 수 있습니다.",
+    "priceRange": "₩10,000 ~ ₩25,000",
+    "tags": [
+      "서울",
+      "종로",
+      "녹두빈대떡",
+      "육회"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-kor-web-curated-olive-young-myeongdong",
+    "title": "올리브영 명동 타운 (Olive Young Myeongdong Town)",
+    "subtitle": "K-뷰티 최신 스킨케어와 색조 베스트셀러가 집결한 글로벌 플래그십 스토어",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%A6%96%E5%B0%94%20%E6%98%8E%E6%B4%9E%20Olive%20Young",
+    "authorHandle": "",
+    "country": "대한민국",
+    "city": "서울",
+    "district": "명동",
+    "address": "명동8나길, 9, 명동, 서울특별시",
+    "lat": 37.56136,
+    "lng": 126.98444,
+    "summary": [
+      "K-뷰티 최신 스킨케어와 색조 베스트셀러가 집결한 글로벌 플래그십 스토어",
+      "서울 명동 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "2층 규모라 스킨케어·향수·색조 존을 층별로 둘러보세요."
+    ],
+    "highlights": [
+      "K-뷰티 플래그십",
+      "마스크팩",
+      "즉시 면세"
+    ],
+    "tips": "2층 규모라 스킨케어·향수·색조 존을 층별로 둘러보세요.",
+    "priceRange": "₩15,000 ~ ₩100,000",
+    "tags": [
+      "서울",
+      "명동",
+      "K-뷰티 플래그십",
+      "마스크팩"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-kor-web-curated-tamburins-seongsu",
+    "title": "탬버린즈 성수 플래그십 (Tamburins Seongsu)",
+    "subtitle": "건축적 조형미 속에서 감각적인 향수와 핸드크림을 시향하는 뷰티 공간",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%A6%96%E5%B0%94%20%E5%9C%A3%E6%B0%B4%E6%B4%9E%20Tamburins%20%E9%A6%99%E6%B0%B4",
+    "authorHandle": "",
+    "country": "대한민국",
+    "city": "서울",
+    "district": "성수동",
+    "address": "연무장5길, 성수2가3동, 서울특별시",
+    "lat": 37.54375,
+    "lng": 127.05254,
+    "summary": [
+      "건축적 조형미 속에서 감각적인 향수와 핸드크림을 시향하는 뷰티 공간",
+      "서울 성수동 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "지하 전시 공간까지 이어지니 여유 있게 시향을 즐겨보세요."
+    ],
+    "highlights": [
+      "퍼퓸 핸드크림",
+      "니치 향수",
+      "성수 플래그십"
+    ],
+    "tips": "지하 전시 공간까지 이어지니 여유 있게 시향을 즐겨보세요.",
+    "priceRange": "₩30,000 ~ ₩180,000",
+    "tags": [
+      "서울",
+      "성수동",
+      "퍼퓸 핸드크림",
+      "니치 향수"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-twn-web-curated-simple-kaffa",
+    "title": "심플 카파 (Simple Kaffa)",
+    "subtitle": "월드 바리스타 챔피언이 운영하는 대만 최고 스페셜티 커피 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%8F%B0%E5%8C%97%20%E5%85%B4%E6%B3%A2%E5%92%96%E5%95%A1%20Simple%20Kaffa",
+    "authorHandle": "",
+    "country": "대만",
+    "city": "타이베이",
+    "district": "중정구",
+    "address": "忠孝東路二段, 27, 中正區, 臺北市",
+    "lat": 25.04392,
+    "lng": 121.52776,
+    "summary": [
+      "월드 바리스타 챔피언이 운영하는 대만 최고 스페셜티 커피 명소",
+      "타이베이 중정구 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "현장 QR 대기 등록 후 화산 1914 문창원구를 구경하면 시간이 딱 맞습니다."
+    ],
+    "highlights": [
+      "챔피언 커피",
+      "말차 롤케이크",
+      "화산1914 근처"
+    ],
+    "tips": "현장 QR 대기 등록 후 화산 1914 문창원구를 구경하면 시간이 딱 맞습니다.",
+    "priceRange": "NT$200 ~ NT$450",
+    "tags": [
+      "타이베이",
+      "중정구",
+      "챔피언 커피",
+      "말차 롤케이크"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-twn-web-curated-fuhang-soy-milk",
+    "title": "푸항 또우장 (Fuhang Soy Milk)",
+    "subtitle": "따뜻한 두유와 바삭한 요우티아오·샤오빙으로 아침을 여는 타이베이 명물",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%8F%B0%E5%8C%97%20%E9%98%9C%E6%9D%AD%E8%B1%86%E6%B5%86",
+    "authorHandle": "",
+    "country": "대만",
+    "city": "타이베이",
+    "district": "중정구",
+    "address": "忠孝東路一段, 108, 中正區, 臺北市",
+    "lat": 25.04421,
+    "lng": 121.52477,
+    "summary": [
+      "따뜻한 두유와 바삭한 요우티아오·샤오빙으로 아침을 여는 타이베이 명물",
+      "타이베이 중정구 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "오전 7시 이전이나 10시 이후가 상대적으로 대기가 짧습니다."
+    ],
+    "highlights": [
+      "셴또우장",
+      "화덕 샤오빙",
+      "타이베이 조식"
+    ],
+    "tips": "오전 7시 이전이나 10시 이후가 상대적으로 대기가 짧습니다.",
+    "priceRange": "NT$80 ~ NT$180",
+    "tags": [
+      "타이베이",
+      "중정구",
+      "셴또우장",
+      "화덕 샤오빙"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-twn-web-curated-yongkang-beef-noodle",
+    "title": "융캉 우육면 (Yongkang Beef Noodle)",
+    "subtitle": "진한 홍샤오 국물과 부드러운 소고기 힘줄이 일품인 전통 우육면 맛집",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%8F%B0%E5%8C%97%20%E6%B0%B8%E5%BA%B7%E7%89%9B%E8%82%89%E9%9D%A2",
+    "authorHandle": "",
+    "country": "대만",
+    "city": "타이베이",
+    "district": "융캉제",
+    "address": "金山南路二段31巷, 17, 大安區, 臺北市",
+    "lat": 25.03292,
+    "lng": 121.52808,
+    "summary": [
+      "진한 홍샤오 국물과 부드러운 소고기 힘줄이 일품인 전통 우육면 맛집",
+      "타이베이 융캉제 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "식사 후 근처 융캉제 망고빙수와 이어서 즐겨보세요."
+    ],
+    "highlights": [
+      "홍샤오 우육면",
+      "반근반육면",
+      "융캉제 맛집"
+    ],
+    "tips": "식사 후 근처 융캉제 망고빙수와 이어서 즐겨보세요.",
+    "priceRange": "NT$260 ~ NT$340",
+    "tags": [
+      "타이베이",
+      "융캉제",
+      "홍샤오 우육면",
+      "반근반육면"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-usa-web-curated-levain-bakery",
+    "title": "르뱅 베이커리 (Levain Bakery)",
+    "subtitle": "겉은 바삭하고 속은 촉촉하게 녹아내리는 묵직한 초콜릿칩 월넛 쿠키 명가",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BA%BD%E7%BA%A6%20Levain%20Bakery%20%E6%9B%B2%E5%A5%87",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "뉴욕",
+    "district": "어퍼 웨스트사이드",
+    "address": "Amsterdam Avenue, 351, Manhattan, New York",
+    "lat": 40.78152,
+    "lng": -73.97926,
+    "summary": [
+      "겉은 바삭하고 속은 촉촉하게 녹아내리는 묵직한 초콜릿칩 월넛 쿠키 명가",
+      "뉴욕 어퍼 웨스트사이드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "센트럴파크 산책 전에 따뜻한 쿠키를 포장해 가기 좋습니다."
+    ],
+    "highlights": [
+      "초콜릿칩 월넛 쿠키",
+      "뉴욕 디저트",
+      "센트럴파크 간식"
+    ],
+    "tips": "센트럴파크 산책 전에 따뜻한 쿠키를 포장해 가기 좋습니다.",
+    "priceRange": "$5 ~ $15",
+    "tags": [
+      "뉴욕",
+      "어퍼 웨스트사이드",
+      "초콜릿칩 월넛 쿠키",
+      "뉴욕 디저트"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-usa-web-curated-dominique-ansel-bakery",
+    "title": "도미니크 앙셀 베이커리 (Dominique Ansel Bakery)",
+    "subtitle": "크로넛과 쿠키 샷을 탄생시킨 소호 대표 크리에이티브 베이커리",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BA%BD%E7%BA%A6%20Dominique%20Ansel",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "뉴욕",
+    "district": "소호",
+    "address": "Spring Street, 189, Manhattan, New York",
+    "lat": 40.72517,
+    "lng": -74.00295,
+    "summary": [
+      "크로넛과 쿠키 샷을 탄생시킨 소호 대표 크리에이티브 베이커리",
+      "뉴욕 소호 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "이달의 크로넛 맛을 원한다면 오전 오픈 직후 방문을 추천합니다."
+    ],
+    "highlights": [
+      "크로넛",
+      "DKA 퀸아망",
+      "소호 베이커리"
+    ],
+    "tips": "이달의 크로넛 맛을 원한다면 오전 오픈 직후 방문을 추천합니다.",
+    "priceRange": "$7 ~ $18",
+    "tags": [
+      "뉴욕",
+      "소호",
+      "크로넛",
+      "DKA 퀸아망"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-usa-web-curated-ralph-s-coffee",
+    "title": "랄프스 커피 (Ralph's Coffee)",
+    "subtitle": "클래식한 딥그린 인테리어 속에서 즐기는 아메리칸 헤리티지 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BA%BD%E7%BA%A6%20Ralph%27s%20Coffee",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "뉴욕",
+    "district": "어퍼 이스트사이드",
+    "address": "Madison Avenue, 888, Manhattan, New York",
+    "lat": 40.77163,
+    "lng": -73.96573,
+    "summary": [
+      "클래식한 딥그린 인테리어 속에서 즐기는 아메리칸 헤리티지 카페",
+      "뉴욕 어퍼 이스트사이드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "매디슨 애비뉴 플래그십과 함께 둘러보기 좋습니다."
+    ],
+    "highlights": [
+      "딥그린 카페",
+      "브라우니",
+      "머그컵 굿즈"
+    ],
+    "tips": "매디슨 애비뉴 플래그십과 함께 둘러보기 좋습니다.",
+    "priceRange": "$6 ~ $15",
+    "tags": [
+      "뉴욕",
+      "어퍼 이스트사이드",
+      "딥그린 카페",
+      "브라우니"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-usa-web-curated-glossier-soho",
+    "title": "글로시에 소호 플래그십 (Glossier SoHo)",
+    "subtitle": "파스텔 핑크 쇼룸에서 감각적인 스킨케어·메이크업을 체험하는 뷰티 플래그십",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BA%BD%E7%BA%A6%20Glossier%20%E7%BE%8E%E5%A6%86",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "뉴욕",
+    "district": "소호",
+    "address": "Spring Street, 72, Manhattan, New York",
+    "lat": 40.72245,
+    "lng": -73.99774,
+    "summary": [
+      "파스텔 핑크 쇼룸에서 감각적인 스킨케어·메이크업을 체험하는 뷰티 플래그십",
+      "뉴욕 소호 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "소호 패션 편집숍 거리와 바로 이어져 있습니다."
+    ],
+    "highlights": [
+      "글로시에 유 향수",
+      "립밤 닷컴",
+      "소호 뷰티"
+    ],
+    "tips": "소호 패션 편집숍 거리와 바로 이어져 있습니다.",
+    "priceRange": "$18 ~ $80",
+    "tags": [
+      "뉴욕",
+      "소호",
+      "글로시에 유 향수",
+      "립밤 닷컴"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-usa-web-curated-urth-caffe",
+    "title": "어스 카페 (Urth Caffé)",
+    "subtitle": "유기농 커피·말차 보바와 풍성한 캘리포니아 브런치를 즐기는 테라스 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%B4%9B%E6%9D%89%E7%9F%B6%20Urth%20Caffe",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "로스앤젤레스",
+    "district": "웨스트 할리우드",
+    "address": "South Hewitt Street, 459, Downtown, Los Angeles",
+    "lat": 34.04194,
+    "lng": -118.23547,
+    "summary": [
+      "유기농 커피·말차 보바와 풍성한 캘리포니아 브런치를 즐기는 테라스 카페",
+      "로스앤젤레스 웨스트 할리우드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "햇살 좋은 야외 파티오 좌석이 가장 인기 있습니다."
+    ],
+    "highlights": [
+      "스페니시 라떼",
+      "말차 보바",
+      "캘리포니아 브런치"
+    ],
+    "tips": "햇살 좋은 야외 파티오 좌석이 가장 인기 있습니다.",
+    "priceRange": "$15 ~ $28",
+    "tags": [
+      "로스앤젤레스",
+      "웨스트 할리우드",
+      "스페니시 라떼",
+      "말차 보바"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-usa-web-curated-boudin-bakery",
+    "title": "부댕 베이커리 피셔맨즈 워프 (Boudin Bakery)",
+    "subtitle": "1849년 전통 사워도우 빵 그릇에 담긴 진한 클램 차우더 명소",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%97%A7%E9%87%91%E5%B1%B1%20Boudin%20%E9%85%B8%E9%9D%A2%E5%8C%85",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "샌프란시스코",
+    "district": "피셔맨즈 워프",
+    "address": "Jefferson Street, 160, San Francisco",
+    "lat": 37.80852,
+    "lng": -122.4149,
+    "summary": [
+      "1849년 전통 사워도우 빵 그릇에 담긴 진한 클램 차우더 명소",
+      "샌프란시스코 피셔맨즈 워프 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "1층 유리창 너머로 거북이 모양 사워도우를 굽는 모습을 볼 수 있습니다."
+    ],
+    "highlights": [
+      "사워도우 클램차우더",
+      "피셔맨즈 워프",
+      "베이커리 투어"
+    ],
+    "tips": "1층 유리창 너머로 거북이 모양 사워도우를 굽는 모습을 볼 수 있습니다.",
+    "priceRange": "$12 ~ $22",
+    "tags": [
+      "샌프란시스코",
+      "피셔맨즈 워프",
+      "사워도우 클램차우더",
+      "피셔맨즈 워프"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-usa-web-curated-bi-rite-creamery",
+    "title": "바이-라이트 크리머리 (Bi-Rite Creamery)",
+    "subtitle": "솔티드 카라멜과 허니 라벤더 맛으로 줄 서는 유기농 수제 아이스크림",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%97%A7%E9%87%91%E5%B1%B1%20Bi-Rite%20%E5%86%B0%E6%B7%87%E6%B7%8B",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "샌프란시스코",
+    "district": "미션 지구",
+    "address": "18th Street, 3692, Mission, San Francisco",
+    "lat": 37.76157,
+    "lng": -122.42566,
+    "summary": [
+      "솔티드 카라멜과 허니 라벤더 맛으로 줄 서는 유기농 수제 아이스크림",
+      "샌프란시스코 미션 지구 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "바로 옆 돌로레스 파크 잔디밭에서 스카이라인을 보며 즐겨보세요."
+    ],
+    "highlights": [
+      "솔티드 카라멜",
+      "허니 라벤더",
+      "돌로레스 파크"
+    ],
+    "tips": "바로 옆 돌로레스 파크 잔디밭에서 스카이라인을 보며 즐겨보세요.",
+    "priceRange": "$6 ~ $10",
+    "tags": [
+      "샌프란시스코",
+      "미션 지구",
+      "솔티드 카라멜",
+      "허니 라벤더"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-tha-web-curated-jay-fai",
+    "title": "제이파이 (Jay Fai)",
+    "subtitle": "고글을 쓰고 강불에 볶아내는 두툼한 게살 오믈렛으로 세계적인 명성을 얻은 식당",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%9B%BC%E8%B0%B7%20%E7%97%A3%E5%A7%90%E7%83%AD%E7%82%92%20Jay%20Fai",
+    "authorHandle": "",
+    "country": "태국",
+    "city": "방콕",
+    "district": "올드타운",
+    "address": "ถนนมหาไชย, เขตพระนคร, กรุงเทพมหานคร",
+    "lat": 13.75253,
+    "lng": 100.50474,
+    "summary": [
+      "고글을 쓰고 강불에 볶아내는 두툼한 게살 오믈렛으로 세계적인 명성을 얻은 식당",
+      "방콕 올드타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "현장 대기가 매우 길므로 오픈 전 일찍 방문하거나 대기 계획을 세우세요."
+    ],
+    "highlights": [
+      "게살 오믈렛",
+      "팟키마오",
+      "방콕 미식"
+    ],
+    "tips": "현장 대기가 매우 길므로 오픈 전 일찍 방문하거나 대기 계획을 세우세요.",
+    "priceRange": "฿800 ~ ฿1,500",
+    "tags": [
+      "방콕",
+      "올드타운",
+      "게살 오믈렛",
+      "팟키마오"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-tha-web-curated-mother-roaster",
+    "title": "마더 로스터 (Mother Roaster)",
+    "subtitle": "오래된 창고 감성 속에서 숙련된 바리스타가 내려주는 개성 넘치는 로컬 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%9B%BC%E8%B0%B7%20Mother%20Roaster",
+    "authorHandle": "",
+    "country": "태국",
+    "city": "방콕",
+    "district": "딸랏 너이",
+    "address": "ตรอกศาลเจ้าโรงเกือก, เขตสัมพันธวงศ์, กรุงเทพมหานคร",
+    "lat": 13.733,
+    "lng": 100.51231,
+    "summary": [
+      "오래된 창고 감성 속에서 숙련된 바리스타가 내려주는 개성 넘치는 로컬 카페",
+      "방콕 딸랏 너이 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "딸랏 너이 벽화 골목 산책과 함께 묶어 방문하기 좋습니다."
+    ],
+    "highlights": [
+      "핸드드립",
+      "빈티지 창고",
+      "딸랏 너이 골목"
+    ],
+    "tips": "딸랏 너이 벽화 골목 산책과 함께 묶어 방문하기 좋습니다.",
+    "priceRange": "฿100 ~ ฿200",
+    "tags": [
+      "방콕",
+      "딸랏 너이",
+      "핸드드립",
+      "빈티지 창고"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-tha-web-curated-karmakamet",
+    "title": "카르마카멧 (Karmakamet)",
+    "subtitle": "태국 대표 아로마 디퓨저·향수·바디케어를 선보이는 감각적인 향기 브랜드",
+    "category": "beauty",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%9B%BC%E8%B0%B7%20Karmakamet%20%E9%A6%99%E8%96%B0",
+    "authorHandle": "",
+    "country": "태국",
+    "city": "방콕",
+    "district": "프롬퐁",
+    "address": "Soi 38, เขตจตุจักร, กรุงเทพมหานคร",
+    "lat": 13.7981,
+    "lng": 100.54867,
+    "summary": [
+      "태국 대표 아로마 디퓨저·향수·바디케어를 선보이는 감각적인 향기 브랜드",
+      "방콕 프롬퐁 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
+      "시향 코너가 잘 갖춰져 있어 여행 선물 고르기에 최적입니다."
+    ],
+    "highlights": [
+      "아로마 사쉐",
+      "룸 스프레이",
+      "태국 뷰티 선물"
+    ],
+    "tips": "시향 코너가 잘 갖춰져 있어 여행 선물 고르기에 최적입니다.",
+    "priceRange": "฿400 ~ ฿2,000",
+    "tags": [
+      "방콕",
+      "프롬퐁",
+      "아로마 사쉐",
+      "룸 스프레이"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-sgp-web-curated-song-fa-bak-kut-teh",
+    "title": "송파 바쿠테 (Song Fa Bak Kut Teh)",
+    "subtitle": "알싸한 후추 향과 진한 돼지갈비 국물을 리필하며 즐기는 싱가포르 국민 맛집",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%96%B0%E5%8A%A0%E5%9D%A1%20%E6%9D%BE%E5%8F%91%E8%82%89%E9%AA%A8%E8%8C%B6",
+    "authorHandle": "",
+    "country": "싱가포르",
+    "city": "싱가포르",
+    "district": "클락키",
+    "address": "Jelebu Road, 1, Bukit Panjang, Singapore",
+    "lat": 1.38019,
+    "lng": 103.76427,
+    "summary": [
+      "알싸한 후추 향과 진한 돼지갈비 국물을 리필하며 즐기는 싱가포르 국민 맛집",
+      "싱가포르 클락키 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "국물 리필이 무료로 제공되며, 브레이즈드 메뉴도 곁들이기 좋습니다."
+    ],
+    "highlights": [
+      "바쿠테",
+      "요우티아오",
+      "클락키 본점"
+    ],
+    "tips": "국물 리필이 무료로 제공되며, 브레이즈드 메뉴도 곁들이기 좋습니다.",
+    "priceRange": "S$15 ~ S$28",
+    "tags": [
+      "싱가포르",
+      "클락키",
+      "바쿠테",
+      "요우티아오"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-sgp-web-curated-ps-cafe-harding-road",
+    "title": "피에스 카페 하딩 로드 (PS.Cafe at Harding Road)",
+    "subtitle": "울창한 열대 정원 속 유리 온실에서 트러플 프라이와 브런치를 즐기는 공간",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%96%B0%E5%8A%A0%E5%9D%A1%20PS.Cafe%20%E7%8E%BB%E7%92%83%E6%88%BF",
+    "authorHandle": "",
+    "country": "싱가포르",
+    "city": "싱가포르",
+    "district": "뎀시힐",
+    "address": "Harding Road, 28B, Tanglin, Singapore",
+    "lat": 1.3047,
+    "lng": 103.81107,
+    "summary": [
+      "울창한 열대 정원 속 유리 온실에서 트러플 프라이와 브런치를 즐기는 공간",
+      "싱가포르 뎀시힐 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "브런치·디너 모두 사전 예약을 추천합니다."
+    ],
+    "highlights": [
+      "트러플 프라이",
+      "열대 온실 카페",
+      "뎀시힐 브런치"
+    ],
+    "tips": "브런치·디너 모두 사전 예약을 추천합니다.",
+    "priceRange": "S$28 ~ S$55",
+    "tags": [
+      "싱가포르",
+      "뎀시힐",
+      "트러플 프라이",
+      "열대 온실 카페"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-aus-web-curated-the-grounds-of-alexandria",
+    "title": "더 그라운즈 오브 알렉산드리아 (The Grounds of Alexandria)",
+    "subtitle": "꽃과 정원, 로스터리가 어우러진 테마 파크 같은 시드니 대표 브런치 공간",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%82%89%E5%B0%BC%20The%20Grounds%20of%20Alexandria",
+    "authorHandle": "",
+    "country": "호주",
+    "city": "시드니",
+    "district": "알렉산드리아",
+    "address": "Huntley Street, 2, Alexandria, Sydney",
+    "lat": -33.91063,
+    "lng": 151.19428,
+    "summary": [
+      "꽃과 정원, 로스터리가 어우러진 테마 파크 같은 시드니 대표 브런치 공간",
+      "시드니 알렉산드리아 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "주말에는 매우 붐비므로 평일 오전 방문이 사진 찍고 식사하기 좋습니다."
+    ],
+    "highlights": [
+      "가든 브런치",
+      "스페셜티 커피",
+      "플라워 아치"
+    ],
+    "tips": "주말에는 매우 붐비므로 평일 오전 방문이 사진 찍고 식사하기 좋습니다.",
+    "priceRange": "A$22 ~ A$40",
+    "tags": [
+      "시드니",
+      "알렉산드리아",
+      "가든 브런치",
+      "스페셜티 커피"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-aus-web-curated-black-star-pastry",
+    "title": "블랙 스타 페이스트리 (Black Star Pastry)",
+    "subtitle": "장미 향 크림과 신선한 생수박·딸기가 어우러진 시그니처 스트로베리 워터멜론 케이크",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E6%82%89%E5%B0%BC%20%E8%A5%BF%E7%93%9C%E8%9B%8B%E7%B3%95%20Black%20Star",
+    "authorHandle": "",
+    "country": "호주",
+    "city": "시드니",
+    "district": "뉴타운",
+    "address": "Dunning Avenue, 85-113, Rosebery, Sydney",
+    "lat": -33.91757,
+    "lng": 151.20222,
+    "summary": [
+      "장미 향 크림과 신선한 생수박·딸기가 어우러진 시그니처 스트로베리 워터멜론 케이크",
+      "시드니 뉴타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "뉴타운 본점 외에도 시드니 CBD 매장에서 편하게 맛볼 수 있습니다."
+    ],
+    "highlights": [
+      "수박 딸기 케이크",
+      "뉴타운 디저트",
+      "시드니 명물"
+    ],
+    "tips": "뉴타운 본점 외에도 시드니 CBD 매장에서 편하게 맛볼 수 있습니다.",
+    "priceRange": "A$10 ~ A$18",
+    "tags": [
+      "시드니",
+      "뉴타운",
+      "수박 딸기 케이크",
+      "뉴타운 디저트"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-aus-web-curated-hardware-societe",
+    "title": "더 하드웨어 소시에테 (The Hardware Société)",
+    "subtitle": "프렌치 감성의 랍스터 브리오슈와 베이크드 에그로 유명한 멜버른 브런치 성지",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%A2%A8%E5%B0%94%E6%9C%AC%20Hardware%20Societe",
+    "authorHandle": "",
+    "country": "호주",
+    "city": "멜버른",
+    "district": "CBD",
+    "address": "Katherine Place, 10, Melbourne, Melbourne",
+    "lat": -37.82009,
+    "lng": 144.95661,
+    "summary": [
+      "프렌치 감성의 랍스터 브리오슈와 베이크드 에그로 유명한 멜버른 브런치 성지",
+      "멜버른 CBD 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "오픈 직후 방문하면 웨이팅을 줄일 수 있습니다."
+    ],
+    "highlights": [
+      "베이크드 에그",
+      "프렌치토스트",
+      "멜버른 브런치"
+    ],
+    "tips": "오픈 직후 방문하면 웨이팅을 줄일 수 있습니다.",
+    "priceRange": "A$22 ~ A$38",
+    "tags": [
+      "멜버른",
+      "CBD",
+      "베이크드 에그",
+      "프렌치토스트"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-are-web-curated-bateel",
+    "title": "바틸 카페 (Bateel)",
+    "subtitle": "프리미엄 유기농 대추야자와 스파클링 데이트 음료를 만나는 중동 미식 부티크",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E8%BF%AA%E6%8B%9C%20Bateel%20%E6%A4%B0%E6%9E%A3",
+    "authorHandle": "",
+    "country": "아랍에미리트",
+    "city": "두바이",
+    "district": "두바이 몰",
+    "address": "شارع جميرا, جميرا 1, دبي",
+    "lat": 25.21531,
+    "lng": 55.25104,
+    "summary": [
+      "프리미엄 유기농 대추야자와 스파클링 데이트 음료를 만나는 중동 미식 부티크",
+      "두바이 두바이 몰 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "피스타치오·오렌지필이 들어간 기프트 박스가 선물용으로 인기입니다."
+    ],
+    "highlights": [
+      "프리미엄 대추야자",
+      "두바이 선물",
+      "미식 카페"
+    ],
+    "tips": "피스타치오·오렌지필이 들어간 기프트 박스가 선물용으로 인기입니다.",
+    "priceRange": "AED 60 ~ AED 200",
+    "tags": [
+      "두바이",
+      "두바이 몰",
+      "프리미엄 대추야자",
+      "두바이 선물"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-cze-web-curated-cafe-slavia",
+    "title": "카페 슬라비아 (Café Slavia)",
+    "subtitle": "블타바 강과 프라하 성을 창밖으로 바라보는 1884년 전통 문학 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E6%8B%89%E6%A0%BC%20Cafe%20Slavia",
+    "authorHandle": "",
+    "country": "체코",
+    "city": "프라하",
+    "district": "구시가지",
+    "address": "Smetanovo nábřeží, 1012/2, Staré Město, Praha",
+    "lat": 50.08154,
+    "lng": 14.41324,
+    "summary": [
+      "블타바 강과 프라하 성을 창밖으로 바라보는 1884년 전통 문학 카페",
+      "프라하 구시가지 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "창가 좌석은 인기가 많으니 식사 피크를 피해 들러보세요."
+    ],
+    "highlights": [
+      "프라하 성 뷰",
+      "애플 스트루델",
+      "백년 카페"
+    ],
+    "tips": "창가 좌석은 인기가 많으니 식사 피크를 피해 들러보세요.",
+    "priceRange": "CZK 200 ~ 450",
+    "tags": [
+      "프라하",
+      "구시가지",
+      "프라하 성 뷰",
+      "애플 스트루델"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-cze-web-curated-grand-cafe-orient",
+    "title": "그랜드 카페 오리엔트 (Grand Café Orient)",
+    "subtitle": "세계에서 보기 드문 큐비즘(입체주의) 건축·인테리어 속 클래식 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B8%83%E6%8B%89%E6%A0%BC%20%E7%AB%8B%E4%BD%93%E4%B8%BB%E4%B9%89%E5%92%96%E5%95%A1%E9%A6%86",
+    "authorHandle": "",
+    "country": "체코",
+    "city": "프라하",
+    "district": "구시가지",
+    "address": "Celetná, Josefov, Praha",
+    "lat": 50.087,
+    "lng": 14.42552,
+    "summary": [
+      "세계에서 보기 드문 큐비즘(입체주의) 건축·인테리어 속 클래식 카페",
+      "프라하 구시가지 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "검은 성모의 집 2층에 위치해 있으며 창가 발코니 자리가 멋집니다."
+    ],
+    "highlights": [
+      "큐비즘 인테리어",
+      "베네치크 케이크",
+      "건축 카페"
+    ],
+    "tips": "검은 성모의 집 2층에 위치해 있으며 창가 발코니 자리가 멋집니다.",
+    "priceRange": "CZK 200 ~ 400",
+    "tags": [
+      "프라하",
+      "구시가지",
+      "큐비즘 인테리어",
+      "베네치크 케이크"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-aut-web-curated-cafe-central",
+    "title": "카페 센트럴 (Café Central)",
+    "subtitle": "높은 아치 천장과 피아노 선율 속에서 비엔나 커피를 즐기는 역사 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BB%B4%E4%B9%9F%E7%BA%B3%20%E4%B8%AD%E5%A4%AE%E5%92%96%E5%95%A1%E9%A6%86",
+    "authorHandle": "",
+    "country": "오스트리아",
+    "city": "빈",
+    "district": "인네레 슈타트",
+    "address": "Herrengasse, Innere Stadt, Wien",
+    "lat": 48.21037,
+    "lng": 16.36539,
+    "summary": [
+      "높은 아치 천장과 피아노 선율 속에서 비엔나 커피를 즐기는 역사 카페",
+      "빈 인네레 슈타트 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "온라인 사전 예약이 가능해 대기 줄을 건너뛸 수 있습니다."
+    ],
+    "highlights": [
+      "아인슈페너",
+      "카이저슈마른",
+      "궁전급 카페"
+    ],
+    "tips": "온라인 사전 예약이 가능해 대기 줄을 건너뛸 수 있습니다.",
+    "priceRange": "€15 ~ €30",
+    "tags": [
+      "빈",
+      "인네레 슈타트",
+      "아인슈페너",
+      "카이저슈마른"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-aut-web-curated-cafe-sacher",
+    "title": "카페 자허 (Café Sacher Wien)",
+    "subtitle": "살구 잼과 진한 초콜릿 글레이즈의 오리지널 자허토르테 원조 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BB%B4%E4%B9%9F%E7%BA%B3%20%E8%90%A8%E8%B5%AB%E8%9B%8B%E7%B3%95%20Cafe%20Sacher",
+    "authorHandle": "",
+    "country": "오스트리아",
+    "city": "빈",
+    "district": "오페라 하우스",
+    "address": "Philharmonikerstraße, 4, Innere Stadt, Wien",
+    "lat": 48.20394,
+    "lng": 16.36966,
+    "summary": [
+      "살구 잼과 진한 초콜릿 글레이즈의 오리지널 자허토르테 원조 카페",
+      "빈 오페라 하우스 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "빈 국립 오페라 하우스 바로 맞은편이라 관람 전후 코스로 좋습니다."
+    ],
+    "highlights": [
+      "자허토르테",
+      "멜랑주 커피",
+      "비엔나 디저트"
+    ],
+    "tips": "빈 국립 오페라 하우스 바로 맞은편이라 관람 전후 코스로 좋습니다.",
+    "priceRange": "€15 ~ €28",
+    "tags": [
+      "빈",
+      "오페라 하우스",
+      "자허토르테",
+      "멜랑주 커피"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-prt-web-curated-pasteis-de-belem",
+    "title": "파스테이스 드 벨렝 (Pastéis de Belém)",
+    "subtitle": "1837년 수도원 비밀 레시피로 갓 구워내는 리스본 원조 에그타르트 명가",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%87%8C%E6%96%AF%E6%9C%AC%20%E8%B4%9D%E4%BC%A6%E8%9B%8B%E6%8C%9E",
+    "authorHandle": "",
+    "country": "포르투갈",
+    "city": "리스본",
+    "district": "벨렝",
+    "address": "Rua de Belém, 84-92, São Francisco Xavier, Lisboa",
+    "lat": 38.69748,
+    "lng": -9.20332,
+    "summary": [
+      "1837년 수도원 비밀 레시피로 갓 구워내는 리스본 원조 에그타르트 명가",
+      "리스본 벨렝 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "테이크아웃 줄이 빠르며, 내부 타일 홀에서 바로 앉아 먹을 수도 있습니다."
+    ],
+    "highlights": [
+      "원조 나타(에그타르트)",
+      "시나몬 슈거",
+      "벨렝 필수 코스"
+    ],
+    "tips": "테이크아웃 줄이 빠르며, 내부 타일 홀에서 바로 앉아 먹을 수도 있습니다.",
+    "priceRange": "€3 ~ €10",
+    "tags": [
+      "리스본",
+      "벨렝",
+      "원조 나타(에그타르트)",
+      "시나몬 슈거"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-prt-web-curated-manteigaria",
+    "title": "만테이가리아 (Manteigaria)",
+    "subtitle": "종소리와 함께 갓 구운 바삭한 에그타르트가 나오는 리스본 로컬 최애 매장",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%87%8C%E6%96%AF%E6%9C%AC%20Manteigaria%20%E8%9B%8B%E6%8C%9E",
+    "authorHandle": "",
+    "country": "포르투갈",
+    "city": "리스본",
+    "district": "시아두",
+    "address": "68, Santa Maria Maior, Lisboa",
+    "lat": 38.71438,
+    "lng": -9.14023,
+    "summary": [
+      "종소리와 함께 갓 구운 바삭한 에그타르트가 나오는 리스본 로컬 최애 매장",
+      "리스본 시아두 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "카운터에서 타르트가 구워지는 과정을 바로 보며 즐길 수 있습니다."
+    ],
+    "highlights": [
+      "바삭한 나타",
+      "에스프레소 페어링",
+      "시아두 산책"
+    ],
+    "tips": "카운터에서 타르트가 구워지는 과정을 바로 보며 즐길 수 있습니다.",
+    "priceRange": "€2 ~ €8",
+    "tags": [
+      "리스본",
+      "시아두",
+      "바삭한 나타",
+      "에스프레소 페어링"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-tur-web-curated-mandabatmaz",
+    "title": "만다바트마즈 (Mandabatmaz)",
+    "subtitle": "진하고 묵직한 크레마 거품으로 유명한 이스탄불 골목 터키식 커피 노포",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%8A%E6%96%AF%E5%9D%A6%E5%B8%83%E5%B0%94%20Mandabatmaz%20%E5%92%96%E5%95%A1",
+    "authorHandle": "",
+    "country": "튀르키예",
+    "city": "이스탄불",
+    "district": "베욜루",
+    "address": "Olivya Geçidi Sokağı, 1a, Asmalı Mescit",
+    "lat": 41.03276,
+    "lng": 28.97617,
+    "summary": [
+      "진하고 묵직한 크레마 거품으로 유명한 이스탄불 골목 터키식 커피 노포",
+      "이스탄불 베욜루 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "이른 오후에 방문해 작은 야외 스툴에 앉아 즐기는 분위기가 일품입니다."
+    ],
+    "highlights": [
+      "정통 터키 커피",
+      "이스티클랄 골목",
+      "로컬 카페"
+    ],
+    "tips": "이른 오후에 방문해 작은 야외 스툴에 앉아 즐기는 분위기가 일품입니다.",
+    "priceRange": "₺80 ~ ₺150",
+    "tags": [
+      "이스탄불",
+      "베욜루",
+      "정통 터키 커피",
+      "이스티클랄 골목"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-tur-web-curated-pierre-loti-cafe",
+    "title": "피에르 로티 카페 (Pierre Loti Café)",
+    "subtitle": "골든혼 해협이 한눈에 내려다보이는 언덕 위 터키 홍차 전망 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%BC%8A%E6%96%AF%E5%9D%A6%E5%B8%83%E5%B0%94%20Pierre%20Loti%20%E5%92%96%E5%95%A1",
+    "authorHandle": "",
+    "country": "튀르키예",
+    "city": "이스탄불",
+    "district": "에윱",
+    "address": "Balmumcu Sokağı, Merkez Mahallesi",
+    "lat": 41.05371,
+    "lng": 28.93354,
+    "summary": [
+      "골든혼 해협이 한눈에 내려다보이는 언덕 위 터키 홍차 전망 카페",
+      "이스탄불 에윱 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "케이블카를 타고 올라가 해 질 녘 풍경을 감상해 보세요."
+    ],
+    "highlights": [
+      "골든혼 파노라마",
+      "터키 홍차",
+      "일몰 명소"
+    ],
+    "tips": "케이블카를 타고 올라가 해 질 녘 풍경을 감상해 보세요.",
+    "priceRange": "₺80 ~ ₺200",
+    "tags": [
+      "이스탄불",
+      "에윱",
+      "골든혼 파노라마",
+      "터키 홍차"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  },
+  {
+    "id": "spot-che-web-curated-cafe-schober",
+    "title": "카페 쇼버 (Café Schober / Conditorei Péclard)",
+    "subtitle": "동화 같은 구시가지 건물에서 진한 스위스 핫초콜릿을 맛보는 클래식 카페",
+    "category": "food",
+    "source": "xiaohongshu",
+    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E8%8B%8F%E9%BB%8E%E4%B8%96%20Cafe%20Schober",
+    "authorHandle": "",
+    "country": "스위스",
+    "city": "취리히",
+    "district": "니더도르프",
+    "address": "Stegengasse, Altstadt, Zürich",
+    "lat": 47.37087,
+    "lng": 8.54182,
+    "summary": [
+      "동화 같은 구시가지 건물에서 진한 스위스 핫초콜릿을 맛보는 클래식 카페",
+      "취리히 니더도르프 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
+      "안뜰 좌석과 2층 앤티크 홀 분위기가 특히 매력적입니다."
+    ],
+    "highlights": [
+      "스위스 핫초콜릿",
+      "구시가지 카페",
+      "수제 케이크"
+    ],
+    "tips": "안뜰 좌석과 2층 앤티크 홀 분위기가 특히 매력적입니다.",
+    "priceRange": "CHF 12 ~ 28",
+    "tags": [
+      "취리히",
+      "니더도르프",
+      "스위스 핫초콜릿",
+      "구시가지 카페"
+    ],
+    "imageUrl": "",
+    "savedCount": 0,
+    "createdAt": "2026-12-23T15:30:00.000Z"
+  }
+]
