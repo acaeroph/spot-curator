@@ -200,56 +200,190 @@ export async function getNookMapStyle(): Promise<StyleSpecification> {
   return cloneStyle(cachedPastelStyle);
 }
 
+function isPointInRing(pt: [number, number], ring: [number, number][]): boolean {
+  const [x, y] = pt;
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    const intersect =
+      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function convexHull(points: [number, number][]): [number, number][] {
+  if (points.length <= 3) return points;
+  const sorted = [...points].sort((a, b) => (a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]));
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+
+  const lower: [number, number][] = [];
+  for (const p of sorted) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+      lower.pop();
+    }
+    lower.push(p);
+  }
+  const upper: [number, number][] = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+      upper.pop();
+    }
+    upper.push(p);
+  }
+  upper.pop();
+  lower.pop();
+  const hull = [...lower, ...upper];
+  if (hull.length > 0) hull.push(hull[0]);
+  return hull;
+}
+
+function chaikinSmoothClosed(ring: [number, number][], iterations = 2): [number, number][] {
+  if (ring.length < 4) return ring;
+  let pts = ring.slice(0, -1);
+  for (let iter = 0; iter < iterations; iter++) {
+    const next: [number, number][] = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % n];
+      next.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
+      next.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    pts = next;
+  }
+  return [...pts, pts[0]];
+}
+
+/**
+ * Ensures every spot of a city sits comfortably INSIDE the city's island coastline.
+ * If any spot lies outside the municipal border, smoothly expands the island coastline
+ * with a cozy shoreline buffer so zero pins ever float in the surrounding sea.
+ */
+export function expandIslandRingToEncloseSpots(
+  baseRing: [number, number][],
+  spotPoints: [number, number][]
+): [number, number][] {
+  if (!spotPoints || spotPoints.length === 0 || baseRing.length < 4) {
+    return baseRing;
+  }
+
+  // Compute ring bounds & centroid
+  let minLng = Infinity;
+  let maxLng = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  const openCount = baseRing.length - 1;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < openCount; i++) {
+    const [lng, lat] = baseRing[i];
+    if (lng < minLng) minLng = lng;
+    if (lng > maxLng) maxLng = lng;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+    cx += lng;
+    cy += lat;
+  }
+  cx /= openCount;
+  cy /= openCount;
+
+  const cosLat = Math.max(0.25, Math.cos((cy * Math.PI) / 180));
+  const spanLat = Math.max(maxLat - minLat, 0.04);
+  const padLat = Math.max(0.012, Math.min(0.045, spanLat * 0.1));
+  const padLng = padLat / cosLat;
+
+  // Check whether any spot (or its small shoreline buffer) falls outside the base ring
+  const outsideSpots: [number, number][] = [];
+  for (const pt of spotPoints) {
+    // Reject obvious far-away outlier (> 1.5 deg from city center)
+    if (Math.abs(pt[0] - cx) > 1.5 || Math.abs(pt[1] - cy) > 1.5) continue;
+    const probeOffsets: [number, number][] = [
+      [0, 0],
+      [padLng * 0.55, 0],
+      [-padLng * 0.55, 0],
+      [0, padLat * 0.55],
+      [0, -padLat * 0.55],
+    ];
+    const allInside = probeOffsets.every(([dx, dy]) =>
+      isPointInRing([pt[0] + dx, pt[1] + dy], baseRing)
+    );
+    if (!allInside) {
+      outsideSpots.push(pt);
+    }
+  }
+
+  if (outsideSpots.length === 0) {
+    return baseRing;
+  }
+
+  // Build padded cloud: original city coastline vertices + padded circles around every outside spot
+  const cloud: [number, number][] = [...baseRing.slice(0, openCount)];
+  const circleSteps = 10;
+  for (const [slng, slat] of outsideSpots) {
+    for (let k = 0; k < circleSteps; k++) {
+      const a = (2 * Math.PI * k) / circleSteps;
+      cloud.push([slng + Math.cos(a) * padLng, slat + Math.sin(a) * padLat]);
+    }
+  }
+
+  const hull = convexHull(cloud);
+  return chaikinSmoothClosed(hull, 2);
+}
+
 /**
  * Builds the inverted pastel sea mask, warm sandy beach rim, and dashed water ripple
  * using the REAL simplified OpenStreetMap administrative boundary for each city
- * (falling back to a smooth organic silhouette for any newly added city).
+ * (automatically expanded if any city spots sit outside the municipal boundary).
  */
 export function buildCityIslandGeoJson(
   bounds: [[number, number], [number, number]],
-  cityName: string
+  cityName: string,
+  spotPoints: [number, number][] = []
 ): {
   mask: GeoJSON.Feature<GeoJSON.Polygon>;
   border: GeoJSON.Feature<GeoJSON.LineString>;
   ripple: GeoJSON.Feature<GeoJSON.LineString>;
+  islandRing: [number, number][];
 } {
   const realRing = CITY_OUTLINES[cityName];
-  let islandRing: [number, number][];
-  let rippleRing: [number, number][];
+  let baseRing: [number, number][];
 
   if (realRing && realRing.length >= 4) {
-    islandRing = realRing;
-    // Compute centroid to gently offset the outer white water-ripple halo
-    const n = realRing.length - 1;
-    let cx = 0;
-    let cy = 0;
-    for (let i = 0; i < n; i++) {
-      cx += realRing[i][0];
-      cy += realRing[i][1];
-    }
-    cx /= n;
-    cy /= n;
-    rippleRing = realRing.map(([lng, lat]) => [
-      cx + (lng - cx) * 1.03,
-      cy + (lat - cy) * 1.03,
-    ]);
+    baseRing = realRing;
   } else {
     const [[swLng, swLat], [neLng, neLat]] = bounds;
     const cx = (swLng + neLng) / 2;
     const cy = (swLat + neLat) / 2;
-    const rx = (neLng - swLng) * 0.44;
-    const ry = (neLat - swLat) * 0.43;
+    const rx = (neLng - swLng) * 0.48;
+    const ry = (neLat - swLat) * 0.47;
     const steps = 40;
-    islandRing = [];
-    rippleRing = [];
+    baseRing = [];
     for (let i = 0; i <= steps; i++) {
       const theta = (2 * Math.PI * i) / steps;
-      const lng = cx + Math.cos(theta) * rx;
-      const lat = cy + Math.sin(theta) * ry;
-      islandRing.push([lng, lat]);
-      rippleRing.push([cx + Math.cos(theta) * rx * 1.04, cy + Math.sin(theta) * ry * 1.04]);
+      baseRing.push([cx + Math.cos(theta) * rx, cy + Math.sin(theta) * ry]);
     }
   }
+
+  const islandRing = expandIslandRingToEncloseSpots(baseRing, spotPoints);
+
+  // Compute centroid of final island ring to gently offset the outer white water-ripple halo
+  const n = islandRing.length - 1;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < n; i++) {
+    cx += islandRing[i][0];
+    cy += islandRing[i][1];
+  }
+  cx /= n;
+  cy /= n;
+  const rippleRing: [number, number][] = islandRing.map(([lng, lat]) => [
+    cx + (lng - cx) * 1.03,
+    cy + (lat - cy) * 1.03,
+  ]);
 
   // World outer polygon with real city outline punched out as a hole (clockwise)
   const worldRing: [number, number][] = [
@@ -286,6 +420,7 @@ export function buildCityIslandGeoJson(
         coordinates: rippleRing,
       },
     },
+    islandRing,
   };
 }
 

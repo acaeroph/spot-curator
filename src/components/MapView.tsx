@@ -17,6 +17,7 @@ import {
   buildCityIslandGeoJson,
   buildCurvedArc,
   buildMultiCityIslandsGeoJson,
+  expandIslandRingToEncloseSpots,
   getNookMapStyle,
 } from "@/lib/nookMapStyle";
 import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
@@ -121,6 +122,28 @@ export default function MapView({
   onPickCoordsRef.current = onPickCoords;
   const focusCityRef = useRef(focusCity);
   focusCityRef.current = focusCity;
+
+  const allSpotsByIdRef = useRef(allSpotsById);
+  allSpotsByIdRef.current = allSpotsById;
+
+  const focusCityAllSpotsKey = (() => {
+    let count = 0;
+    let minLng = Infinity;
+    let maxLng = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    for (const s of Object.values(allSpotsById)) {
+      if (s.city !== focusCity) continue;
+      count += 1;
+      if (s.lng < minLng) minLng = s.lng;
+      if (s.lng > maxLng) maxLng = s.lng;
+      if (s.lat < minLat) minLat = s.lat;
+      if (s.lat > maxLat) maxLat = s.lat;
+    }
+    return count > 0
+      ? `${focusCity}:${count}:${minLng.toFixed(3)}:${maxLng.toFixed(3)}:${minLat.toFixed(3)}:${maxLat.toFixed(3)}`
+      : `${focusCity}:0`;
+  })();
 
   // Initialize MapLibre GL map once with the unified pastel game map style
   // (auto-recovers cleanly if Chrome evicts the WebGL context)
@@ -312,20 +335,21 @@ export default function MapView({
       border = built.border;
       ripple = built.ripple;
     } else {
+      const citySpots = Object.values(allSpotsByIdRef.current).filter((s) => s.city === focusCity);
+      const citySpotPoints: [number, number][] = citySpots.map((s) => [s.lng, s.lat]);
       let bounds: [[number, number], [number, number]];
       const presetBound = CITY_BOUNDS[focusCity];
       if (presetBound) {
         bounds = presetBound.bounds;
       } else {
-        const citySpots = spotsRef.current.filter((s) => s.city === focusCity);
         if (citySpots.length > 0) {
           const b = new maplibregl.LngLatBounds();
           citySpots.forEach((s) => b.extend([s.lng, s.lat]));
           const sw = b.getSouthWest();
           const ne = b.getNorthEast();
           bounds = [
-            [sw.lng - 0.18, sw.lat - 0.12],
-            [ne.lng + 0.18, ne.lat + 0.12],
+            [sw.lng - 0.14, sw.lat - 0.1],
+            [ne.lng + 0.14, ne.lat + 0.1],
           ];
         } else if (CITY_COORDS[focusCity]) {
           const preset = CITY_COORDS[focusCity];
@@ -337,7 +361,7 @@ export default function MapView({
           return;
         }
       }
-      const built = buildCityIslandGeoJson(bounds, focusCity);
+      const built = buildCityIslandGeoJson(bounds, focusCity, citySpotPoints);
       mask = built.mask;
       border = built.border;
       ripple = built.ripple;
@@ -407,7 +431,7 @@ export default function MapView({
         "line-opacity": 0.85,
       },
     });
-  }, [focusCity, multiCityView, connectedCitiesKey, mapReady, styleRevision]);
+  }, [focusCity, multiCityView, connectedCitiesKey, mapReady, styleRevision, focusCityAllSpotsKey]);
 
   // Render blue pulsing dot for user's current geolocation
   useEffect(() => {
@@ -1057,13 +1081,19 @@ export default function MapView({
     }
 
     const outline = CITY_OUTLINES[focusCity];
+    const citySpotsForFocus = Object.values(allSpotsByIdRef.current).filter(
+      (s) => s.city === focusCity
+    );
+    const citySpotPointsForFocus: [number, number][] = citySpotsForFocus.map((s) => [s.lng, s.lat]);
+
     if (outline && outline.length >= 3) {
       map.resize();
       map.setMaxBounds(null);
       map.setMinZoom(4);
 
+      const expandedOutline = expandIslandRingToEncloseSpots(outline, citySpotPointsForFocus);
       const outlineBounds = new maplibregl.LngLatBounds();
-      for (const pt of outline) {
+      for (const pt of expandedOutline) {
         outlineBounds.extend(pt);
       }
 
@@ -1161,7 +1191,7 @@ export default function MapView({
         [viewBounds.getNorthEast().lng + spanLng * 0.06, viewBounds.getNorthEast().lat + spanLat * 0.06],
       ]);
     }
-  }, [focusCity, multiCityView, connectedCitiesKey, activeCourse, pickMode, mapReady]);
+  }, [focusCity, multiCityView, connectedCitiesKey, activeCourse, pickMode, mapReady, focusCityAllSpotsKey]);
 
   // Fly gently to selected spot
   useEffect(() => {
