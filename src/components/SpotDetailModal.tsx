@@ -123,8 +123,8 @@ export default function SpotDetailModal({
         aria-hidden="true"
       />
       <aside className="relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-full sm:max-w-[440px] sm:rounded-none sm:rounded-l-3xl">
-        {/* Hero Image or Copyright-free Editorial Card */}
-        <div className={`relative w-full shrink-0 bg-slate-900 ${hasPhoto ? "h-56" : "h-40"}`}>
+        {/* Hero Image or Cute Anime Illustration */}
+        <div className="relative h-56 w-full shrink-0 bg-slate-900">
           {hasPhoto ? (
             <img
               src={spot.imageUrl}
@@ -133,7 +133,7 @@ export default function SpotDetailModal({
               className="h-full w-full object-cover"
             />
           ) : (
-            <CategoryPlaceholder category={spot.category} variant="dark" iconClassName="h-20 w-20" />
+            <CategoryPlaceholder category={spot.category} spot={spot} variant="dark" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
 
