@@ -1,45 +1,24 @@
 import type { Category, Spot } from "@/types";
 
-export type AnimeIllustrationKey =
-  | "beauty-perfume"
-  | "beauty-cosmetics"
-  | "beauty-department"
-  | "beauty-spa"
-  | "food-cafe"
-  | "food-bakery"
-  | "food-restaurant"
-  | "food-pub"
-  | "food-market"
-  | "food-asian"
-  | "travel-castle"
-  | "travel-museum"
-  | "travel-temple"
-  | "travel-cathedral"
-  | "travel-park"
-  | "travel-beach"
-  | "travel-viewpoint"
-  | "travel-street";
-
-export const ANIME_ILLUSTRATION_PATHS: Record<AnimeIllustrationKey, string> = {
-  "beauty-perfume": "/images/anime/beauty-perfume.webp",
-  "beauty-cosmetics": "/images/anime/beauty-cosmetics.webp",
-  "beauty-department": "/images/anime/beauty-department.webp",
-  "beauty-spa": "/images/anime/beauty-spa.webp",
-  "food-cafe": "/images/anime/food-cafe.webp",
-  "food-bakery": "/images/anime/food-cafe.webp",
-  "food-restaurant": "/images/anime/food-restaurant.webp",
-  "food-pub": "/images/anime/food-pub.webp",
-  "food-market": "/images/anime/food-market.webp",
-  "food-asian": "/images/anime/food-asian.webp",
-  "travel-castle": "/images/anime/travel-castle.webp",
-  "travel-museum": "/images/anime/travel-museum.webp",
-  "travel-temple": "/images/anime/travel-temple.webp",
-  "travel-cathedral": "/images/anime/travel-cathedral.webp",
-  "travel-park": "/images/anime/travel-park.webp",
-  "travel-beach": "/images/anime/travel-park.webp",
-  "travel-viewpoint": "/images/anime/travel-castle.webp",
-  "travel-street": "/images/anime/travel-cathedral.webp",
-};
+export type SpotSceneKind =
+  | "perfume"
+  | "cosmetics"
+  | "department"
+  | "spa"
+  | "cafe"
+  | "bakery"
+  | "restaurant"
+  | "pub"
+  | "market"
+  | "asian"
+  | "castle"
+  | "museum"
+  | "temple"
+  | "cathedral"
+  | "park"
+  | "beach"
+  | "viewpoint"
+  | "street";
 
 const PERFUME_RE =
   /향수|캔들|아로마|디퓨저|프래그런스|공방|향기|perfume|fragrance|candle|scent|apothecary|smn|jo malone|le labo|diptyque|byredo|aesop|tamburins|penhaligon|earl of east|kinfill|florist|karmakamet/i;
@@ -74,49 +53,56 @@ const PARK_RE =
 const VIEWPOINT_RE =
   /전망|타워|다리|브리지|브릿지|천문대|관람차|스카이라인|야경|스타디움|경기장|개선문|tower|bridge|viewpoint|observatory|ferris|skyline|stadium|arch|eye\b/i;
 
-/**
- * Classifies any Spot into one of 18 cohesive kawaii pastel anime-style hero illustrations
- * so spots without a licensed photo always display rich, thematic artwork.
- */
-export function getSpotAnimeIllustration(
-  spot?: Pick<Spot, "category" | "title" | "subtitle" | "highlights" | "tags" | "country"> | null,
+export function detectSpotSceneKind(
+  spot?: Pick<Spot, "category" | "title" | "subtitle" | "highlights" | "tags"> | null,
   fallbackCategory: Category = "travel"
-): string {
+): SpotSceneKind {
   const category = spot?.category ?? fallbackCategory;
   const hay = spot
-    ? [
-        spot.title,
-        spot.subtitle,
-        ...(spot.highlights ?? []),
-        ...(spot.tags ?? []),
-      ]
+    ? [spot.title, spot.subtitle, ...(spot.highlights ?? []), ...(spot.tags ?? [])]
         .join(" ")
         .toLowerCase()
     : "";
 
   if (category === "beauty") {
-    if (PERFUME_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["beauty-perfume"];
-    if (SPA_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["beauty-spa"];
-    if (DEPT_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["beauty-department"];
-    return ANIME_ILLUSTRATION_PATHS["beauty-cosmetics"];
+    if (PERFUME_RE.test(hay)) return "perfume";
+    if (SPA_RE.test(hay)) return "spa";
+    if (DEPT_RE.test(hay)) return "department";
+    return "cosmetics";
   }
 
   if (category === "food") {
-    if (MARKET_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["food-market"];
-    if (BAKERY_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["food-bakery"];
-    if (CAFE_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["food-cafe"];
-    if (PUB_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["food-pub"];
-    if (ASIAN_FOOD_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["food-asian"];
-    return ANIME_ILLUSTRATION_PATHS["food-restaurant"];
+    if (MARKET_RE.test(hay)) return "market";
+    if (BAKERY_RE.test(hay)) return "bakery";
+    if (CAFE_RE.test(hay)) return "cafe";
+    if (PUB_RE.test(hay)) return "pub";
+    if (ASIAN_FOOD_RE.test(hay)) return "asian";
+    return "restaurant";
   }
 
-  // travel
-  if (TEMPLE_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["travel-temple"];
-  if (CASTLE_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["travel-castle"];
-  if (CATHEDRAL_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["travel-cathedral"];
-  if (MUSEUM_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["travel-museum"];
-  if (BEACH_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["travel-beach"];
-  if (PARK_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["travel-park"];
-  if (VIEWPOINT_RE.test(hay)) return ANIME_ILLUSTRATION_PATHS["travel-viewpoint"];
-  return ANIME_ILLUSTRATION_PATHS["travel-street"];
+  if (TEMPLE_RE.test(hay)) return "temple";
+  if (CASTLE_RE.test(hay)) return "castle";
+  if (CATHEDRAL_RE.test(hay)) return "cathedral";
+  if (MUSEUM_RE.test(hay)) return "museum";
+  if (BEACH_RE.test(hay)) return "beach";
+  if (PARK_RE.test(hay)) return "park";
+  if (VIEWPOINT_RE.test(hay)) return "viewpoint";
+  return "street";
+}
+
+/** Deterministic 32-bit FNV-1a hash + Mulberry32 PRNG so each spot gets its own unique visual */
+export function createSpotRng(seedStr: string): () => number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  let a = h >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
