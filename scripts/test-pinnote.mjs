@@ -72,6 +72,7 @@ test("Dataset integrity: 200,000+ global spots, valid coords, zero dup IDs, zero
       assert.ok(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180, `Bad coords: ${id}`);
       assert.ok(!BLOCK_RE.test(title), `Blocklisted shard spot: ${title}`);
       if (img) {
+        assert.ok(!/\.svg(\?|$|\/)/i.test(img), `SVG logo in shard ${id}: ${img}`);
         const fullImg =
           img.startsWith("http") || img.startsWith("/")
             ? img
@@ -98,6 +99,12 @@ test("Live HTTP & API endpoints: SSR home, icon, counts, city fetch, fast global
 
   const iconRes = await fetch(`${BASE_URL}/icon.svg`);
   assert.equal(iconRes.status, 200);
+
+  const manifestRes = await fetch(`${BASE_URL}/manifest.webmanifest`);
+  assert.equal(manifestRes.status, 200);
+  const manifest = await manifestRes.json();
+  assert.equal(manifest.short_name, "PinNote");
+  assert.equal(manifest.display, "standalone");
 
   const countsRes = await fetch(`${BASE_URL}/api/spots?counts=1`);
   assert.equal(countsRes.status, 200);

@@ -111,7 +111,17 @@ import RainyPlanBModal from "@/components/RainyPlanBModal";
 import AutoItineraryModal from "@/components/AutoItineraryModal";
 import TripChecklistModal from "@/components/TripChecklistModal";
 import TripInsightsModal, { DAY_ROUTE_PALETTE } from "@/components/TripInsightsModal";
-import { buildMergedTripChecklist } from "@/lib/autoItinerary";
+import {
+  buildMergedTripChecklist,
+  clusterFavoritesIntoDays,
+  findNearbyDayTripCities,
+} from "@/lib/autoItinerary";
+import {
+  compressImageFileToDataUrl,
+  deleteSpotPhotoMemory,
+  loadAllPhotoMemories,
+  saveSpotPhotoMemory,
+} from "@/lib/localPhotos";
 import {
   buildPassportSummary,
   decodeTripShare,
@@ -251,6 +261,8 @@ export default function SpotExplorer({
   const [basecampsByCity, setBasecampsByCity] = useState<Record<string, CityBasecamp>>({});
   const [basecampPickMode, setBasecampPickMode] = useState(false);
   const [incomingSharedTrip, setIncomingSharedTrip] = useState<TripPlan | null>(null);
+  const [photoMemories, setPhotoMemories] = useState<Record<string, string>>({});
+  const mainSearchInputRef = useRef<HTMLInputElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   function showToast(msg: string) {
@@ -266,6 +278,9 @@ export default function SpotExplorer({
     setVisitedIds(loadVisited());
     setNotesById(loadNotes());
     setBasecampsByCity(loadBasecamps());
+    loadAllPhotoMemories().then((mem) => {
+      if (Object.keys(mem).length > 0) setPhotoMemories(mem);
+    });
 
     const urlTrip = params.get("trip");
     if (urlTrip) {
@@ -945,6 +960,60 @@ export default function SpotExplorer({
       })
     );
     showToast(`${cityFilter} 찜한 스팟 ${cityFavs.length}개를 ${activeDay.label}에 담았습니다!`);
+  }
+
+  function handleSplitFavoritesIntoDays() {
+    const cityFavSpots = favoriteIds
+      .map((id) => allSpotsById[id])
+      .filter((s): s is Spot => Boolean(s) && s.city === cityFilter);
+    if (cityFavSpots.length < 4) {
+      showToast(`${cityFilter}에 찜한 스팟이 4개 이상일 때 지역별 N일 자동 배분이 동작합니다.`);
+      return;
+    }
+    const dayCount = Math.min(4, Math.max(2, Math.round(cityFavSpots.length / 4)));
+    const clusters = clusterFavoritesIntoDays(cityFavSpots, dayCount);
+    if (clusters.length === 0) return;
+
+    const uid = Date.now();
+    const newDays: DayPlan[] = clusters.map((c, idx) => ({
+      id: `day-split-${uid}-${idx + 1}`,
+      label: `Day ${idx + 1}`,
+      spotIds: c.spots.map((s) => s.id),
+      timeSlots: c.timeSlots,
+    }));
+
+    updateItinerary(() => newDays);
+    setActiveDayId(newDays[0].id);
+    setShowAllDaysOnMap(true);
+    setMapViewMode("city");
+    showToast(
+      `${cityFilter} 찜 ${cityFavSpots.length}곳을 지역별 ${newDays.length}일 일정으로 자동 배분했습니다!`
+    );
+  }
+
+  async function handleSaveUserPhoto(spotId: string, file: File) {
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file);
+      await saveSpotPhotoMemory(spotId, dataUrl);
+      setPhotoMemories((prev) => ({ ...prev, [spotId]: dataUrl }));
+      showToast("내 여행 사진을 저장했습니다! 여권 포토 일기에서도 확인할 수 있어요.");
+    } catch {
+      showToast("사진 저장에 실패했습니다. 다른 이미지로 시도해 주세요.");
+    }
+  }
+
+  async function handleDeleteUserPhoto(spotId: string) {
+    try {
+      await deleteSpotPhotoMemory(spotId);
+      setPhotoMemories((prev) => {
+        const next = { ...prev };
+        delete next[spotId];
+        return next;
+      });
+      showToast("저장된 내 사진을 삭제했습니다.");
+    } catch {
+      showToast("사진 삭제에 실패했습니다.");
+    }
   }
 
   async function copyTextToClipboard(text: string, successMsg: string) {
@@ -1865,21 +1934,51 @@ export default function SpotExplorer({
     return list;
   }, [countries, countryToCities, spots]);
 
-  // Close popovers / basecamp pick mode with Escape key
+  // Keyboard shortcuts: Escape closes popovers/pick mode, "/" focuses search bar
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (showCityPopover) setShowCityPopover(false);
-      if (showTripSwitcher) {
-        setShowTripSwitcher(false);
-        setRenamingTripId(null);
+      if (e.key === "Escape") {
+        if (showCityPopover) setShowCityPopover(false);
+        if (showTripSwitcher) {
+          setShowTripSwitcher(false);
+          setRenamingTripId(null);
+        }
+        if (showItineraryMenu) setShowItineraryMenu(false);
+        if (basecampPickMode) setBasecampPickMode(false);
+        return;
       }
-      if (showItineraryMenu) setShowItineraryMenu(false);
-      if (basecampPickMode) setBasecampPickMode(false);
+      if (
+        e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !(e.target instanceof HTMLInputElement) &&
+        !(e.target instanceof HTMLTextAreaElement) &&
+        !(e.target instanceof HTMLSelectElement)
+      ) {
+        e.preventDefault();
+        mainSearchInputRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [showCityPopover, showTripSwitcher, showItineraryMenu, basecampPickMode]);
+
+  const nearbyDayTrips = useMemo(() => {
+    const activeCoord =
+      CITY_COORDS[cityFilter] ??
+      allAvailableCities.find((c) => c.city === cityFilter) ??
+      null;
+    return findNearbyDayTripCities(
+      cityFilter,
+      activeCountry,
+      activeCoord ? { lat: activeCoord.lat, lng: activeCoord.lng } : null,
+      allAvailableCities,
+      cityCounts,
+      CURATED_CITY_PRIORITY,
+      6
+    );
+  }, [cityFilter, activeCountry, allAvailableCities, cityCounts]);
 
   // Reset progressive list window & stale global search whenever filters or city change
   useEffect(() => {
@@ -2183,6 +2282,30 @@ export default function SpotExplorer({
                         </div>
                       </div>
                     )}
+
+                    {/* Nearby Day-Trip Suggestions from Active City */}
+                    {!q && nearbyDayTrips.length > 0 && (
+                      <div className="mt-2 border-t border-slate-100 pt-2">
+                        <p className="mb-1 text-[10px] font-extrabold text-slate-400">
+                          🚆 {cityFilter} 근교 당일치기 추천
+                        </p>
+                        <div className="flex flex-wrap gap-1">
+                          {nearbyDayTrips.slice(0, 5).map((dt) => (
+                            <button
+                              key={`dt-${dt.city}`}
+                              type="button"
+                              onClick={() => selectCityFromPicker(dt.city)}
+                              className="inline-flex items-center gap-1 rounded-full bg-amber-50/90 px-2 py-0.5 text-[10px] font-bold text-amber-900 transition hover:bg-amber-100"
+                            >
+                              <span>{dt.city}</span>
+                              <span className="text-[9px] font-semibold text-amber-700/80">
+                                {dt.timeLabel}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </>
               );
@@ -2192,6 +2315,7 @@ export default function SpotExplorer({
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              ref={mainSearchInputRef}
               id="main-spot-search"
               name="main-spot-search"
               type="text"
@@ -3652,6 +3776,20 @@ export default function SpotExplorer({
                                 </span>
                               </button>
 
+                              {cityFavoriteCount >= 4 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    handleSplitFavoritesIntoDays();
+                                    setShowItineraryMenu(false);
+                                  }}
+                                  className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                                >
+                                  <Sparkles className="h-3.5 w-3.5 text-rose-500" />
+                                  찜 {cityFavoriteCount}곳 → 지역별 자동 배분
+                                </button>
+                              )}
+
                               <button
                                 type="button"
                                 onClick={() => {
@@ -3850,6 +3988,31 @@ export default function SpotExplorer({
                             닫기
                           </button>
                         </div>
+                        {!q && nearbyDayTrips.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1">
+                            <span className="text-[10px] font-extrabold text-amber-700">
+                              🚆 {cityFilter} 근교:
+                            </span>
+                            {nearbyDayTrips
+                              .filter((dt) => !connectedCityNodes.some((l) => l.city === dt.city))
+                              .slice(0, 4)
+                              .map((dt) => (
+                                <button
+                                  key={`route-dt-${dt.city}`}
+                                  type="button"
+                                  onClick={() => {
+                                    addCityToTripRoute(dt.city, dt.country);
+                                    if (connectedCityNodes.length >= 1) {
+                                      setMapViewMode("route");
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 transition hover:bg-amber-100"
+                                >
+                                  + {dt.city} ({dt.timeLabel})
+                                </button>
+                              ))}
+                          </div>
+                        )}
                         <div className="flex flex-wrap items-center gap-1">
                           {visible.map((c) => (
                             <button
@@ -3927,7 +4090,16 @@ export default function SpotExplorer({
                         <Sparkles className="h-3.5 w-3.5" />
                         {cityFilter} 하루 코스 자동 생성
                       </button>
-                      {cityFavoriteCount > 0 && (
+                      {cityFavoriteCount >= 4 ? (
+                        <button
+                          type="button"
+                          onClick={handleSplitFavoritesIntoDays}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+                        >
+                          <Heart className="h-3.5 w-3.5 fill-current" />
+                          찜 {cityFavoriteCount}곳 지역별 자동 배분
+                        </button>
+                      ) : cityFavoriteCount > 0 ? (
                         <button
                           type="button"
                           onClick={importFavoritesToActiveDay}
@@ -3936,7 +4108,7 @@ export default function SpotExplorer({
                           <Heart className="h-3.5 w-3.5 fill-current" />
                           찜한 곳 {cityFavoriteCount}개 담기
                         </button>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 ) : (
@@ -4393,6 +4565,7 @@ export default function SpotExplorer({
         itineraryDays={itinerary}
         nearbySpots={nearbySpots}
         similarSpots={similarSpots}
+        userPhotoUrl={selectedSpot ? photoMemories[selectedSpot.id] ?? null : null}
         onClose={() => setSelectedSpotId(null)}
         onSelectNearbySpot={(near) => setSelectedSpotId(near.id)}
         onToggleActiveDay={toggleSpotInActiveDay}
@@ -4401,6 +4574,8 @@ export default function SpotExplorer({
         onToggleFavorite={toggleFavorite}
         onToggleVisited={toggleVisited}
         onSaveNote={handleSaveNote}
+        onSaveUserPhoto={handleSaveUserPhoto}
+        onDeleteUserPhoto={handleDeleteUserPhoto}
         onShareSpot={handleShareSpot}
         onCopyAddress={(addr) => copyTextToClipboard(addr, "주소가 복사되었습니다!")}
         onSetAsBasecamp={(sp) => {
@@ -4423,6 +4598,8 @@ export default function SpotExplorer({
       <PassportBookModal
         isOpen={isPassportOpen}
         summary={passportSummary}
+        photoMemories={photoMemories}
+        allSpotsById={allSpotsById}
         onClose={() => setIsPassportOpen(false)}
         onSelectCity={(city) => {
           setMapViewMode("city");
@@ -4430,6 +4607,9 @@ export default function SpotExplorer({
           setActiveCourseId(null);
           setShowDayOnMap(false);
           setCityFilter(city);
+        }}
+        onSelectSpot={(spotId) => {
+          window.setTimeout(() => setSelectedSpotId(spotId), 60);
         }}
         onOpenWorldMap={() => setMapViewMode("world")}
         onExportBackup={handleExportBackup}

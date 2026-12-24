@@ -1,15 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Award, Check, Download, MapPin, Puzzle, Stamp, Upload, X } from "lucide-react";
+import { Award, Camera, Check, Download, MapPin, Puzzle, Stamp, Upload, X } from "lucide-react";
+import type { Spot } from "@/types";
 import { COUNTRY_FLAGS } from "@/lib/constants";
 import type { PassportStamp, PassportSummary } from "@/lib/tripExtras";
 
 interface PassportBookModalProps {
   isOpen: boolean;
   summary: PassportSummary;
+  photoMemories?: Record<string, string>;
+  allSpotsById?: Record<string, Spot>;
   onClose: () => void;
   onSelectCity: (city: string) => void;
+  onSelectSpot?: (spotId: string) => void;
   onOpenWorldMap: () => void;
   onExportBackup?: () => void;
   onImportBackup?: (rawJson: string) => void;
@@ -139,8 +143,11 @@ function StampInkBadge({ stamp }: { stamp: PassportStamp }) {
 export default function PassportBookModal({
   isOpen,
   summary,
+  photoMemories = {},
+  allSpotsById = {},
   onClose,
   onSelectCity,
+  onSelectSpot,
   onOpenWorldMap,
   onExportBackup,
   onImportBackup,
@@ -215,8 +222,43 @@ export default function PassportBookModal({
           </div>
         </div>
 
-        {/* Stamp Grid Body */}
-        <div className="flex-1 overflow-y-auto p-5">
+        {/* Stamp Grid & Personal Photo Diary Body */}
+        <div className="flex-1 space-y-5 overflow-y-auto p-5">
+          {Object.keys(photoMemories).length > 0 && (
+            <section className="rounded-2xl border border-[#6b4e3d]/15 bg-white/90 p-3.5">
+              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-black text-[#5a4236]">
+                <Camera className="h-3.5 w-3.5 text-[#f43f5e]" />
+                내가 남긴 여행 포토 일기 ({Object.keys(photoMemories).length}장)
+              </h3>
+              <div className="flex gap-2.5 overflow-x-auto pb-1">
+                {Object.entries(photoMemories).map(([spotId, dataUrl]) => {
+                  const sp = allSpotsById[spotId];
+                  return (
+                    <button
+                      key={spotId}
+                      type="button"
+                      onClick={() => {
+                        if (sp) onSelectCity(sp.city);
+                        if (onSelectSpot) onSelectSpot(spotId);
+                        onClose();
+                      }}
+                      className="w-28 shrink-0 overflow-hidden rounded-xl border border-[#6b4e3d]/20 bg-[#fffcf5] p-1 text-left shadow-2xs transition hover:border-[#f43f5e]"
+                    >
+                      <img
+                        src={dataUrl}
+                        alt={sp?.title || "여행 사진"}
+                        className="h-20 w-full rounded-lg object-cover"
+                      />
+                      <p className="mt-1 truncate px-0.5 text-[10px] font-bold text-[#5a4236]">
+                        {sp?.title || "추억 스팟"}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {summary.stamps.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#6b4e3d]/25 bg-white/70 px-6 py-12 text-center">
               <Stamp className="h-10 w-10 text-[#f43f5e]" />

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Building2,
   CalendarPlus,
+  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -44,6 +45,7 @@ interface SpotDetailModalProps {
   itineraryDays?: DayPlan[];
   nearbySpots?: NearbySpotItem[];
   similarSpots?: Spot[];
+  userPhotoUrl?: string | null;
   onClose: () => void;
   onSelectNearbySpot?: (spot: Spot) => void;
   onToggleActiveDay?: (spotId: string) => void;
@@ -52,6 +54,8 @@ interface SpotDetailModalProps {
   onToggleFavorite: (spotId: string) => void;
   onToggleVisited: (spotId: string) => void;
   onSaveNote: (spotId: string, note: string) => void;
+  onSaveUserPhoto?: (spotId: string, file: File) => Promise<void>;
+  onDeleteUserPhoto?: (spotId: string) => Promise<void>;
   onShareSpot?: (spotId: string) => void;
   onCopyAddress?: (address: string) => void;
   onSetAsBasecamp?: (spot: Spot) => void;
@@ -73,6 +77,7 @@ export default function SpotDetailModal({
   itineraryDays = [],
   nearbySpots = [],
   similarSpots = [],
+  userPhotoUrl = null,
   onClose,
   onSelectNearbySpot,
   onToggleActiveDay,
@@ -81,6 +86,8 @@ export default function SpotDetailModal({
   onToggleFavorite,
   onToggleVisited,
   onSaveNote,
+  onSaveUserPhoto,
+  onDeleteUserPhoto,
   onShareSpot,
   onCopyAddress,
   onSetAsBasecamp,
@@ -96,7 +103,9 @@ export default function SpotDetailModal({
   const [noteDraft, setNoteDraft] = useState("");
   const [noteSaved, setNoteSaved] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
+  const [savingUserPhoto, setSavingUserPhoto] = useState(false);
   const dayPickerRef = useRef<HTMLDivElement | null>(null);
+  const userPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setImgFailed(false);
@@ -525,6 +534,74 @@ export default function SpotDetailModal({
                 저장
               </button>
             </div>
+
+            {/* Local-First Personal Trip Photo Memory (IndexedDB) */}
+            {onSaveUserPhoto && (
+              <div className="mt-2.5 border-t border-slate-200/70 pt-2.5">
+                <input
+                  ref={userPhotoInputRef}
+                  id="spot-user-photo"
+                  name="spot-user-photo"
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file) return;
+                    setSavingUserPhoto(true);
+                    try {
+                      await onSaveUserPhoto(spot.id, file);
+                    } finally {
+                      setSavingUserPhoto(false);
+                    }
+                  }}
+                />
+                {userPhotoUrl ? (
+                  <div className="space-y-1.5">
+                    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      <img
+                        src={userPhotoUrl}
+                        alt={`${spot.title} 내 여행 사진`}
+                        className="h-36 w-full object-cover"
+                      />
+                      <span className="absolute left-2 top-2 rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
+                        📸 내가 남긴 사진
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        disabled={savingUserPhoto}
+                        onClick={() => userPhotoInputRef.current?.click()}
+                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-50"
+                      >
+                        사진 변경
+                      </button>
+                      {onDeleteUserPhoto && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteUserPhoto(spot.id)}
+                          className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-100"
+                        >
+                          삭제
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={savingUserPhoto}
+                    onClick={() => userPhotoInputRef.current?.click()}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 bg-white/80 py-1.5 text-[11px] font-bold text-slate-600 transition hover:border-indigo-400 hover:bg-indigo-50/40 hover:text-indigo-700 disabled:opacity-50"
+                  >
+                    <Camera className="h-3.5 w-3.5 text-indigo-500" />
+                    {savingUserPhoto ? "사진 압축 저장 중..." : "내 여행 사진 남기기 (기기 저장)"}
+                  </button>
+                )}
+              </div>
+            )}
           </section>
 
           {/* 3-line Summary */}

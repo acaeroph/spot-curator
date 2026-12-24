@@ -1,5 +1,11 @@
 import type { Spot } from "@/types";
-import { haversineMeters, optimizeSpotOrder, type LatLngPoint } from "@/lib/geo";
+import {
+  estimateInterCityTravel,
+  haversineMeters,
+  normalizeDistrictName,
+  optimizeSpotOrder,
+  type LatLngPoint,
+} from "@/lib/geo";
 import type { ChecklistItem, TimeSlot, TripPlan } from "@/lib/userState";
 
 export type AutoPlanVibe =
@@ -265,6 +271,187 @@ export function generateSmartDayPlan(options: {
     timeSlots,
     anchorLabel,
   };
+}
+
+export interface ClusteredDayResult {
+  districtSummary: string;
+  spots: Spot[];
+  timeSlots: Record<string, TimeSlot>;
+}
+
+/**
+ * Splits a list of favorited spots in a city into `dayCount` geographically cohesive
+ * daily itineraries using deterministic k-means++ clustering + 2-opt walking optimization.
+ */
+export function clusterFavoritesIntoDays(
+  favSpots: Spot[],
+  dayCount: number
+): ClusteredDayResult[] {
+  if (favSpots.length === 0) return [];
+  const k = Math.max(1, Math.min(dayCount, favSpots.length));
+  if (k === 1) {
+    const ordered = optimizeSpotOrder(favSpots);
+    return [
+      {
+        districtSummary: summarizeClusterDistricts(ordered),
+        spots: ordered,
+        timeSlots: assignTimeSlots(ordered),
+      },
+    ];
+  }
+
+  const avgLat = favSpots.reduce((s, p) => s + p.lat, 0) / favSpots.length;
+  const cosLat = Math.max(0.2, Math.cos((avgLat * Math.PI) / 180));
+  const pts = favSpots.map((s) => ({ x: s.lng * cosLat, y: s.lat, spot: s }));
+
+  // Deterministic farthest-first centroid initialization (k-means++ style)
+  const sortedByX = [...pts].sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
+  const centroids: { x: number; y: number }[] = [{ x: sortedByX[0].x, y: sortedByX[0].y }];
+
+  while (centroids.length < k) {
+    let bestPt = pts[0];
+    let bestDist = -1;
+    for (const p of pts) {
+      let minD = Infinity;
+      for (const c of centroids) {
+        const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
+        if (d < minD) minD = d;
+      }
+      if (minD > bestDist) {
+        bestDist = minD;
+        bestPt = p;
+      }
+    }
+    centroids.push({ x: bestPt.x, y: bestPt.y });
+  }
+
+  const assign = new Array<number>(pts.length).fill(0);
+  for (let iter = 0; iter < 18; iter++) {
+    let changed = false;
+    for (let i = 0; i < pts.length; i++) {
+      let bestC = 0;
+      let bestD = Infinity;
+      for (let c = 0; c < k; c++) {
+        const d = (pts[i].x - centroids[c].x) ** 2 + (pts[i].y - centroids[c].y) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          bestC = c;
+        }
+      }
+      if (assign[i] !== bestC) {
+        assign[i] = bestC;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+    for (let c = 0; c < k; c++) {
+      let sx = 0;
+      let sy = 0;
+      let cnt = 0;
+      for (let i = 0; i < pts.length; i++) {
+        if (assign[i] === c) {
+          sx += pts[i].x;
+          sy += pts[i].y;
+          cnt += 1;
+        }
+      }
+      if (cnt > 0) {
+        centroids[c] = { x: sx / cnt, y: sy / cnt };
+      }
+    }
+  }
+
+  // Group spots by cluster, ordered west-to-east for natural geographic flow
+  const buckets = Array.from({ length: k }, (_, idx) => ({
+    cx: centroids[idx].x,
+    spots: [] as Spot[],
+  }));
+  pts.forEach((p, idx) => {
+    buckets[assign[idx]].spots.push(p.spot);
+  });
+
+  return buckets
+    .filter((b) => b.spots.length > 0)
+    .sort((a, b) => a.cx - b.cx)
+    .map((b) => {
+      const sortedStart = [...b.spots].sort(
+        (a, c) => preferredSlotOrder(a) - preferredSlotOrder(c)
+      );
+      const ordered = optimizeSpotOrder(sortedStart);
+      return {
+        districtSummary: summarizeClusterDistricts(ordered),
+        spots: ordered,
+        timeSlots: assignTimeSlots(ordered),
+      };
+    });
+}
+
+function summarizeClusterDistricts(spots: Spot[]): string {
+  const counts = new Map<string, number>();
+  for (const s of spots) {
+    const d = normalizeDistrictName(s.district) || s.city;
+    if (d) counts.set(d, (counts.get(d) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([name]) => name)
+    .join("·");
+}
+
+export interface NearbyDayTripCity {
+  city: string;
+  country: string;
+  km: number;
+  timeLabel: string;
+  spotCount: number;
+}
+
+/**
+ * Recommends nearby day-trip cities (18km ~ 220km away) with train/car time estimates
+ * so travelers can easily discover regional day-trips from ANY city worldwide.
+ */
+export function findNearbyDayTripCities(
+  activeCity: string,
+  activeCountry: string,
+  activeCoord: LatLngPoint | null,
+  allCities: { city: string; country: string; lat: number; lng: number }[],
+  cityCounts: Record<string, number>,
+  curatedPriority: Record<string, number> = {},
+  limit = 6
+): NearbyDayTripCity[] {
+  if (!activeCoord) return [];
+
+  const scored: { item: NearbyDayTripCity; score: number }[] = [];
+  for (const cand of allCities) {
+    if (cand.city === activeCity) continue;
+    if (!cand.lat && !cand.lng) continue;
+    const count = cityCounts[cand.city] || 0;
+    if (count < 5) continue;
+
+    const km = Math.round(haversineMeters(activeCoord, cand) / 1000);
+    if (km < 18 || km > 220) continue;
+
+    const travel = estimateInterCityTravel(activeCoord, cand, 110, false);
+    const sameCountryBonus = cand.country === activeCountry ? 40 : 0;
+    const prioBonus = (curatedPriority[`${cand.country}::${cand.city}`] ?? 0) > 0 ? 35 : 0;
+    const countBonus = Math.min(30, Math.log10(count + 1) * 14);
+    const distBonus = Math.max(0, 28 - Math.abs(km - 70) * 0.18);
+
+    scored.push({
+      item: {
+        city: cand.city,
+        country: cand.country,
+        km,
+        timeLabel: travel.timeLabel,
+        spotCount: count,
+      },
+      score: sameCountryBonus + prioBonus + countBonus + distBonus,
+    });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map((x) => x.item);
 }
 
 const COUNTRY_PACKING_ESSENTIALS: Record<string, string[]> = {

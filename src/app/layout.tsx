@@ -1,10 +1,19 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PinNote — 뷰티·맛집·세계 여행 지도",
+  title: "PinNote — 파스텔 여행 지도 & 플래너",
   description:
-    "글로벌 뷰티, 맛집, 세계 여행 스팟을 지도와 코스로 탐색하세요.",
+    "전 세계 뷰티·맛집·여행 스팟을 파스텔 동화 지도, 하루 동선, 도시 연결 루트, 여행 여권으로 탐색하고 계획하세요.",
+  appleWebApp: {
+    capable: true,
+    title: "PinNote",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f43f5e",
 };
 
 export default function RootLayout({
