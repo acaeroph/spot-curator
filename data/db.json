@@ -24848,6 +24848,40 @@
       "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Pmb_trafalgar_bnw.jpg/960px-Pmb_trafalgar_bnw.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
       "savedCount": 0,
       "createdAt": "2026-12-11T14:08:00.000Z"
+    },
+    {
+      "id": "spot-uk-web-brunel-museum",
+      "title": "브루넬 박물관 (Brunel Museum)",
+      "subtitle": "세계 최초 하저(河底) 터널의 입구",
+      "category": "travel",
+      "source": "instagram",
+      "sourceUrl": "https://www.instagram.com/explore/tags/brunelmuseum/",
+      "authorHandle": "",
+      "country": "영국",
+      "city": "런던",
+      "district": "로더하이스",
+      "address": "Railway Avenue, London SE16 4LF",
+      "lat": 51.50164,
+      "lng": -0.05286,
+      "summary": [
+        "템스강 아래를 지나는 세계 최초의 하저 터널 '템스 터널' 건설 이야기",
+        "터널 공사용 거대한 수직갱도 안으로 들어가 볼 수 있음",
+        "로더하이스 강변 마을 산책과 함께"
+      ],
+      "highlights": [
+        "그랜드 엔트런스 홀 수직갱도",
+        "터널 역사 전시"
+      ],
+      "tips": "규모가 작아 1시간이면 충분합니다. 근처 메이플라워 펍과 함께 둘러보세요.",
+      "priceRange": "유료 입장",
+      "tags": [
+        "브루넬박물관",
+        "로더하이스",
+        "엔지니어링"
+      ],
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Brunel_museum_mural.jpg/960px-Brunel_museum_mural.jpg",
+      "savedCount": 0,
+      "createdAt": "2026-12-11T10:19:00.000Z"
     }
   ],
   "courses": [

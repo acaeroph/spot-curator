@@ -54,6 +54,9 @@ interface SpotDetailModalProps {
   onUpdateSpotImage?: (spotId: string, imageUrl: string) => Promise<void>;
 }
 
+const clientPlacesPhotoCache = new Map<string, string | null>();
+let placesApiUnavailable = false;
+
 export default function SpotDetailModal({
   spot,
   isFavorite,
@@ -77,6 +80,8 @@ export default function SpotDetailModal({
   onUpdateSpotImage,
 }: SpotDetailModalProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [resolvedPhotoUrl, setResolvedPhotoUrl] = useState<string | null>(null);
+  const [animeStyle, setAnimeStyle] = useState(true);
   const [editingImage, setEditingImage] = useState(false);
   const [imageDraft, setImageDraft] = useState("");
   const [savingImage, setSavingImage] = useState(false);
@@ -91,12 +96,46 @@ export default function SpotDetailModal({
     setImageDraft(spot?.imageUrl ?? "");
     setNoteDraft(note);
     setNoteSaved(false);
+    setResolvedPhotoUrl(null);
   }, [spot?.id, spot?.imageUrl, note]);
+
+  // If spot has no Wikimedia photo yet, attempt official Google Places API photo lookup (when configured)
+  useEffect(() => {
+    if (!spot || spot.imageUrl || placesApiUnavailable) return;
+    const cached = clientPlacesPhotoCache.get(spot.id);
+    if (cached !== undefined) {
+      setResolvedPhotoUrl(cached);
+      return;
+    }
+    const eng = spot.title.match(/\(([^)]+)\)/)?.[1] || spot.title;
+    let cancelled = false;
+    fetch(
+      `/api/spot-photo?title=${encodeURIComponent(eng)}&city=${encodeURIComponent(
+        spot.city
+      )}&lat=${spot.lat}&lng=${spot.lng}`
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { configured?: boolean; photoUrl?: string | null } | null) => {
+        if (cancelled || !data) return;
+        if (data.configured === false) {
+          placesApiUnavailable = true;
+          return;
+        }
+        const url = data.photoUrl ?? null;
+        clientPlacesPhotoCache.set(spot.id, url);
+        setResolvedPhotoUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [spot]);
 
   if (!spot) return null;
 
   const cat = CATEGORY_META[spot.category];
-  const hasPhoto = Boolean(spot.imageUrl) && !imgFailed;
+  const displayPhotoUrl = spot.imageUrl || resolvedPhotoUrl || "";
+  const hasPhoto = Boolean(displayPhotoUrl) && !imgFailed;
 
   const engName = spot.title.match(/\(([^)]+)\)/)?.[1] || spot.title;
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -123,14 +162,67 @@ export default function SpotDetailModal({
         aria-hidden="true"
       />
       <aside className="relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-full sm:max-w-[440px] sm:rounded-none sm:rounded-l-3xl">
-        {/* Hero Image or Cute Anime Illustration */}
-        <div className="relative h-56 w-full shrink-0 bg-slate-900">
+        {/* Hidden SVG filter for real-time warm pastel anime cel-shading of real place photos */}
+        <svg className="pointer-events-none absolute h-0 w-0" aria-hidden="true">
+          <defs>
+            <filter id="pinnote-anime-filter" colorInterpolationFilters="sRGB">
+              {/* Soft painterly smoothing */}
+              <feGaussianBlur in="SourceGraphic" stdDeviation="0.55" result="smooth" />
+              {/* Gentle cel-shaded pastel tonal steps */}
+              <feComponentTransfer in="smooth" result="cel">
+                <feFuncR type="discrete" tableValues="0.06 0.16 0.28 0.42 0.56 0.70 0.82 0.92 0.99" />
+                <feFuncG type="discrete" tableValues="0.05 0.15 0.27 0.41 0.55 0.69 0.81 0.91 0.98" />
+                <feFuncB type="discrete" tableValues="0.07 0.17 0.29 0.43 0.57 0.71 0.83 0.92 0.99" />
+              </feComponentTransfer>
+              {/* Blend cel-shaded paint with smooth detail so photos stay crisp and charming */}
+              <feBlend in="cel" in2="smooth" mode="normal" result="painted" />
+              <feColorMatrix
+                in="painted"
+                type="saturate"
+                values="1.28"
+                result="vibrant"
+              />
+              {/* Subtle warm sunlight lift */}
+              <feComponentTransfer in="vibrant" result="warm">
+                <feFuncR type="linear" slope="1.05" intercept="0.02" />
+                <feFuncG type="linear" slope="1.02" intercept="0.015" />
+                <feFuncB type="linear" slope="0.98" intercept="0.01" />
+              </feComponentTransfer>
+              {/* Delicate anime ink edge extraction */}
+              <feConvolveMatrix
+                in="SourceGraphic"
+                order="3"
+                kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1"
+                preserveAlpha="true"
+                result="edgesRaw"
+              />
+              <feColorMatrix
+                in="edgesRaw"
+                type="matrix"
+                values="-0.35 -0.35 -0.35 0 1
+                        -0.38 -0.38 -0.38 0 0.98
+                        -0.42 -0.42 -0.42 0 0.96
+                         0     0     0    1 0"
+                result="inkMask"
+              />
+              <feBlend in="warm" in2="inkMask" mode="multiply" />
+            </filter>
+          </defs>
+        </svg>
+
+        {/* Hero Image (Real Place Photo with Anime Stylizer or Minimal Fallback) */}
+        <div className={`relative w-full shrink-0 overflow-hidden bg-slate-900 ${hasPhoto ? "h-56" : "h-44"}`}>
           {hasPhoto ? (
             <img
-              src={spot.imageUrl}
+              src={displayPhotoUrl}
               alt={spot.title}
               onError={() => setImgFailed(true)}
-              className="h-full w-full object-cover"
+              style={
+                animeStyle
+                  ? { filter: "url(#pinnote-anime-filter) contrast(1.04) brightness(1.03)" }
+                  : undefined
+              }
+              className="h-full w-full object-cover transition-[filter] duration-200"
             />
           ) : (
             <CategoryPlaceholder category={spot.category} spot={spot} variant="dark" />
@@ -171,10 +263,20 @@ export default function SpotDetailModal({
             </button>
           </div>
 
-          <div className="absolute left-4 top-4 flex items-center gap-2">
+          <div className="absolute left-4 top-4 flex items-center gap-1.5">
             <span className="rounded-full border bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800">
               {cat.emoji} {cat.label}
             </span>
+            {hasPhoto && (
+              <button
+                type="button"
+                onClick={() => setAnimeStyle((v) => !v)}
+                title="애니메이션 풍 / 원본 사진 전환"
+                className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-slate-700 shadow-xs backdrop-blur transition hover:bg-white"
+              >
+                {animeStyle ? "🎨 애니풍" : "📷 실사"}
+              </button>
+            )}
             {isVisited && (
               <span className="rounded-full bg-emerald-600/95 px-2.5 py-1 text-xs font-bold text-white shadow">
                 ✓ 다녀옴

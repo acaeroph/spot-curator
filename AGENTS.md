@@ -135,6 +135,19 @@ npm run build      # next build  → 결과는 .next-build/ (개발 서버의 .n
 
 > **규칙**: 작업을 마칠 때마다 **맨 위에 새 항목을 추가**하세요.
 
+### [2026-12-24] Gemini (Antigravity) — 임시 휴업(Temporarily Closed) 스팟 복구, 실제 사진 실시간 애니풍 필터 & 공식 Google Places API 연동
+- **현재 데이터**: 총 **202,478개 스팟** (고유 실제 CC/PD 사진 **159,447곳 · 중복 0건**) / **12개 추천 코스** · **197/197개국 · 2,707개 도시 (영국 78/78 100%)**
+- **변경 내역**:
+  1. **임시 휴업(Temporarily Closed) 스팟 전원 복구 (`data/db.json`, `data/global/c_02.json`, `c_07.json`)**:
+     - 장기 리노베이션·임시휴관 명소 5곳(`브루넬 박물관`, 파리 `조르주 퐁피두 센터`·`니심 드 카몽도 박물관`, 베를린 `페르가몬 박물관`, `퐁피두 센터 메스`)을 복구하고, 영구 폐업(Fenwick Bond Street, Le Gavroche, Locanda Locatelli 등 및 Wikidata `P576`/`P3999` 영구 폐쇄·철거 3,226곳)만 삭제 상태 유지.
+  2. **실제 사진 실시간 파스텔 애니메이션화 필터 (`src/components/SpotDetailModal.tsx`, `CategoryPlaceholder.tsx`)**:
+     - 단순 색상 변경 SVG 클립아트를 제거하고, 159,447개 실제 고유 장소 사진에 실시간 SVG 셀 셰이딩 + 잉크 윤곽선 + 파스텔 보정 필터(`#pinnote-anime-filter`)를 적용해 실제 그 장소 사진을 애니메이션 풍으로 렌더링 (`🎨 애니풍 / 📷 실사` 1클릭 전환 토글 지원).
+  3. **공식 Google Places API (New) 사진 연동 (`src/app/api/spot-photo/route.ts`, `SpotDetailModal.tsx`)**:
+     - `.env.local`에 `GOOGLE_PLACES_API_KEY`를 설정하면 Wikimedia 사진이 없는 소규모 매장(예: `Jovoy Mayfair` 등)도 공식 Google Maps 실제 사진을 자동 조회·캐싱해 동일한 애니메이션 필터로 표시하도록 구축.
+- **다음 할 일 (TODO)**:
+  - `.env.local`에 `GOOGLE_PLACES_API_KEY` 설정 시 나머지 소규모 매장 실제 사진 자동 활성화
+  - Vercel 무료 배포 & PWA (모바일 홈 화면 설치)
+
 ### [2026-12-24] Gemini (Antigravity) — 중복 이미지 0건 달성(스팟별 고유 파스텔 SVG + Wikimedia 고유 사진 발굴) & 폐업/임시휴업 3,237곳 일괄 제거
 - **현재 데이터**: 총 **202,473개 활성 스팟** (고유 실제 CC/PD 사진 **159,442곳 · 78.7% · 중복 URL 0건** + 스팟별 고유 파스텔 SVG 스토리북 카드 **43,031곳**) / **12개 추천 코스** · **197/197개국 · 2,707개 도시 (영국 78/78 100%)**
 - **변경 내역**:
