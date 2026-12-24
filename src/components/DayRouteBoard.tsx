@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Compass, Map as MapIcon, Minus, Plus, Puzzle, Route } from "lucide-react";
+import { Compass, Image as ImageIcon, Map as MapIcon, Minus, Plus, Puzzle, Route } from "lucide-react";
 import type { Spot } from "@/types";
 import { CATEGORY_META } from "@/lib/constants";
 import { estimateWalkMinutes, haversineMeters } from "@/lib/geo";
@@ -19,6 +19,7 @@ interface DayRouteBoardProps {
   onOpenCityRoute?: () => void;
   onOpenWorldMap?: () => void;
   onOpenDetailMap?: () => void;
+  onOpenPostcard?: () => void;
 }
 
 interface PlacedSpot {
@@ -153,6 +154,7 @@ export default function DayRouteBoard({
   onOpenCityRoute,
   onOpenWorldMap,
   onOpenDetailMap,
+  onOpenPostcard,
 }: DayRouteBoardProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -292,6 +294,16 @@ export default function DayRouteBoard({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {onOpenPostcard && daySpots.length > 0 && (
+            <button
+              type="button"
+              onClick={onOpenPostcard}
+              className="inline-flex items-center gap-1 rounded-full border border-[#6b4e3d]/30 bg-[#f0fdf4] px-3 py-1 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              엽서 저장
+            </button>
+          )}
           {onOpenCityRoute && (
             <button
               type="button"

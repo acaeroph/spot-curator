@@ -11,9 +11,12 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  CloudRain,
   Compass,
   Copy,
   Heart,
+  Image as ImageIcon,
+  Link2,
   MapPin,
   MoreHorizontal,
   Navigation,
@@ -25,6 +28,7 @@ import {
   Share2,
   SlidersHorizontal,
   Sparkles,
+  Stamp,
   Trash2,
   Wand2,
   X,
@@ -90,6 +94,19 @@ import IngestModal from "@/components/IngestModal";
 import WorldPuzzleMap from "@/components/WorldPuzzleMap";
 import CityChainMap from "@/components/CityChainMap";
 import DayRouteBoard from "@/components/DayRouteBoard";
+import PassportBookModal from "@/components/PassportBookModal";
+import TripPostcardModal from "@/components/TripPostcardModal";
+import RainyPlanBModal from "@/components/RainyPlanBModal";
+import {
+  buildPassportSummary,
+  decodeTripShare,
+  encodeTripShare,
+  findCorridorSpots,
+  findRainyDayPlanB,
+  loadBasecamps,
+  saveBasecamps,
+  type CityBasecamp,
+} from "@/lib/tripExtras";
 
 const MapView = dynamic(() => import("@/components/MapView"), {
   ssr: false,
@@ -200,6 +217,13 @@ export default function SpotExplorer({
   const [isSavingCourse, setIsSavingCourse] = useState(false);
 
   const [isIngestOpen, setIsIngestOpen] = useState(false);
+  const [isPassportOpen, setIsPassportOpen] = useState(false);
+  const [postcardModalMode, setPostcardModalMode] = useState<"day" | "cities" | null>(null);
+  const [isRainyPlanBOpen, setIsRainyPlanBOpen] = useState(false);
+  const [expandedCorridorKey, setExpandedCorridorKey] = useState<string | null>(null);
+  const [basecampsByCity, setBasecampsByCity] = useState<Record<string, CityBasecamp>>({});
+  const [basecampPickMode, setBasecampPickMode] = useState(false);
+  const [incomingSharedTrip, setIncomingSharedTrip] = useState<TripPlan | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   function showToast(msg: string) {
@@ -214,6 +238,15 @@ export default function SpotExplorer({
     setFavoriteIds(loadFavorites());
     setVisitedIds(loadVisited());
     setNotesById(loadNotes());
+    setBasecampsByCity(loadBasecamps());
+
+    const urlTrip = params.get("trip");
+    if (urlTrip) {
+      const decoded = decodeTripShare(urlTrip);
+      if (decoded) {
+        setIncomingSharedTrip(decoded);
+      }
+    }
 
     const urlCity = params.get("city");
     const resolvedCity =
@@ -330,6 +363,15 @@ export default function SpotExplorer({
         }
       }
     }
+    if (incomingSharedTrip) {
+      for (const d of incomingSharedTrip.days) {
+        for (const id of d.spotIds) {
+          if (!loadedIds.has(id) && !requestedMissingIdsRef.current.has(id)) {
+            needed.add(id);
+          }
+        }
+      }
+    }
     for (const id of favoriteIds) {
       if (!loadedIds.has(id) && !requestedMissingIdsRef.current.has(id)) needed.add(id);
     }
@@ -354,7 +396,7 @@ export default function SpotExplorer({
         }
       })
       .catch(() => {});
-  }, [tripsHydrated, trips, favoriteIds, visitedIds, spots]);
+  }, [tripsHydrated, trips, incomingSharedTrip, favoriteIds, visitedIds, spots]);
 
   // Sync key view state to URL query params without reloading (preserves ?admin)
   // Push a history entry when opening a spot modal so Browser Back closes the modal cleanly
@@ -426,6 +468,7 @@ export default function SpotExplorer({
     setShowDayOnMap(false);
     setActiveCourseId(null);
     setSelectedSpotId(null);
+    setBasecampPickMode(false);
   }, [cityFilter, urlReady]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
@@ -844,6 +887,126 @@ export default function SpotExplorer({
   function handleShareCourse(courseId: string) {
     const url = `${window.location.origin}${window.location.pathname}?course=${encodeURIComponent(courseId)}`;
     copyTextToClipboard(url, "코스 공유 링크가 복사되었습니다!");
+  }
+
+  function handleShareTripLink() {
+    if (!activeTrip) return;
+    const encoded = encodeTripShare(activeTrip);
+    const url = `${window.location.origin}${window.location.pathname}?trip=${encodeURIComponent(encoded)}`;
+    copyTextToClipboard(url, "여행 일정 공유 링크가 복사되었습니다! 친구에게 바로 보내보세요.");
+  }
+
+  function handleImportSharedTrip() {
+    if (!incomingSharedTrip) return;
+    const imported: TripPlan = {
+      ...incomingSharedTrip,
+      id: `trip-import-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    };
+    activeTripIdRef.current = imported.id;
+    setTrips((prev) => [imported, ...prev]);
+    setActiveTripId(imported.id);
+    setActiveDayId(imported.days[0]?.id ?? "day-1");
+    setSidebarTab("itinerary");
+    setIncomingSharedTrip(null);
+
+    // Strip ?trip= from URL after importing
+    const params = new URLSearchParams(window.location.search);
+    params.delete("trip");
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+
+    // Jump to first spot's city if available
+    const firstSpotId = imported.days.flatMap((d) => d.spotIds)[0];
+    const firstCity =
+      (firstSpotId && allSpotsById[firstSpotId]?.city) || imported.tripRoute[0]?.city;
+    if (firstCity) {
+      setCityFilter(firstCity);
+    }
+    showToast(`"${imported.name}" 일정을 내 여행으로 가져왔습니다!`);
+  }
+
+  function handleDismissSharedTrip() {
+    setIncomingSharedTrip(null);
+    const params = new URLSearchParams(window.location.search);
+    params.delete("trip");
+    const qs = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }
+
+  function handleInsertSpotBetween(afterIndex: number, spotId: string) {
+    if (!activeDay) return;
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id !== activeDay.id) return d;
+        if (d.spotIds.includes(spotId)) return d;
+        const nextIds = [...d.spotIds];
+        nextIds.splice(afterIndex + 1, 0, spotId);
+        return { ...d, spotIds: nextIds };
+      })
+    );
+    setExpandedCorridorKey(null);
+    const title = allSpotsById[spotId]?.title ?? "스팟";
+    showToast(`가는 길에 "${title}"을(를) 끼워 넣었습니다!`);
+  }
+
+  function handleReplaceSpotInActiveDay(outdoorSpotId: string, indoorSpot: Spot) {
+    if (!activeDay) return;
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id !== activeDay.id) return d;
+        const nextIds = d.spotIds.map((id) => (id === outdoorSpotId ? indoorSpot.id : id));
+        const nextSlots = { ...(d.timeSlots ?? {}) };
+        if (nextSlots[outdoorSpotId]) {
+          nextSlots[indoorSpot.id] = nextSlots[outdoorSpotId];
+          delete nextSlots[outdoorSpotId];
+        }
+        return { ...d, spotIds: nextIds, timeSlots: nextSlots };
+      })
+    );
+    showToast(`실내 스팟 "${indoorSpot.title}"(으)로 교체했습니다!`);
+  }
+
+  function handleReplaceAllRainySpots(pairs: { outdoorSpotId: string; indoorSpot: Spot }[]) {
+    if (!activeDay || pairs.length === 0) return;
+    const map = new Map(pairs.map((p) => [p.outdoorSpotId, p.indoorSpot.id]));
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id !== activeDay.id) return d;
+        const nextSlots = { ...(d.timeSlots ?? {}) };
+        const nextIds = d.spotIds.map((id) => {
+          const replacement = map.get(id);
+          if (!replacement) return id;
+          if (nextSlots[id]) {
+            nextSlots[replacement] = nextSlots[id];
+            delete nextSlots[id];
+          }
+          return replacement;
+        });
+        return { ...d, spotIds: nextIds, timeSlots: nextSlots };
+      })
+    );
+    showToast(`야외 ${pairs.length}곳을 비 오는 날 실내 플랜 B로 전환했습니다!`);
+  }
+
+  function handlePickBasecamp(lat: number, lng: number) {
+    const next: Record<string, CityBasecamp> = {
+      ...basecampsByCity,
+      [cityFilter]: { lat, lng, label: "내 숙소" },
+    };
+    setBasecampsByCity(next);
+    saveBasecamps(next);
+    setBasecampPickMode(false);
+    showToast(`${cityFilter} 숙소 기준 도보 10·20분 반경을 표시했습니다!`);
+  }
+
+  function handleClearBasecamp() {
+    const next = { ...basecampsByCity };
+    delete next[cityFilter];
+    setBasecampsByCity(next);
+    saveBasecamps(next);
+    setBasecampPickMode(false);
+    showToast(`${cityFilter} 숙소 반경을 해제했습니다.`);
   }
 
   function handleCopyAllItinerary() {
@@ -1294,6 +1457,38 @@ export default function SpotExplorer({
     () => extractDistrictChain(activeDaySpots),
     [activeDaySpots]
   );
+
+  const passportSummary = useMemo(
+    () => buildPassportSummary(visitedIds, favoriteIds, trips, allSpotsById),
+    [visitedIds, favoriteIds, trips, allSpotsById]
+  );
+
+  const rainyPlanBSuggestions = useMemo(
+    () => findRainyDayPlanB(activeDaySpots, spots),
+    [activeDaySpots, spots]
+  );
+
+  const activeBasecamp = basecampsByCity[cityFilter] ?? null;
+
+  const basecampStats = useMemo(() => {
+    if (!activeBasecamp) return null;
+    const plannedSet = new Set(activeDaySpots.map((s) => s.id));
+    let walk10Spots = 0;
+    let walk20Spots = 0;
+    let walk20Saved = 0;
+    for (const s of spots) {
+      if (s.city !== cityFilter) continue;
+      const m = haversineMeters(activeBasecamp, s);
+      if (m <= 800) walk10Spots += 1;
+      if (m <= 1600) {
+        walk20Spots += 1;
+        if (favoriteSet.has(s.id) || plannedSet.has(s.id)) {
+          walk20Saved += 1;
+        }
+      }
+    }
+    return { walk10Spots, walk20Spots, walk20Saved };
+  }, [activeBasecamp, spots, cityFilter, favoriteSet, activeDaySpots]);
 
   const allItinerarySpots = useMemo(() => {
     const result: Spot[] = [];
@@ -1785,9 +1980,26 @@ export default function SpotExplorer({
           </div>
         </div>
 
-        {/* Admin CTA */}
-        {isAdmin && (
-          <div className="order-2 flex items-center gap-2 sm:order-3">
+        {/* Passport Stamp Book + Optional Admin CTA */}
+        <div className="order-2 flex items-center gap-2 sm:order-3">
+          <button
+            type="button"
+            onClick={() => setIsPassportOpen(true)}
+            title="내 여행 여권 & 도시 스탬프 도감"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#6b4e3d]/30 bg-[#fffaf0] px-2.5 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-2xs transition hover:border-[#6b4e3d]/60 hover:bg-[#fde7a8]/45 sm:text-sm"
+          >
+            <Stamp className="h-3.5 w-3.5 text-[#f43f5e]" />
+            <span>여권</span>
+            {passportSummary.stamps.length > 0 && (
+              <span className="rounded-full bg-[#f43f5e] px-1.5 py-0.2 text-[10px] font-black text-white">
+                {passportSummary.visitedCityCount > 0
+                  ? passportSummary.visitedCityCount
+                  : passportSummary.stamps.length}
+              </span>
+            )}
+          </button>
+
+          {isAdmin && (
             <button
               type="button"
               onClick={() => setIsIngestOpen(true)}
@@ -1796,9 +2008,39 @@ export default function SpotExplorer({
               <Plus className="h-4 w-4" />
               <span>정보 올리기</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </header>
+
+      {/* Shared Trip Import Banner (?trip=...) */}
+      {incomingSharedTrip && (
+        <div className="relative z-[550] flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-200 bg-indigo-600 px-4 py-2 text-xs font-bold text-white">
+          <div className="flex items-center gap-2">
+            <Link2 className="h-4 w-4 shrink-0 text-indigo-200" />
+            <span>
+              공유받은 여행 일정 <strong>&ldquo;{incomingSharedTrip.name}&rdquo;</strong> (
+              {incomingSharedTrip.days.length}일 · 스팟{" "}
+              {incomingSharedTrip.days.reduce((sum, d) => sum + d.spotIds.length, 0)}곳)
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleImportSharedTrip}
+              className="rounded-full bg-white px-3 py-1 text-[11px] font-black text-indigo-700 transition hover:bg-indigo-50"
+            >
+              내 여행에 가져오기
+            </button>
+            <button
+              type="button"
+              onClick={handleDismissSharedTrip}
+              className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-white/25"
+            >
+              닫기
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Split Workspace */}
       <div className="relative flex flex-1 overflow-hidden">
@@ -2800,6 +3042,23 @@ export default function SpotExplorer({
                         <Route className="h-3 w-3" /> 하루 동선
                       </button>
 
+                      {activeDaySpots.length >= 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setIsRainyPlanBOpen(true)}
+                          title="야외 스팟을 근처 실내 대체 코스로 추천 교체"
+                          className="inline-flex items-center gap-1 rounded-lg bg-sky-100 px-2 py-1 text-[11px] font-bold text-sky-900 transition hover:bg-sky-200"
+                        >
+                          <CloudRain className="h-3 w-3" />
+                          플랜 B
+                          {rainyPlanBSuggestions.length > 0 && (
+                            <span className="rounded-full bg-sky-600 px-1 text-[9px] font-black text-white">
+                              {rainyPlanBSuggestions.length}
+                            </span>
+                          )}
+                        </button>
+                      )}
+
                       {activeDaySpots.length >= 3 && (
                         <button
                           type="button"
@@ -2897,21 +3156,47 @@ export default function SpotExplorer({
                               </button>
 
                               {totalItinerarySpots > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (connectedCityNodes.length >= 2) {
-                                      handleCopyMultiCityTrip();
-                                    } else {
-                                      handleCopyAllItinerary();
-                                    }
-                                    setShowItineraryMenu(false);
-                                  }}
-                                  className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                                >
-                                  <Copy className="h-3.5 w-3.5 text-slate-500" />
-                                  전체 일정 텍스트 복사
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setPostcardModalMode(
+                                        activeDaySpots.length > 0 ? "day" : "cities"
+                                      );
+                                      setShowItineraryMenu(false);
+                                    }}
+                                    className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <ImageIcon className="h-3.5 w-3.5 text-emerald-600" />
+                                    여행 엽서 PNG 저장
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleShareTripLink();
+                                      setShowItineraryMenu(false);
+                                    }}
+                                    className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <Link2 className="h-3.5 w-3.5 text-indigo-600" />
+                                    여행 링크 1줄 공유
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (connectedCityNodes.length >= 2) {
+                                        handleCopyMultiCityTrip();
+                                      } else {
+                                        handleCopyAllItinerary();
+                                      }
+                                      setShowItineraryMenu(false);
+                                    }}
+                                    className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <Copy className="h-3.5 w-3.5 text-slate-500" />
+                                    전체 일정 텍스트 복사
+                                  </button>
+                                </>
                               )}
                             </div>
                           </>
@@ -3215,6 +3500,8 @@ export default function SpotExplorer({
 
                               {itinerary.length > 1 && (
                                 <select
+                                  id={`move-day-${sp.id}`}
+                                  name={`move-day-${sp.id}`}
                                   value={activeDay?.id ?? ""}
                                   onChange={(e) => moveSpotToDay(sp.id, e.target.value)}
                                   aria-label="다른 날짜로 이동"
@@ -3229,11 +3516,79 @@ export default function SpotExplorer({
                               )}
                             </div>
                           </div>
-                          {legMeters !== null && (
-                            <div className="ml-5 py-1 pl-3 text-[11px] font-semibold text-slate-400">
-                              ↓ 도보 약 {estimateWalkMinutes(legMeters)}분 ({formatDistance(legMeters)})
-                            </div>
-                          )}
+                          {legMeters !== null && nextSp && (() => {
+                            const legKey = `${sp.id}->${nextSp.id}`;
+                            const activeDayIdSet = new Set(activeDay?.spotIds ?? []);
+                            const corridorRecs = findCorridorSpots(sp, nextSp, spots, activeDayIdSet);
+                            const isExpanded = expandedCorridorKey === legKey;
+                            return (
+                              <div className="ml-5 py-1 pl-3">
+                                <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-semibold text-slate-400">
+                                  <span>
+                                    ↓ 도보 약 {estimateWalkMinutes(legMeters)}분 ({formatDistance(legMeters)})
+                                  </span>
+                                  {corridorRecs.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setExpandedCorridorKey((prev) =>
+                                          prev === legKey ? null : legKey
+                                        )
+                                      }
+                                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold transition ${
+                                        isExpanded
+                                          ? "bg-amber-500 text-white"
+                                          : "bg-amber-50 text-amber-800 hover:bg-amber-100"
+                                      }`}
+                                    >
+                                      <Sparkles className="h-2.5 w-2.5" />
+                                      가는 길 추천 ({corridorRecs.length})
+                                    </button>
+                                  )}
+                                </div>
+
+                                {isExpanded && corridorRecs.length > 0 && (
+                                  <div className="mt-1.5 space-y-1.5 rounded-xl border border-amber-200/80 bg-amber-50/50 p-2">
+                                    <p className="text-[10px] font-bold text-amber-900">
+                                      이동 경로 350m 이내 추천 들르기
+                                    </p>
+                                    {corridorRecs.map(({ spot: rec, detourMeters, vibeTag }) => (
+                                      <div
+                                        key={rec.id}
+                                        className="flex items-center justify-between gap-2 rounded-lg border border-amber-200/60 bg-white px-2.5 py-1.5"
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedSpotId(rec.id);
+                                            setSheetSnap("peek");
+                                          }}
+                                          className="min-w-0 flex-1 text-left"
+                                        >
+                                          <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                                            <span className="text-amber-700">{vibeTag}</span>
+                                            <span className="text-slate-400">
+                                              우회 {detourMeters}m
+                                            </span>
+                                          </div>
+                                          <p className="truncate text-[11px] font-bold text-slate-900">
+                                            {rec.title}
+                                          </p>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleInsertSpotBetween(idx, rec.id)}
+                                          className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-indigo-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-indigo-700"
+                                        >
+                                          <Plus className="h-3 w-3" /> 끼워넣기
+                                        </button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </li>
                       );
                     })}
@@ -3288,6 +3643,12 @@ export default function SpotExplorer({
               onRequestLocation={handleRequestLocation}
               favoriteIds={favoriteSet}
               visitedIds={visitedSet}
+              basecamp={activeBasecamp}
+              basecampPickMode={basecampPickMode}
+              basecampStats={basecampStats}
+              onToggleBasecampPickMode={() => setBasecampPickMode((v) => !v)}
+              onPickBasecamp={handlePickBasecamp}
+              onClearBasecamp={handleClearBasecamp}
               isVisible={mapViewMode === "city" || Boolean(activeCourse)}
             />
 
@@ -3383,6 +3744,7 @@ export default function SpotExplorer({
                 onOpenDayRoute={() => setMapViewMode("day-route")}
                 onOpenWorldMap={() => setMapViewMode("world")}
                 onOpenDetailMap={() => setMapViewMode("city")}
+                onOpenPostcard={() => setPostcardModalMode("cities")}
               />
             </div>
           )}
@@ -3402,6 +3764,7 @@ export default function SpotExplorer({
                 onOpenCityRoute={() => setMapViewMode("route")}
                 onOpenWorldMap={() => setMapViewMode("world")}
                 onOpenDetailMap={() => setMapViewMode("city")}
+                onOpenPostcard={() => setPostcardModalMode("day")}
               />
             </div>
           )}
@@ -3464,6 +3827,43 @@ export default function SpotExplorer({
         onShareSpot={handleShareSpot}
         onDeleteSpot={isAdmin ? handleDeleteSpot : undefined}
         onUpdateSpotImage={isAdmin ? handleUpdateSpotImage : undefined}
+      />
+
+      {/* Passport Stamp Book Modal */}
+      <PassportBookModal
+        isOpen={isPassportOpen}
+        summary={passportSummary}
+        onClose={() => setIsPassportOpen(false)}
+        onSelectCity={(city) => {
+          setMapViewMode("city");
+          setSelectedSpotId(null);
+          setActiveCourseId(null);
+          setShowDayOnMap(false);
+          setCityFilter(city);
+        }}
+        onOpenWorldMap={() => setMapViewMode("world")}
+      />
+
+      {/* Travel Postcard / Story Card PNG Exporter Modal */}
+      <TripPostcardModal
+        isOpen={postcardModalMode !== null}
+        initialMode={postcardModalMode ?? "day"}
+        tripName={activeTrip?.name ?? "내 여행 1"}
+        activeDay={activeDay}
+        activeDaySpots={activeDaySpots}
+        connectedCities={connectedCityNodes}
+        allPlannedSpots={allItinerarySpots}
+        onClose={() => setPostcardModalMode(null)}
+      />
+
+      {/* Rainy-Day Indoor Plan B Modal */}
+      <RainyPlanBModal
+        isOpen={isRainyPlanBOpen}
+        dayLabel={activeDay?.label ?? "Day 1"}
+        suggestions={rainyPlanBSuggestions}
+        onClose={() => setIsRainyPlanBOpen(false)}
+        onReplaceSpot={handleReplaceSpotInActiveDay}
+        onReplaceAll={handleReplaceAllRainySpots}
       />
 
       {/* Curated Info Upload & Batch Import Modal */}

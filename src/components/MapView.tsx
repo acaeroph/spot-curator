@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import * as maplibregl from "maplibre-gl";
-import { Loader2, LocateFixed } from "lucide-react";
+import { Building2, Loader2, LocateFixed, X } from "lucide-react";
 import type { Course, Spot } from "@/types";
 import {
   estimateInterCityTravel,
@@ -22,6 +22,7 @@ import {
 } from "@/lib/nookMapStyle";
 import { getLondonSpriteKey, LONDON_SPRITE_META } from "@/lib/londonSprites";
 import { TRANSPORT_META, type TransportMode } from "@/lib/userState";
+import { buildWalkRadiusGeoJson, type CityBasecamp } from "@/lib/tripExtras";
 
 export interface ConnectedCityNode {
   city: string;
@@ -48,6 +49,13 @@ const ISLAND_SAND_LAYER = "pinnote-city-sand-rim";
 const ISLAND_OUTLINE_LAYER = "pinnote-city-ink-outline";
 const ISLAND_RIPPLE_LAYER = "pinnote-city-water-ripple";
 
+const BASECAMP_OUTER_SOURCE = "pinnote-basecamp-outer";
+const BASECAMP_INNER_SOURCE = "pinnote-basecamp-inner";
+const BASECAMP_RINGS_SOURCE = "pinnote-basecamp-rings";
+const BASECAMP_OUTER_LAYER = "pinnote-basecamp-outer-fill";
+const BASECAMP_INNER_LAYER = "pinnote-basecamp-inner-fill";
+const BASECAMP_RINGS_LAYER = "pinnote-basecamp-rings-line";
+
 interface MapViewProps {
   spots: Spot[];
   plannedSpots?: Spot[];
@@ -71,6 +79,12 @@ interface MapViewProps {
   pickMode?: boolean;
   pickedCoords?: { lat: number; lng: number } | null;
   onPickCoords?: (lat: number, lng: number) => void;
+  basecamp?: CityBasecamp | null;
+  basecampPickMode?: boolean;
+  basecampStats?: { walk10Spots: number; walk20Spots: number; walk20Saved: number } | null;
+  onToggleBasecampPickMode?: () => void;
+  onPickBasecamp?: (lat: number, lng: number) => void;
+  onClearBasecamp?: () => void;
   isVisible?: boolean;
 }
 
@@ -97,6 +111,12 @@ export default function MapView({
   pickMode = false,
   pickedCoords = null,
   onPickCoords,
+  basecamp = null,
+  basecampPickMode = false,
+  basecampStats = null,
+  onToggleBasecampPickMode,
+  onPickBasecamp,
+  onClearBasecamp,
   isVisible = true,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -104,6 +124,7 @@ export default function MapView({
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const pickMarkerRef = useRef<maplibregl.Marker | null>(null);
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const basecampMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const [mapReady, setMapReady] = useState(false);
   const [styleRevision, setStyleRevision] = useState(0);
@@ -120,6 +141,10 @@ export default function MapView({
   pickModeRef.current = pickMode;
   const onPickCoordsRef = useRef(onPickCoords);
   onPickCoordsRef.current = onPickCoords;
+  const basecampPickModeRef = useRef(basecampPickMode);
+  basecampPickModeRef.current = basecampPickMode;
+  const onPickBasecampRef = useRef(onPickBasecamp);
+  onPickBasecampRef.current = onPickBasecamp;
   const focusCityRef = useRef(focusCity);
   focusCityRef.current = focusCity;
 
@@ -272,6 +297,13 @@ export default function MapView({
             Number(e.lngLat.lat.toFixed(5)),
             Number(e.lngLat.lng.toFixed(5))
           );
+          return;
+        }
+        if (basecampPickModeRef.current && onPickBasecampRef.current) {
+          onPickBasecampRef.current(
+            Number(e.lngLat.lat.toFixed(5)),
+            Number(e.lngLat.lng.toFixed(5))
+          );
         }
       });
 
@@ -293,6 +325,8 @@ export default function MapView({
       pickMarkerRef.current = null;
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
+      basecampMarkerRef.current?.remove();
+      basecampMarkerRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
       setMapReady(false);
@@ -458,6 +492,102 @@ export default function MapView({
       map.once("styledata", applyInitialIslandLayers);
     }
   }, [focusCity, multiCityView, connectedCitiesKey, mapReady, styleRevision, focusCityAllSpotsKey]);
+
+  // Render pastel 10-min (800m) and 20-min (1.6km) walk-radius rings around pinned hotel/station basecamp
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    const canvas = map.getCanvas();
+    if (canvas) {
+      canvas.style.cursor = basecampPickMode || pickMode ? "crosshair" : "";
+    }
+
+    if (basecampMarkerRef.current) {
+      basecampMarkerRef.current.remove();
+      basecampMarkerRef.current = null;
+    }
+
+    const emptyFc: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+
+    if (!basecamp || pickMode || multiCityView) {
+      const sOuter = map.getSource(BASECAMP_OUTER_SOURCE) as maplibregl.GeoJSONSource | undefined;
+      const sInner = map.getSource(BASECAMP_INNER_SOURCE) as maplibregl.GeoJSONSource | undefined;
+      const sRings = map.getSource(BASECAMP_RINGS_SOURCE) as maplibregl.GeoJSONSource | undefined;
+      sOuter?.setData(emptyFc);
+      sInner?.setData(emptyFc);
+      sRings?.setData(emptyFc);
+      return;
+    }
+
+    const built = buildWalkRadiusGeoJson(basecamp);
+    const applyBasecampLayers = () => {
+      const sOuter = map.getSource(BASECAMP_OUTER_SOURCE) as maplibregl.GeoJSONSource | undefined;
+      const sInner = map.getSource(BASECAMP_INNER_SOURCE) as maplibregl.GeoJSONSource | undefined;
+      const sRings = map.getSource(BASECAMP_RINGS_SOURCE) as maplibregl.GeoJSONSource | undefined;
+      if (sOuter && sInner && sRings) {
+        sOuter.setData(built.outerFill);
+        sInner.setData(built.innerFill);
+        sRings.setData(built.rings);
+        return;
+      }
+      try {
+        map.addSource(BASECAMP_OUTER_SOURCE, { type: "geojson", data: built.outerFill });
+        map.addSource(BASECAMP_INNER_SOURCE, { type: "geojson", data: built.innerFill });
+        map.addSource(BASECAMP_RINGS_SOURCE, { type: "geojson", data: built.rings });
+
+        const beforeId = map.getLayer(ISLAND_MASK_LAYER) ? ISLAND_MASK_LAYER : undefined;
+        map.addLayer(
+          {
+            id: BASECAMP_OUTER_LAYER,
+            type: "fill",
+            source: BASECAMP_OUTER_SOURCE,
+            paint: { "fill-color": "#818cf8", "fill-opacity": 0.1 },
+          },
+          beforeId
+        );
+        map.addLayer(
+          {
+            id: BASECAMP_INNER_LAYER,
+            type: "fill",
+            source: BASECAMP_INNER_SOURCE,
+            paint: { "fill-color": "#6366f1", "fill-opacity": 0.14 },
+          },
+          beforeId
+        );
+        map.addLayer(
+          {
+            id: BASECAMP_RINGS_LAYER,
+            type: "line",
+            source: BASECAMP_RINGS_SOURCE,
+            paint: {
+              "line-color": "#4f46e5",
+              "line-width": 2,
+              "line-opacity": 0.72,
+              "line-dasharray": [4, 3],
+            },
+          },
+          beforeId
+        );
+      } catch {
+        // retry on styledata if needed
+      }
+    };
+
+    if (map.getSource(BASECAMP_RINGS_SOURCE) || map.isStyleLoaded()) {
+      applyBasecampLayers();
+    } else {
+      map.once("styledata", applyBasecampLayers);
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "pin-wrapper relative";
+    wrapper.style.zIndex = "650";
+    wrapper.innerHTML = `<div style="display:flex;align-items:center;gap:4px;background:#4f46e5;color:#fff;border:2.5px solid #fffcf5;border-radius:9999px;padding:3px 9px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(79,70,229,0.35);"><span>🏨</span><span>${basecamp.label}</span></div>`;
+    basecampMarkerRef.current = new maplibregl.Marker({ element: wrapper, anchor: "center" })
+      .setLngLat([basecamp.lng, basecamp.lat])
+      .addTo(map);
+  }, [basecamp, basecampPickMode, pickMode, multiCityView, mapReady, styleRevision]);
 
   // Render blue pulsing dot for user's current geolocation
   useEffect(() => {
@@ -901,6 +1031,13 @@ export default function MapView({
       wrapper.appendChild(tooltip);
       wrapper.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (basecampPickModeRef.current && onPickBasecampRef.current) {
+          onPickBasecampRef.current(
+            Number(spot.lat.toFixed(5)),
+            Number(spot.lng.toFixed(5))
+          );
+          return;
+        }
         if (!pickModeRef.current) {
           onSelectSpot(spot);
         }
@@ -1045,6 +1182,13 @@ export default function MapView({
 
         wrapper.addEventListener("click", (e) => {
           e.stopPropagation();
+          if (basecampPickModeRef.current && onPickBasecampRef.current) {
+            onPickBasecampRef.current(
+              Number(avgLat.toFixed(5)),
+              Number(avgLng.toFixed(5))
+            );
+            return;
+          }
           const bounds = new maplibregl.LngLatBounds();
           cluster.spots.forEach((s) => bounds.extend([s.lng, s.lat]));
           if (
@@ -1292,6 +1436,73 @@ export default function MapView({
   return (
     <div className="nook-map-mode relative h-full w-full bg-[#b7e5f8]">
       <div ref={containerRef} className="h-full w-full" />
+
+      {/* Basecamp Pick Mode Instruction Banner */}
+      {!pickMode && basecampPickMode && (
+        <div className="absolute bottom-24 left-1/2 z-[410] flex -translate-x-1/2 items-center gap-2.5 rounded-full border-2 border-indigo-600 bg-[#fffcf5]/95 px-4 py-2 text-xs font-extrabold text-indigo-950 shadow-lg backdrop-blur md:bottom-5">
+          <span>🏨 지도에서 내 숙소나 기준 역 위치를 클릭하세요</span>
+          {onToggleBasecampPickMode && (
+            <button
+              type="button"
+              onClick={onToggleBasecampPickMode}
+              className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800 hover:bg-indigo-200"
+            >
+              취소
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Active Basecamp 10/20-min Walk Radius Summary Pill */}
+      {!pickMode && !basecampPickMode && basecamp && basecampStats && (
+        <div className="absolute bottom-24 left-3 z-[410] flex flex-wrap items-center gap-1.5 rounded-2xl border-2 border-indigo-500/70 bg-[#fffcf5]/95 px-3 py-1.5 text-[11px] font-extrabold text-[#5a4236] shadow-md backdrop-blur md:bottom-4">
+          <span className="text-indigo-700">🏨 숙소 반경</span>
+          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-indigo-800">
+            도보 10분 내 {basecampStats.walk10Spots}곳
+          </span>
+          <span className="rounded-full bg-sky-50 px-2 py-0.5 text-sky-800">
+            20분 내 {basecampStats.walk20Spots}곳
+            {basecampStats.walk20Saved > 0 ? ` (찜·일정 ${basecampStats.walk20Saved})` : ""}
+          </span>
+          {onToggleBasecampPickMode && (
+            <button
+              type="button"
+              onClick={onToggleBasecampPickMode}
+              className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-200"
+            >
+              변경
+            </button>
+          )}
+          {onClearBasecamp && (
+            <button
+              type="button"
+              onClick={onClearBasecamp}
+              aria-label="숙소 반경 지우기"
+              className="flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Basecamp Walk-Radius Toggle Button (right above Locate Me) */}
+      {!pickMode && onToggleBasecampPickMode && (
+        <button
+          type="button"
+          onClick={onToggleBasecampPickMode}
+          title={basecamp ? "숙소 도보 반경 위치 변경" : "숙소 기준 도보 10·20분 반경 표시"}
+          aria-label="숙소 도보 반경 표시"
+          className={`absolute bottom-36 right-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-full border-2 shadow-[0_3px_0_rgba(107,78,61,0.16)] transition md:bottom-36 ${
+            basecampPickMode || basecamp
+              ? "border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700"
+              : "border-[#6b4e3d] bg-[#fffcf5] text-[#5a4236] hover:bg-[#fff2f6]"
+          }`}
+        >
+          <Building2 className="h-4 w-4" />
+        </button>
+      )}
+
       {!pickMode && onRequestLocation && (
         <button
           type="button"
