@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { Award, MapPin, Puzzle, Stamp, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Award, Check, Download, MapPin, Puzzle, Stamp, Upload, X } from "lucide-react";
 import { COUNTRY_FLAGS } from "@/lib/constants";
 import type { PassportStamp, PassportSummary } from "@/lib/tripExtras";
 
@@ -11,6 +11,8 @@ interface PassportBookModalProps {
   onClose: () => void;
   onSelectCity: (city: string) => void;
   onOpenWorldMap: () => void;
+  onExportBackup?: () => void;
+  onImportBackup?: (rawJson: string) => void;
 }
 
 function StampInkBadge({ stamp }: { stamp: PassportStamp }) {
@@ -140,7 +142,12 @@ export default function PassportBookModal({
   onClose,
   onSelectCity,
   onOpenWorldMap,
+  onExportBackup,
+  onImportBackup,
 }: PassportBookModalProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [backedUp, setBackedUp] = useState(false);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -249,11 +256,71 @@ export default function PassportBookModal({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#6b4e3d]/15 bg-[#fff7e8] px-5 py-3">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#7b6152]">
-            <Award className="h-3.5 w-3.5 text-amber-600" />
-            <span>스탬프를 클릭하면 해당 도시 지도로 이동합니다</span>
+        {/* Footer with World Map + Full Data Backup / Restore */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#6b4e3d]/15 bg-[#fff7e8] px-5 py-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {onExportBackup && (
+              <button
+                type="button"
+                onClick={() => {
+                  onExportBackup();
+                  setBackedUp(true);
+                  window.setTimeout(() => setBackedUp(false), 2600);
+                }}
+                title="내 여행·찜·스탬프·메모를 JSON 파일로 백업"
+                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
+                  backedUp
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                    : "border-[#6b4e3d]/30 bg-white text-[#5a4236] hover:bg-slate-50"
+                }`}
+              >
+                {backedUp ? (
+                  <>
+                    <Check className="h-3 w-3" /> 백업 저장됨
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-3 w-3" /> 백업 저장
+                  </>
+                )}
+              </button>
+            )}
+            {onImportBackup && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  id="pinnote-backup-file"
+                  name="pinnote-backup-file"
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === "string") {
+                        onImportBackup(reader.result);
+                      }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  title="백업 JSON 파일에서 여행 데이터 복원"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#6b4e3d]/30 bg-white px-3 py-1.5 text-[11px] font-bold text-[#5a4236] transition hover:bg-slate-50"
+                >
+                  <Upload className="h-3 w-3" /> 복원
+                </button>
+              </>
+            )}
+            <span className="hidden items-center gap-1 text-[11px] font-bold text-[#7b6152] sm:inline-flex">
+              <Award className="h-3.5 w-3.5 text-amber-600" />
+              스탬프 클릭 시 도시 이동
+            </span>
           </div>
           <button
             type="button"

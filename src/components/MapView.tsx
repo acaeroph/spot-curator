@@ -875,10 +875,11 @@ export default function MapView({
     const hasMultiDayOverlay = !activeCourse && !pickMode && multiDayRoutes.length > 0;
     if (hasMultiDayOverlay) {
       multiDayRoutes.forEach((route, dIdx) => {
+        const dayNum = route.dayLabel.match(/\d+/)?.[0] ?? String(dIdx + 1);
         route.spots.forEach((s, sIdx) => {
           if (!multiDayPinMeta.has(s.id)) {
             multiDayPinMeta.set(s.id, {
-              badge: `D${dIdx + 1}·${sIdx + 1}`,
+              badge: `D${dayNum}·${sIdx + 1}`,
               color: route.color,
             });
           }

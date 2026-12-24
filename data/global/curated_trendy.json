@@ -1,5 +1,594 @@
 [
   {
+    "id": "spot-global-iconic-eiffel-tower",
+    "title": "에펠탑 (Eiffel Tower)",
+    "subtitle": "파리의 상징이자 야경·정시 반짝임으로 사랑받는 철탑 랜드마크",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%97%90%ED%8E%A0%ED%83%91%20%28Eiffel%20Tower%29",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "샹드마르스",
+    "address": "Champ de Mars, 5 Av. Anatole France, 75007 Paris",
+    "lat": 48.85837,
+    "lng": 2.29448,
+    "summary": [
+      "파리 7구 샹드마르스 공원 끝자락에 우뚝 선 세계적인 파리의 아이콘입니다.",
+      "해 질 녘부터 매시 정각 5분간 펼쳐지는 화이트 에펠 반짝임이 압권입니다.",
+      "트로카데로 광장·비르아켐 다리·샹드마르스 잔디밭이 대표 포토존입니다."
+    ],
+    "highlights": [
+      "화이트 에펠 야경",
+      "트로카데로 전망",
+      "정상 전망대"
+    ],
+    "tips": "정상 엘리베이터 티켓은 방문 1~2개월 전 공식 홈페이지 사전 예약이 필수입니다.",
+    "priceRange": "€14 ~ €35 (전망대)",
+    "tags": [
+      "에펠탑",
+      "파리",
+      "랜드마크",
+      "야경",
+      "전망대"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/960px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-notre-dame",
+    "title": "노트르담 대성당 (Notre-Dame de Paris)",
+    "subtitle": "시테섬 중심에서 850년 역사를 간직한 파리 고딕 대성당",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EB%85%B8%ED%8A%B8%EB%A5%B4%EB%8B%B4%20%EB%8C%80%EC%84%B1%EB%8B%B9%20%28Notre-Dame%20de%20Paris%29",
+    "authorHandle": "",
+    "country": "프랑스",
+    "city": "파리",
+    "district": "시테섬",
+    "address": "6 Parvis Notre-Dame - Pl. Jean-Paul II, 75004 Paris",
+    "lat": 48.85297,
+    "lng": 2.3499,
+    "summary": [
+      "센강 시테섬 위에 우뚝 선 프랑스 고딕 건축의 걸작입니다.",
+      "복원 후 다시 빛나는 장미 창(스테인드글라스)과 정교한 파사드가 장관입니다.",
+      "센강 건너 셰익스피어 앤 컴퍼니 서점·생샤펠과 도보로 묶기 좋습니다."
+    ],
+    "highlights": [
+      "고딕 파사드",
+      "장미 스테인드글라스",
+      "센강 시테섬"
+    ],
+    "tips": "입장 무료이지만 현장 혼잡을 피하려면 방문 전날 공식 무료 입장 시간대 예약을 추천합니다.",
+    "priceRange": "무료 (내부 입장)",
+    "tags": [
+      "노트르담",
+      "대성당",
+      "파리",
+      "시테섬",
+      "무료"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Notre-Dame_de_Paris%2C_4_October_2017.jpg/960px-Notre-Dame_de_Paris%2C_4_October_2017.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-pantheon-rome",
+    "title": "판테온 (Pantheon)",
+    "subtitle": "2천 년을 버틴 완벽한 콘크리트 돔과 천장 원형 창 오쿨루스",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%ED%8C%90%ED%85%8C%EC%98%A8%20%28Pantheon%29",
+    "authorHandle": "",
+    "country": "이탈리아",
+    "city": "로마",
+    "district": "센트로 스토리코",
+    "address": "Piazza della Rotonda, 00186 Roma RM",
+    "lat": 41.89861,
+    "lng": 12.47687,
+    "summary": [
+      "고대 로마 건축의 정점을 보여주는 세계 최대 무근 콘크리트 돔 신전입니다.",
+      "지름 9m의 열린 천장 오쿨루스(Oculus)로 쏟아지는 빛기둥이 경이롭습니다.",
+      "앞 광장 로톤다와 인근 타짜도로·산테우스타키오 커피숍을 함께 들르기 좋습니다."
+    ],
+    "highlights": [
+      "오쿨루스 빛기둥",
+      "고대 로마 돔",
+      "라파엘로 묘소"
+    ],
+    "tips": "오전 오픈 직후나 정오 무렵 방문하면 빛이 가장 아름답고 대기 줄도 비교적 짧습니다.",
+    "priceRange": "€5",
+    "tags": [
+      "판테온",
+      "로마",
+      "랜드마크",
+      "유적"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Pantheon_%28Rome%29_-_Right_side_and_front.jpg/960px-Pantheon_%28Rome%29_-_Right_side_and_front.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-sagrada-familia",
+    "title": "사그라다 파밀리아 (Sagrada Família)",
+    "subtitle": "안토니 가우디의 평생이 담긴 빛의 숲 대성당",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%82%AC%EA%B7%B8%EB%9D%BC%EB%8B%A4%20%ED%8C%8C%EB%B0%80%EB%A6%AC%EC%95%84%20%28Sagrada%20Fam%C3%ADlia%29",
+    "authorHandle": "",
+    "country": "스페인",
+    "city": "바르셀로나",
+    "district": "에이샴플레",
+    "address": "C/ de Mallorca, 401, L'Eixample, 08013 Barcelona",
+    "lat": 41.40363,
+    "lng": 2.17436,
+    "summary": [
+      "바르셀로나 여행의 이유이자 가우디가 설계한 경이로운 대성당입니다.",
+      "실내에 들어서면 나무 기둥 사이로 형형색색 스테인드글라스 빛이 쏟아집니다.",
+      "오후 늦은 시간에는 서쪽 주황·붉은 빛이 내부를 물들여 가장 극적입니다."
+    ],
+    "highlights": [
+      "스테인드글라스 빛의 숲",
+      "탄생·수난 파사드",
+      "타워 전망대"
+    ],
+    "tips": "현장 발권은 거의 불가하므로 최소 2~4주 전 공식 사이트 사전 예약이 필수입니다.",
+    "priceRange": "€26 ~ €40",
+    "tags": [
+      "사그라다파밀리아",
+      "가우디",
+      "바르셀로나",
+      "랜드마크"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg/960px-Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-tokyo-tower",
+    "title": "도쿄 타워 (Tokyo Tower)",
+    "subtitle": "붉은 철탑 실루엣이 로맨틱한 도쿄의 클래식 랜드마크",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EB%8F%84%EC%BF%84%20%ED%83%80%EC%9B%8C%20%28Tokyo%20Tower%29",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "도쿄",
+    "district": "미나토",
+    "address": "4 Chome-2-8 Shibakoen, Minato City, Tokyo",
+    "lat": 35.65858,
+    "lng": 139.74543,
+    "summary": [
+      "1958년 완공된 도쿄의 대표 상징이자 붉은 조명이 따뜻한 전망 타워입니다.",
+      "시바 공원과 조조지 사원 너머로 바라보는 도쿄 타워 뷰가 최고 포토스팟입니다.",
+      "해 질 무렵 메인 데크에서 도쿄 도심과 후지산 실루엣을 함께 조망할 수 있습니다."
+    ],
+    "highlights": [
+      "도쿄 타워 야경",
+      "시바 공원 포토스팟",
+      "메인 데크 전망"
+    ],
+    "tips": "야경 사진은 타워 바로 아래 계단과 시바 공원 잔디밭 구도가 가장 깔끔합니다.",
+    "priceRange": "¥1,500 ~ ¥3,300",
+    "tags": [
+      "도쿄타워",
+      "도쿄",
+      "야경",
+      "전망대",
+      "랜드마크"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tokyo_Tower_2023.jpg/960px-Tokyo_Tower_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-sensoji",
+    "title": "센소지 (Senso-ji)",
+    "subtitle": "거대한 붉은 등불 가미나리몬과 나카미세 거리가 활기찬 아사쿠사 사찰",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%84%BC%EC%86%8C%EC%A7%80%20%28Senso-ji%29",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "도쿄",
+    "district": "아사쿠사",
+    "address": "2 Chome-3-1 Asakusa, Taito City, Tokyo",
+    "lat": 35.71477,
+    "lng": 139.79665,
+    "summary": [
+      "서기 645년 창건된 도쿄에서 가장 오래되고 활기 넘치는 대표 사찰입니다.",
+      "가미나리몬 대등불부터 본당까지 이어지는 나카미세 상점가 간식 투어가 즐겁습니다.",
+      "밤에는 본당과 오층탑에 은은한 라이트업이 켜져 한적한 야경 산책에 제격입니다."
+    ],
+    "highlights": [
+      "가미나리몬 대등불",
+      "나카미세 거리 간식",
+      "오층탑 야경"
+    ],
+    "tips": "사진을 한적하게 찍으려면 오전 8시 이전이나 저녁 라이트업 시간대를 추천합니다.",
+    "priceRange": "무료",
+    "tags": [
+      "센소지",
+      "아사쿠사",
+      "도쿄",
+      "사찰",
+      "무료"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sensoji_2023.jpg/960px-Sensoji_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-tokyo-skytree",
+    "title": "도쿄 스카이트리 (Tokyo Skytree)",
+    "subtitle": "634m 높이에서 도쿄 전역과 후지산을 내려다보는 초고층 전망 타워",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EB%8F%84%EC%BF%84%20%EC%8A%A4%EC%B9%B4%EC%9D%B4%ED%8A%B8%EB%A6%AC%20%28Tokyo%20Skytree%29",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "도쿄",
+    "district": "스미다",
+    "address": "1 Chome-1-2 Oshiage, Sumida City, Tokyo",
+    "lat": 35.71006,
+    "lng": 139.8107,
+    "summary": [
+      "지상 350m 덴보 데크와 450m 덴보 회랑을 갖춘 일본 최고층 전망 타워입니다.",
+      "타워 하단의 도쿄 소라마치 쇼핑몰과 수족관·맛집을 실내에서 한 번에 즐길 수 있습니다.",
+      "아사쿠사 센소지에서 스미다강 산책로를 따라 도보 20분이면 자연스럽게 이어집니다."
+    ],
+    "highlights": [
+      "350m·450m 파노라마 뷰",
+      "도쿄 소라마치 쇼핑",
+      "스미다강 야경"
+    ],
+    "tips": "일몰 전후 시간대는 현장 대기가 길어 온라인 사전 예매가 훨씬 저렴하고 빠릅니다.",
+    "priceRange": "¥2,100 ~ ¥3,400",
+    "tags": [
+      "스카이트리",
+      "도쿄",
+      "전망대",
+      "야경",
+      "루프톱"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Tokyo_Skytree_2014_%E2%85%A2.jpg/960px-Tokyo_Skytree_2014_%E2%85%A2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-dotonbori",
+    "title": "도톤보리 (Dotonbori)",
+    "subtitle": "글리코상 네온사인과 운하 리버크루즈, 먹거리가 가득한 오사카 중심가",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EB%8F%84%ED%86%A4%EB%B3%B4%EB%A6%AC%20%28Dotonbori%29",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "오사카",
+    "district": "난바",
+    "address": "Dotonbori, Chuo Ward, Osaka",
+    "lat": 34.66872,
+    "lng": 135.50129,
+    "summary": [
+      "에비스바시 다리 위 글리코 사인과 화려한 입체 간판이 반기는 오사카 심장부입니다.",
+      "타코야키·오코노미야키·라멘 등 오사카 대표 길거리 미식을 한곳에서 즐길 수 있습니다.",
+      "저녁에는 돈키호테 앞 선착장에서 출발하는 20분 도톤보리 리버크루즈가 인기입니다."
+    ],
+    "highlights": [
+      "글리코상 포토존",
+      "도톤보리 리버크루즈",
+      "타코야키·라멘 먹거리"
+    ],
+    "tips": "해가 완전히 진 뒤 19시~21시 사이에 네온사인이 운하에 반사되어 가장 화려합니다.",
+    "priceRange": "무료 (식음 별도)",
+    "tags": [
+      "도톤보리",
+      "오사카",
+      "야경",
+      "맛집",
+      "무료"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Osaka_Dotonbori_Ebisu_Bridge.jpg/960px-Osaka_Dotonbori_Ebisu_Bridge.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-osaka-castle",
+    "title": "오사카성 (Osaka Castle)",
+    "subtitle": "웅장한 해자와 황금 장식 천수각이 어우러진 오사카 대표 역사 공원",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%98%A4%EC%82%AC%EC%B9%B4%EC%84%B1%20%28Osaka%20Castle%29",
+    "authorHandle": "",
+    "country": "일본",
+    "city": "오사카",
+    "district": "주오",
+    "address": "1-1 Osakajo, Chuo Ward, Osaka",
+    "lat": 34.68732,
+    "lng": 135.52596,
+    "summary": [
+      "거대한 석축과 해자 위로 5층 8단 천수각이 우뚝 선 오사카의 상징입니다.",
+      "봄에는 니시노마루 정원 벚꽃, 가을에는 단풍 산책 명소로 사랑받습니다.",
+      "해자 위를 유유히 떠가는 황금 고자부네 유람선 탑승도 색다른 재미를 줍니다."
+    ],
+    "highlights": [
+      "천수각 전망대",
+      "니시노마루 정원",
+      "고자부네 유람선"
+    ],
+    "tips": "공원 산책은 무료이며, 천수각 내부 관람 시 오사카 주유패스나 사전 티켓이 편리합니다.",
+    "priceRange": "¥600 (천수각)",
+    "tags": [
+      "오사카성",
+      "오사카",
+      "성",
+      "공원",
+      "랜드마크"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Osaka_Castle_03bs3200.jpg/960px-Osaka_Castle_03bs3200.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-n-seoul-tower",
+    "title": "N서울타워 (N Seoul Tower)",
+    "subtitle": "남산 정상에서 서울의 사계절과 360도 야경을 감상하는 상징 타워",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=N%EC%84%9C%EC%9A%B8%ED%83%80%EC%9B%8C%20%28N%20Seoul%20Tower%29",
+    "authorHandle": "",
+    "country": "대한민국",
+    "city": "서울",
+    "district": "남산",
+    "address": "서울특별시 용산구 남산공원길 105",
+    "lat": 37.55117,
+    "lng": 126.98823,
+    "summary": [
+      "해발 243m 남산 정상에 자리해 서울 시내와 한강을 360도로 조망하는 명소입니다.",
+      "남산 케이블카나 순환버스를 타고 올라가 사랑의 자물쇠 테라스에서 야경을 즐깁니다.",
+      "명동·을지로·해방촌 코스와 묶어 해 질 무렵 방문하면 가장 로맨틱합니다."
+    ],
+    "highlights": [
+      "서울 360도 파노라마",
+      "남산 케이블카",
+      "야경 포토 테라스"
+    ],
+    "tips": "일몰 30분 전에 올라가 낮 풍경, 노을, 서울 야경을 한 번에 감상하는 코스를 추천합니다.",
+    "priceRange": "₩21,000 (전망대)",
+    "tags": [
+      "남산타워",
+      "서울타워",
+      "서울",
+      "야경",
+      "전망대"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a6/NamsanTower_%28Cropped%29.jpeg/960px-NamsanTower_%28Cropped%29.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-charles-bridge",
+    "title": "카를교 (Charles Bridge)",
+    "subtitle": "블타바강 위 30개의 성인 조각상과 프라하 성 전망이 그림 같은 중세 석교",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%B9%B4%EB%A5%BC%EA%B5%90%20%28Charles%20Bridge%29",
+    "authorHandle": "",
+    "country": "체코",
+    "city": "프라하",
+    "district": "구시가지",
+    "address": "Karlův most, 110 00 Praha 1",
+    "lat": 50.08647,
+    "lng": 14.41144,
+    "summary": [
+      "14세기에 착공된 프라하에서 가장 오래된 보행자 전용 중세 고딕 석교입니다.",
+      "다리 양옆의 바로크 조각상과 거리 악사, 강 건너 프라하 성 실루엣이 환상적입니다.",
+      "새벽 물안개 낀 일출 시간과 붉게 물드는 노을 시간의 분위기가 완전히 다릅니다."
+    ],
+    "highlights": [
+      "구시가지 교탑 전망",
+      "일출·야경 산책",
+      "성 얀 네포무츠키 동상"
+    ],
+    "tips": "낮에는 매우 붐비므로 오전 6~7시 일출 산책을 한 번은 꼭 경험해 보시길 추천합니다.",
+    "priceRange": "무료",
+    "tags": [
+      "카를교",
+      "프라하",
+      "다리",
+      "야경",
+      "무료"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg/960px-Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-gardens-by-the-bay",
+    "title": "가든스 바이 더 베이 (Gardens by the Bay)",
+    "subtitle": "초대형 슈퍼트리 숲과 세계 최대 유리 온실 클라우드 포레스트",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EA%B0%80%EB%93%A0%EC%8A%A4%20%EB%B0%94%EC%9D%B4%20%EB%8D%94%20%EB%B2%A0%EC%9D%B4%20%28Gardens%20by%20the%20Bay%29",
+    "authorHandle": "",
+    "country": "싱가포르",
+    "city": "싱가포르",
+    "district": "마리나 베이",
+    "address": "18 Marina Gardens Dr, Singapore 018953",
+    "lat": 1.28157,
+    "lng": 103.86361,
+    "summary": [
+      "미래 도시 싱가포르를 상징하는 초대형 워터프론트 생태 정원입니다.",
+      "실내 폭포가 쏟아지는 클라우드 포레스트와 플라워 돔은 비 오는 날에도 쾌적합니다.",
+      "매일 밤 19:45·20:45 슈퍼트리 그로브에서 무료 랩소디 라이트 쇼가 펼쳐집니다."
+    ],
+    "highlights": [
+      "클라우드 포레스트 폭포",
+      "슈퍼트리 가든 랩소디 쇼",
+      "OCBC 스카이웨이"
+    ],
+    "tips": "온실 내부는 냉방이 강해 얇은 겉옷을 챙기면 좋고, 랩소디 쇼는 15분 전 잔디에 자리 잡으세요.",
+    "priceRange": "$32 ~ $59 (온실)",
+    "tags": [
+      "가든스바이더베이",
+      "싱가포르",
+      "정원",
+      "야경"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20120712-02.jpg/960px-Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20120712-02.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-empire-state",
+    "title": "엠파이어 스테이트 빌딩 (Empire State Building)",
+    "subtitle": "맨해튼 스카이라인의 심장에서 뉴욕 전경을 내려다보는 아르데코 전망대",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%97%A0%ED%8C%8C%EC%9D%B4%EC%96%B4%20%EC%8A%A4%ED%85%8C%EC%9D%B4%ED%8A%B8%20%EB%B9%8C%EB%94%A9%20%28Empire%20State%20Building%29",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "뉴욕",
+    "district": "미드타운",
+    "address": "20 W 34th St, New York, NY 10001",
+    "lat": 40.74844,
+    "lng": -73.98566,
+    "summary": [
+      "뉴욕 맨해튼 미드타운을 대표하는 102층 아르데코 양식 초고층 랜드마크입니다.",
+      "86층 야외 전망대와 102층 전면 유리 전망대에서 자유의 여신상·센트럴 파크까지 조망합니다.",
+      "밤마다 계절과 행사에 따라 달라지는 타워 꼭대기 조명 컬러도 보는 재미가 있습니다."
+    ],
+    "highlights": [
+      "86층 야외 전망대",
+      "아르데코 로비",
+      "맨해튼 야경"
+    ],
+    "tips": "선셋 타임은 추가 요금이 붙고 빠르게 매진되므로 사전 시간 지정 예약을 추천합니다.",
+    "priceRange": "$44 ~ $79",
+    "tags": [
+      "엠파이어스테이트",
+      "뉴욕",
+      "전망대",
+      "야경",
+      "랜드마크"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Empire_State_Building_%28aerial_view%29.jpg/960px-Empire_State_Building_%28aerial_view%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-central-park",
+    "title": "센트럴 파크 (Central Park)",
+    "subtitle": "빌딩 숲 한가운데 펼쳐진 뉴욕의 거대한 초록빛 도심 오아시스",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%84%BC%ED%8A%B8%EB%9F%B4%20%ED%8C%8C%ED%81%AC%20%28Central%20Park%29",
+    "authorHandle": "",
+    "country": "미국",
+    "city": "뉴욕",
+    "district": "어퍼 웨스트",
+    "address": "Central Park, New York, NY",
+    "lat": 40.78255,
+    "lng": -73.96558,
+    "summary": [
+      "맨해튼 한가운데 3.4km² 규모로 펼쳐진 세계에서 가장 유명한 도심 공원입니다.",
+      "보우 브리지, 베데스다 분수, 더 몰 가로수길, 쉽 메도우가 대표 산책 코스입니다.",
+      "메트로폴리탄 미술관·자연사 박물관과 바로 맞닿아 하루 코스로 완벽합니다."
+    ],
+    "highlights": [
+      "보우 브리지",
+      "베데스다 분수",
+      "더 몰 가로수길"
+    ],
+    "tips": "남쪽 59번가에서 시작해 갭스토우 다리 → 더 몰 → 베데스다 분수 → 보우 브리지 순이 알찹니다.",
+    "priceRange": "무료",
+    "tags": [
+      "센트럴파크",
+      "뉴욕",
+      "공원",
+      "산책",
+      "무료"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Global_Citizen_Festival_Central_Park_New_York_City_from_NYonAir_%2815351915006%29.jpg/960px-Global_Citizen_Festival_Central_Park_New_York_City_from_NYonAir_%2815351915006%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-taipei-101",
+    "title": "타이베이 101 (Taipei 101)",
+    "subtitle": "대나무 마디 형상의 초고층 타워와 초고속 엘리베이터 전망대",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%ED%83%80%EC%9D%B4%EB%B2%A0%EC%9D%B4%20101%20%28Taipei%20101%29",
+    "authorHandle": "",
+    "country": "대만",
+    "city": "타이베이",
+    "district": "신이구",
+    "address": "No. 7, Section 5, Xinyi Rd, Xinyi District, Taipei",
+    "lat": 25.03396,
+    "lng": 121.56447,
+    "summary": [
+      "대만 타이베이 스카이라인을 상징하는 508m 초고층 랜드마크입니다.",
+      "37초 만에 89층 전망대에 오르는 초고속 엘리베이터와 거대 풍진 댐퍼 구경이 명물입니다.",
+      "지하 푸드코트의 딘타이펑 본점급 매장과 신이구 백화점 쇼핑을 한 번에 즐길 수 있습니다."
+    ],
+    "highlights": [
+      "89층 전망대 야경",
+      "거대 골드 댐퍼",
+      "딘타이펑·쇼핑몰"
+    ],
+    "tips": "맑은 날 일몰 직전 방문해 타이베이 야경을 감상하고, 맞은편 샹산(코끼리산) 뷰도 추천합니다.",
+    "priceRange": "$18 ~ $22 (전망대)",
+    "tags": [
+      "타이베이101",
+      "타이베이",
+      "전망대",
+      "야경",
+      "랜드마크"
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/00/101.portrait.altonthompson.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "id": "spot-global-iconic-sydney-harbour-bridge",
+    "title": "시드니 하버 브리지 (Sydney Harbour Bridge)",
+    "subtitle": "오페라 하우스와 마주하며 시드니 항구를 가로지르는 거대 아치교",
+    "category": "travel",
+    "source": "instagram",
+    "sourceUrl": "https://www.instagram.com/explore/search/keyword/?q=%EC%8B%9C%EB%93%9C%EB%8B%88%20%ED%95%98%EB%B2%84%20%EB%B8%8C%EB%A6%AC%EC%A7%80%20%28Sydney%20Harbour%20Bridge%29",
+    "authorHandle": "",
+    "country": "호주",
+    "city": "시드니",
+    "district": "더 록스",
+    "address": "Sydney Harbour Bridge, Sydney NSW",
+    "lat": -33.85231,
+    "lng": 151.21082,
+    "summary": [
+      "시드니 오페라 하우스와 함께 호주를 상징하는 세계 최대급 강철 아치교입니다.",
+      "동쪽 보행로를 따라 무료로 걸어 건너며 오페라 하우스와 달링 하버를 내려다볼 수 있습니다.",
+      "스릴을 원한다면 파일론 전망대나 가이드와 함께하는 브리지클라임 체험도 유명합니다."
+    ],
+    "highlights": [
+      "도보 횡단 오페라 뷰",
+      "파일론 전망대",
+      "밀슨스 포인트 야경"
+    ],
+    "tips": "더 록스에서 시작해 다리를 건너 밀슨스 포인트 루나파크 앞 잔디에서 야경을 감상해 보세요.",
+    "priceRange": "무료 (도보 횡단)",
+    "tags": [
+      "하버브리지",
+      "시드니",
+      "다리",
+      "전망",
+      "무료"
+    ],
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Sydney_Harbour_Bridge-16_October_2025.jpg/960px-Sydney_Harbour_Bridge-16_October_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "savedCount": 0,
+    "createdAt": "2026-12-25T00:00:00.000Z"
+  },
+  {
     "id": "spot-gbr-web-curated-artisan-roast",
     "title": "아티잔 로스트 (Artisan Roast)",
     "subtitle": "에든버러 스페셜티 커피 문화를 대표하는 로컬 로스터리 카페",

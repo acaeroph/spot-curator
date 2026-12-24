@@ -119,7 +119,9 @@ import {
   findCorridorSpots,
   findRainyDayPlanB,
   loadBasecamps,
+  parsePinNoteBackup,
   saveBasecamps,
+  serializePinNoteBackup,
   type CityBasecamp,
 } from "@/lib/tripExtras";
 
@@ -1084,6 +1086,49 @@ export default function SpotExplorer({
     showToast(`${cityFilter} 숙소 반경을 해제했습니다.`);
   }
 
+  function handleExportBackup() {
+    const json = serializePinNoteBackup({
+      activeTripId,
+      trips,
+      favorites: favoriteIds,
+      visited: visitedIds,
+      notes: notesById,
+      basecamps: basecampsByCity,
+    });
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `PinNote_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("내 여행 전체 데이터를 JSON 파일로 백업했습니다!");
+  }
+
+  function handleImportBackup(rawJson: string) {
+    const backup = parsePinNoteBackup(rawJson);
+    if (!backup) {
+      showToast("올바른 PinNote 백업 JSON 파일이 아닙니다.");
+      return;
+    }
+    activeTripIdRef.current = backup.activeTripId;
+    setTrips(backup.trips);
+    setActiveTripId(backup.activeTripId);
+    const restoredActive =
+      backup.trips.find((t) => t.id === backup.activeTripId) ?? backup.trips[0];
+    if (restoredActive?.days[0]) setActiveDayId(restoredActive.days[0].id);
+    setFavoriteIds(backup.favorites);
+    saveFavorites(backup.favorites);
+    setVisitedIds(backup.visited);
+    saveVisited(backup.visited);
+    setNotesById(backup.notes);
+    saveNotes(backup.notes);
+    setBasecampsByCity(backup.basecamps);
+    saveBasecamps(backup.basecamps);
+    setIsPassportOpen(false);
+    showToast(`여행 ${backup.trips.length}개와 스탬프·메모를 모두 복원했습니다!`);
+  }
+
   function handleSetTripStartDate(dateStr: string) {
     const targetId = activeTripIdRef.current;
     setTrips((prev) =>
@@ -1820,6 +1865,22 @@ export default function SpotExplorer({
     return list;
   }, [countries, countryToCities, spots]);
 
+  // Close popovers / basecamp pick mode with Escape key
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (showCityPopover) setShowCityPopover(false);
+      if (showTripSwitcher) {
+        setShowTripSwitcher(false);
+        setRenamingTripId(null);
+      }
+      if (showItineraryMenu) setShowItineraryMenu(false);
+      if (basecampPickMode) setBasecampPickMode(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showCityPopover, showTripSwitcher, showItineraryMenu, basecampPickMode]);
+
   // Reset progressive list window & stale global search whenever filters or city change
   useEffect(() => {
     setVisibleSpotCount(30);
@@ -1909,7 +1970,7 @@ export default function SpotExplorer({
               }}
               aria-label="나라 및 도시 선택"
               aria-expanded={showCityPopover}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-white sm:text-sm"
+              className="relative z-50 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-white sm:text-sm"
             >
               <span>{COUNTRY_FLAGS[activeCountry] ?? "🌍"}</span>
               <span>{activeCountry}</span>
@@ -2292,9 +2353,9 @@ export default function SpotExplorer({
 
       {/* Main Split Workspace */}
       <div className="relative flex flex-1 overflow-hidden">
-        {/* Desktop Sidebar / Mobile Draggable Bottom Sheet */}
+        {/* Desktop Sidebar / Mobile Draggable Bottom Sheet (z-[650] stays cleanly above isolated map markers) */}
         <aside
-          className={`fixed inset-x-0 bottom-0 z-[450] flex flex-col rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-all duration-200 ease-out md:static md:z-10 md:h-full md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none ${mobileSheetHeightClass} ${
+          className={`fixed inset-x-0 bottom-0 z-[650] flex flex-col rounded-t-3xl border-t border-slate-200 bg-white shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-all duration-200 ease-out md:static md:z-10 md:h-full md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none ${mobileSheetHeightClass} ${
             isSidebarCollapsed
               ? "md:w-0 md:overflow-hidden md:border-r-0"
               : "md:w-[390px] lg:w-[410px]"
@@ -4113,8 +4174,8 @@ export default function SpotExplorer({
           )}
         </aside>
 
-        {/* Right Interactive Map (Keep MapView mounted to prevent WebGL context loss on view switches) */}
-        <main className="relative flex-1 overflow-hidden">
+        {/* Right Interactive Map (isolated stacking context so MapLibre markers never bleed above mobile sheet) */}
+        <main className="relative isolate flex-1 overflow-hidden">
           {/* Desktop Sidebar Collapse / Expand Toggle Button */}
           <button
             type="button"
@@ -4169,13 +4230,13 @@ export default function SpotExplorer({
 
             {/* Floating Top-Center Switcher: World Map & Connected City Route Board */}
             {!activeCourse && mapViewMode === "city" && (
-              <div className="absolute left-1/2 top-3 z-[400] flex -translate-x-1/2 items-center gap-1.5">
+              <div className="absolute left-1/2 top-2.5 z-[400] flex max-w-[calc(100%-12px)] -translate-x-1/2 items-center gap-1 sm:top-3 sm:gap-1.5">
                 <button
                   type="button"
                   onClick={() => setMapViewMode("world")}
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fde7a8]/60"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-2 py-1 text-[11px] font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fde7a8]/60 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
                 >
-                  🧩 세계지도
+                  🧩 <span className="sm:hidden">세계</span><span className="hidden sm:inline">세계지도</span>
                   {connectedCityNodes.length > 0 && (
                     <span className="rounded-full bg-[#6b4e3d] px-1.5 py-0.5 text-[10px] font-black text-white">
                       {connectedCityNodes.length}
@@ -4185,9 +4246,9 @@ export default function SpotExplorer({
                 <button
                   type="button"
                   onClick={() => setMapViewMode("route")}
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-2 py-1 text-[11px] font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
                 >
-                  🧭 도시 연결 루트
+                  🧭 <span className="sm:hidden">루트</span><span className="hidden sm:inline">도시 연결 루트</span>
                   {connectedCityNodes.length >= 2 && (
                     <span className="rounded-full bg-[#f43f5e] px-1.5 py-0.5 text-[10px] font-black text-white">
                       {connectedCityNodes.length}
@@ -4197,9 +4258,9 @@ export default function SpotExplorer({
                 <button
                   type="button"
                   onClick={() => setMapViewMode("day-route")}
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-3 py-1.5 text-xs font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-[#6b4e3d] bg-[#fffcf5] px-2 py-1 text-[11px] font-extrabold text-[#5a4236] shadow-[0_3px_0_rgba(107,78,61,0.18)] transition hover:bg-[#fff2f6] sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
                 >
-                  📍 하루 동선
+                  📍 <span className="sm:hidden">동선</span><span className="hidden sm:inline">하루 동선</span>
                   {activeDaySpots.length > 0 && (
                     <span className="rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-black text-white">
                       {activeDaySpots.length}
@@ -4371,6 +4432,8 @@ export default function SpotExplorer({
           setCityFilter(city);
         }}
         onOpenWorldMap={() => setMapViewMode("world")}
+        onExportBackup={handleExportBackup}
+        onImportBackup={handleImportBackup}
       />
 
       {/* Travel Postcard / Story Card PNG Exporter Modal */}
@@ -4449,7 +4512,7 @@ export default function SpotExplorer({
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed left-1/2 top-5 z-[1200] -translate-x-1/2 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-bold text-white shadow-xl">
+        <div className="fixed left-1/2 top-5 z-[1300] -translate-x-1/2 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-bold text-white shadow-xl">
           {toast}
         </div>
       )}

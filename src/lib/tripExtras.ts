@@ -415,6 +415,79 @@ export function decodeTripShare(encoded: string): TripPlan | null {
   }
 }
 
+export interface PinNoteBackupV1 {
+  app: "PinNote";
+  v: 1;
+  exportedAt: string;
+  activeTripId: string;
+  trips: TripPlan[];
+  favorites: string[];
+  visited: string[];
+  notes: Record<string, string>;
+  basecamps: Record<string, CityBasecamp>;
+}
+
+export function serializePinNoteBackup(data: Omit<PinNoteBackupV1, "app" | "v" | "exportedAt">): string {
+  const payload: PinNoteBackupV1 = {
+    app: "PinNote",
+    v: 1,
+    exportedAt: new Date().toISOString(),
+    ...data,
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+export function parsePinNoteBackup(rawJson: string): PinNoteBackupV1 | null {
+  try {
+    const parsed = JSON.parse(rawJson) as Partial<PinNoteBackupV1>;
+    if (
+      !parsed ||
+      parsed.app !== "PinNote" ||
+      parsed.v !== 1 ||
+      !Array.isArray(parsed.trips) ||
+      parsed.trips.length === 0
+    ) {
+      return null;
+    }
+    const validTrips = parsed.trips.filter(
+      (t): t is TripPlan =>
+        Boolean(t) &&
+        typeof t.id === "string" &&
+        typeof t.name === "string" &&
+        Array.isArray(t.days)
+    );
+    if (validTrips.length === 0) return null;
+    const activeTripId =
+      typeof parsed.activeTripId === "string" &&
+      validTrips.some((t) => t.id === parsed.activeTripId)
+        ? parsed.activeTripId
+        : validTrips[0].id;
+    return {
+      app: "PinNote",
+      v: 1,
+      exportedAt: typeof parsed.exportedAt === "string" ? parsed.exportedAt : new Date().toISOString(),
+      activeTripId,
+      trips: validTrips,
+      favorites: Array.isArray(parsed.favorites)
+        ? parsed.favorites.filter((x): x is string => typeof x === "string")
+        : [],
+      visited: Array.isArray(parsed.visited)
+        ? parsed.visited.filter((x): x is string => typeof x === "string")
+        : [],
+      notes:
+        parsed.notes && typeof parsed.notes === "object" && !Array.isArray(parsed.notes)
+          ? (parsed.notes as Record<string, string>)
+          : {},
+      basecamps:
+        parsed.basecamps && typeof parsed.basecamps === "object" && !Array.isArray(parsed.basecamps)
+          ? (parsed.basecamps as Record<string, CityBasecamp>)
+          : {},
+    };
+  } catch {
+    return null;
+  }
+}
+
 export interface PassportStamp {
   city: string;
   country: string;
