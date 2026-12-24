@@ -86,6 +86,48 @@ function buildCityIslandSvg(city: string, width = CITY_ISLAND_W, height = CITY_I
   };
 }
 
+function formatCompactDayBadge(dayLabels: string[], orderIndex: number): string {
+  if (dayLabels.length === 0) return `D${orderIndex}`;
+  const nums = dayLabels
+    .map((lbl) => {
+      const m = lbl.match(/(\d+)/);
+      return m ? Number(m[1]) : NaN;
+    })
+    .filter((n) => Number.isFinite(n))
+    .sort((a, b) => a - b);
+  if (nums.length === 0) return `D${orderIndex}`;
+  const uniq = Array.from(new Set(nums));
+  if (uniq.length === 1) return `D${uniq[0]}`;
+  const isContiguous = uniq.every((n, i) => i === 0 || n === uniq[i - 1] + 1);
+  if (isContiguous) return `D${uniq[0]}-${uniq[uniq.length - 1]}`;
+  return uniq.length <= 2 ? `D${uniq.join("·")}` : `D${uniq[0]}+${uniq.length - 1}`;
+}
+
+function deoverlapMiniPins(pts: { x: number; y: number }[], minDist = 13): { x: number; y: number }[] {
+  const out = pts.map((p) => ({ x: p.x, y: p.y }));
+  for (let iter = 0; iter < 14; iter++) {
+    let moved = false;
+    for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        const dx = out[j].x - out[i].x;
+        const dy = out[j].y - out[i].y;
+        const d = Math.hypot(dx, dy);
+        if (d < minDist) {
+          const angle = d > 0.01 ? Math.atan2(dy, dx) : (j * Math.PI * 2) / Math.max(out.length, 3);
+          const push = (minDist - d) * 0.55;
+          out[i].x -= Math.cos(angle) * push;
+          out[i].y -= Math.sin(angle) * push;
+          out[j].x += Math.cos(angle) * push;
+          out[j].y += Math.sin(angle) * push;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  return out;
+}
+
 interface PositionedCity {
   node: ConnectedCityNode;
   orderIndex: number;
@@ -480,9 +522,15 @@ export default function CityChainMap({
               const island = islands[node.city];
               const citySpots = spotsByCity[node.city] ?? [];
               const flag = COUNTRY_FLAGS[node.country] ?? "📍";
-              const dayBadge =
-                node.dayLabels.length > 0 ? node.dayLabels.join("·") : `D${orderIndex}`;
+              const dayBadge = formatCompactDayBadge(node.dayLabels, orderIndex);
               const fillTint = ISLAND_TINTS[idx % ISLAND_TINTS.length];
+              const projectedPins = deoverlapMiniPins(
+                citySpots.map((sp) => island.project(sp.lng, sp.lat))
+              );
+              const cityLabelText = `${flag} ${node.city}${citySpots.length > 0 ? ` (${citySpots.length})` : ""}`;
+              const badgeW = Math.max(28, dayBadge.length * 6.5 + 12);
+              const pillW = Math.max(122, badgeW + cityLabelText.length * 8.2 + 22);
+              const pillLeft = -pillW / 2;
 
               return (
                 <g
@@ -524,7 +572,7 @@ export default function CityChainMap({
                   </g>
 
                   {/* Intra-City Dashed Route Connecting Spots Inside the Island */}
-                  {citySpots.length >= 2 && (
+                  {projectedPins.length >= 2 && (
                     <polyline
                       fill="none"
                       stroke="#f43f5e"
@@ -532,18 +580,15 @@ export default function CityChainMap({
                       strokeDasharray="3.5 2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      points={citySpots
-                        .map((sp) => {
-                          const pt = island.project(sp.lng, sp.lat);
-                          return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
-                        })
+                      points={projectedPins
+                        .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
                         .join(" ")}
                     />
                   )}
 
                   {/* Planned Spot Numbered Pins Inside the City Island */}
                   {citySpots.map((sp, sIdx) => {
-                    const pt = island.project(sp.lng, sp.lat);
+                    const pt = projectedPins[sIdx];
                     return (
                       <g
                         key={sp.id}
@@ -556,16 +601,16 @@ export default function CityChainMap({
                         <circle
                           cx={pt.x}
                           cy={pt.y}
-                          r="7.5"
+                          r="6.5"
                           fill="#f43f5e"
                           stroke="#fffcf5"
-                          strokeWidth="1.8"
+                          strokeWidth="1.6"
                         />
                         <text
                           x={pt.x}
-                          y={pt.y + 2.8}
+                          y={pt.y + 2.6}
                           textAnchor="middle"
-                          fontSize="8.5"
+                          fontSize="7.8"
                           fontWeight="900"
                           fill="#ffffff"
                         >
@@ -576,39 +621,45 @@ export default function CityChainMap({
                     );
                   })}
 
-                  {/* Clean Single Compact Pill Below Island: Order + Day + City */}
+                  {/* Clean Single Compact Pill Below Island: Consistent Day Range + City */}
                   <g transform={`translate(0, ${Math.round(CITY_ISLAND_H / 2) + 16})`}>
                     <rect
-                      x="-60"
+                      x={pillLeft.toFixed(1)}
                       y="-11.5"
-                      width="120"
+                      width={pillW.toFixed(1)}
                       height="23"
                       rx="11.5"
                       fill="#fffcf5"
                       stroke="#6b4e3d"
                       strokeWidth="2"
                     />
-                    <rect x="-56" y="-8.5" width="34" height="17" rx="8.5" fill="#f43f5e" />
+                    <rect
+                      x={(pillLeft + 4).toFixed(1)}
+                      y="-8.5"
+                      width={badgeW.toFixed(1)}
+                      height="17"
+                      rx="8.5"
+                      fill="#f43f5e"
+                    />
                     <text
-                      x="-39"
+                      x={(pillLeft + 4 + badgeW / 2).toFixed(1)}
                       y="2.8"
                       textAnchor="middle"
                       fontSize="8.5"
                       fontWeight="900"
                       fill="#ffffff"
                     >
-                      {dayBadge.length > 5 ? `D${orderIndex}` : dayBadge}
+                      {dayBadge}
                     </text>
                     <text
-                      x="-17"
+                      x={(pillLeft + 4 + badgeW + 6).toFixed(1)}
                       y="3.5"
                       textAnchor="start"
                       fontSize="10.8"
                       fontWeight="900"
                       fill="#5a4236"
                     >
-                      {flag} {node.city}
-                      {citySpots.length > 0 ? ` (${citySpots.length})` : ""}
+                      {cityLabelText}
                     </text>
                   </g>
                 </g>

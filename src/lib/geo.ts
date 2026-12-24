@@ -54,6 +54,53 @@ function spotText(spot: Spot): string {
 
 export type PriceTier = "free" | "low" | "mid" | "high";
 
+const EURO_COUNTRIES = new Set([
+  "프랑스",
+  "이탈리아",
+  "스페인",
+  "독일",
+  "네덜란드",
+  "벨기에",
+  "오스트리아",
+  "포르투갈",
+  "그리스",
+  "아일랜드",
+  "핀란드",
+  "룩셈부르크",
+  "크로아티아",
+  "슬로베니아",
+  "슬로바키아",
+  "에스토니아",
+  "라트비아",
+  "리투아니아",
+  "몰타",
+  "키프로스",
+  "모나코",
+  "바티칸",
+  "산마리노",
+  "안도라",
+]);
+
+export function getCurrencySymbol(country?: string): string {
+  if (!country) return "$";
+  if (country === "영국") return "£";
+  if (EURO_COUNTRIES.has(country)) return "€";
+  if (country === "일본" || country === "중국") return "¥";
+  if (country === "대한민국") return "₩";
+  if (country === "태국") return "฿";
+  if (country === "스위스") return "CHF";
+  return "$";
+}
+
+export function getPriceTierLabel(tier: PriceTier, country?: string): string {
+  if (tier === "free") return "무료";
+  const sym = getCurrencySymbol(country);
+  if (sym.length > 1) {
+    return tier === "low" ? `${sym}1` : tier === "mid" ? `${sym}2` : `${sym}3`;
+  }
+  return tier === "low" ? sym : tier === "mid" ? `${sym}${sym}` : `${sym}${sym}${sym}`;
+}
+
 export const PRICE_TIER_META: Record<
   PriceTier,
   { short: string; label: string; hint: string; badgeClass: string }
@@ -66,20 +113,20 @@ export const PRICE_TIER_META: Record<
   },
   low: {
     short: "£",
-    label: "£",
-    hint: "가성비 (£20 이하)",
+    label: "가성비",
+    hint: "가성비 (저렴한 가격대)",
     badgeClass: "bg-slate-100 text-slate-700",
   },
   mid: {
     short: "££",
-    label: "££",
-    hint: "보통 (£21 ~ £50)",
+    label: "보통",
+    hint: "보통 가격대",
     badgeClass: "bg-amber-50 text-amber-800",
   },
   high: {
     short: "£££",
-    label: "£££",
-    hint: "럭셔리 (£51 이상)",
+    label: "럭셔리",
+    hint: "하이엔드 / 파인다이닝",
     badgeClass: "bg-purple-50 text-purple-800",
   },
 };
@@ -315,14 +362,53 @@ export function estimateDayBudget(spots: Spot[]): DayBudgetEstimate {
   const rMin = Math.round(minGbp / 5) * 5;
   const rMax = Math.round(maxGbp / 5) * 5;
 
+  // Format day budget in the primary country's local currency for this Day's spots
+  const countryCounts = new Map<string, number>();
+  for (const s of spots) {
+    if (s.country) countryCounts.set(s.country, (countryCounts.get(s.country) || 0) + 1);
+  }
+  let primaryCountry = "영국";
+  let bestCount = 0;
+  for (const [c, cnt] of countryCounts.entries()) {
+    if (cnt > bestCount) {
+      bestCount = cnt;
+      primaryCountry = c;
+    }
+  }
+
   let label = "";
   if (pricedCount === 0 && freeCount > 0) {
     label = "무료 코스";
   } else if (pricedCount > 0) {
+    const sym = getCurrencySymbol(primaryCountry);
+    let rate = 1;
+    let roundStep = 5;
+    if (sym === "€") {
+      rate = 1 / 0.85;
+      roundStep = 5;
+    } else if (sym === "$") {
+      rate = 1 / 0.79;
+      roundStep = 5;
+    } else if (sym === "¥" && primaryCountry === "일본") {
+      rate = 195;
+      roundStep = 500;
+    } else if (sym === "¥" && primaryCountry === "중국") {
+      rate = 9.2;
+      roundStep = 10;
+    } else if (sym === "₩") {
+      rate = 1750;
+      roundStep = 5000;
+    } else if (sym === "฿") {
+      rate = 44;
+      roundStep = 100;
+    }
+    const locMin = Math.max(roundStep, Math.round((minGbp * rate) / roundStep) * roundStep);
+    const locMax = Math.max(roundStep, Math.round((maxGbp * rate) / roundStep) * roundStep);
+    const fmtNum = (n: number) => `${sym}${n.toLocaleString()}`;
     label =
-      rMin === rMax || rMax <= rMin + 5
-        ? `약 £${Math.max(5, rMax)}`
-        : `약 £${Math.max(5, rMin)} ~ £${rMax}`;
+      locMin === locMax || locMax <= locMin + roundStep
+        ? `약 ${fmtNum(locMax)}`
+        : `약 ${fmtNum(locMin)} ~ ${fmtNum(locMax)}`;
   }
 
   return { minGbp: rMin, maxGbp: rMax, freeCount, pricedCount, label };
@@ -403,6 +489,16 @@ export function getSpotSubType(spot: Spot): { emoji: string; label: string } {
       return { emoji: "☕", label: "카페·브런치" };
     if (/마켓|푸드홀|푸드\s*마켓|market/.test(t)) return { emoji: "🧺", label: "푸드 마켓" };
     return { emoji: "🍽️", label: "레스토랑" };
+  }
+  const titleLower = spot.title.toLowerCase();
+  if (/광장|square|plaza|piazza|place\s+(?:de|des|du)\b/.test(titleLower)) {
+    return { emoji: "🌳", label: "광장·산책" };
+  }
+  if (/박물관|미술관|갤러리|museum|gallery/.test(titleLower)) {
+    return { emoji: "🏛️", label: "박물관·미술관" };
+  }
+  if (/공원|정원|숲|온실|park|garden/.test(titleLower)) {
+    return { emoji: "🌳", label: "공원·정원" };
   }
   if (/박물관|미술관|갤러리|museum|gallery/.test(t)) return { emoji: "🏛️", label: "박물관·미술관" };
   if (/공원|정원|숲|온실|park|garden/.test(t)) return { emoji: "🌳", label: "공원·정원" };

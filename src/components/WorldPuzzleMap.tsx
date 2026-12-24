@@ -26,6 +26,32 @@ interface LabelDir {
   anchor: "start" | "middle" | "end";
 }
 
+const GLOBAL_ANCHOR_CITIES = new Set([
+  "런던",
+  "파리",
+  "로마",
+  "바르셀로나",
+  "베를린",
+  "이스탄불",
+  "뉴욕",
+  "로스앤젤레스",
+  "토론토",
+  "멕시코시티",
+  "리우데자네이루",
+  "부에노스아이레스",
+  "서울",
+  "도쿄",
+  "상하이",
+  "방콕",
+  "싱가포르",
+  "뉴델리",
+  "두바이",
+  "카이로",
+  "케이프타운",
+  "시드니",
+  "오클랜드",
+]);
+
 /** Tuned outward label directions for closely clustered cities so labels never collide at 1x. */
 const CITY_LABEL_DIRS: Record<string, LabelDir> = {
   뉴욕: { dx: 0, dy: 12, anchor: "middle" },
@@ -266,6 +292,75 @@ export default function WorldPuzzleMap({
 
   const invScale = vb.w / WORLD_SVG_W;
 
+  // Spatial collision-culled list of unvisited city markers so the world map stays crisp and readable
+  // instead of rendering 2,700 overlapping flags at once ("label soup").
+  const visibleUnvisitedCities = useMemo(() => {
+    const isGlobalOverview = vb.w > 620;
+    const isContinentView = vb.w > 220 && vb.w <= 620;
+
+    // Reserve screen space around planned (snapped-in) puzzle pieces first so unvisited labels never obscure them
+    const occupied: { x: number; y: number }[] = [];
+    for (const node of connectedCities) {
+      const a = cityAnchors.get(node.city);
+      if (a) occupied.push({ x: a.x, y: a.y });
+    }
+
+    const pad = vb.w * 0.05;
+    const minDistSvg = (isGlobalOverview ? 62 : isContinentView ? 48 : 34) * invScale;
+    const minDistSq = minDistSvg * minDistSvg;
+
+    // Prioritize anchor hubs & capitals first, then remaining cities inside the current viewport
+    const candidates = availableCities.filter((opt) => {
+      if (connectedMap.has(opt.city)) return false;
+      const a = cityAnchors.get(opt.city);
+      if (!a) return false;
+      if (
+        a.x < vb.x - pad ||
+        a.x > vb.x + vb.w + pad ||
+        a.y < vb.y - pad ||
+        a.y > vb.y + vb.h + pad
+      ) {
+        return false;
+      }
+      if (isGlobalOverview && !GLOBAL_ANCHOR_CITIES.has(opt.city)) {
+        return false;
+      }
+      return true;
+    });
+
+    // Put anchor cities & cities with real OSM outlines first
+    candidates.sort((a, b) => {
+      const scoreA =
+        (GLOBAL_ANCHOR_CITIES.has(a.city) ? 2 : 0) + (CITY_OUTLINES[a.city] ? 1 : 0);
+      const scoreB =
+        (GLOBAL_ANCHOR_CITIES.has(b.city) ? 2 : 0) + (CITY_OUTLINES[b.city] ? 1 : 0);
+      return scoreB - scoreA;
+    });
+
+    const chosen: WorldCityOption[] = [];
+    const maxLabels = isGlobalOverview ? 24 : isContinentView ? 32 : 48;
+    for (const opt of candidates) {
+      if (chosen.length >= maxLabels) break;
+      const a = cityAnchors.get(opt.city);
+      if (!a) continue;
+      let collides = false;
+      for (const prev of occupied) {
+        const dx = a.x - prev.x;
+        const dy = a.y - prev.y;
+        // Horizontal labels are wider than tall, so check an elliptical spacing box
+        if ((dx * dx) / 2.2 + dy * dy < minDistSq) {
+          collides = true;
+          break;
+        }
+      }
+      if (!collides) {
+        occupied.push({ x: a.x, y: a.y });
+        chosen.push(opt);
+      }
+    }
+    return chosen;
+  }, [availableCities, connectedCities, connectedMap, cityAnchors, vb, invScale]);
+
   const unlockedCountryCount = unlockedCountries.size;
   const unlockedCityCount = connectedCities.length;
 
@@ -400,15 +495,14 @@ export default function WorldPuzzleMap({
             })}
           </g>
 
-          {/* 1. EMPTY City-Shaped Recessed Holes at EXACT Real World Locations */}
-          {availableCities.map((opt) => {
-            if (connectedMap.has(opt.city)) return null;
+          {/* 1. EMPTY City-Shaped Recessed Holes (collision-culled for crisp overview; zoom in for more cities) */}
+          {visibleUnvisitedCities.map((opt) => {
             const anchor = cityAnchors.get(opt.city);
             const sil = silhouettes[opt.city];
             if (!anchor || !sil) return null;
             const flag = COUNTRY_FLAGS[opt.country] ?? "📍";
             const labelDir = CITY_LABEL_DIRS[opt.city] ?? { dx: 0, dy: 12, anchor: "middle" };
-            const pieceScale = Math.max(0.32, Math.min(0.9, Math.pow(invScale, 0.72)));
+            const pieceScale = Math.max(0.32, Math.min(0.85, Math.pow(invScale, 0.72)));
 
             return (
               <g
@@ -416,7 +510,7 @@ export default function WorldPuzzleMap({
                 data-clickable="true"
                 transform={`translate(${anchor.x.toFixed(2)}, ${anchor.y.toFixed(2)})`}
                 onClick={() => onSelectCity(opt.city)}
-                className="cursor-pointer"
+                className="cursor-pointer opacity-80 transition-opacity hover:opacity-100"
               >
                 <g transform={`scale(${pieceScale.toFixed(3)})`}>
                   <path
@@ -433,8 +527,8 @@ export default function WorldPuzzleMap({
                   x={labelDir.dx * invScale}
                   y={labelDir.dy * invScale}
                   textAnchor={labelDir.anchor}
-                  fontSize={8.5 * invScale}
-                  fontWeight="800"
+                  fontSize={8 * invScale}
+                  fontWeight="700"
                   fill="#4d748d"
                   stroke="#fffcf5"
                   strokeWidth={2.2 * invScale}

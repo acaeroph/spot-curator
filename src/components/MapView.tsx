@@ -211,7 +211,10 @@ export default function MapView({
         container: containerRef.current,
         style: initialStyle,
         ...(initialBounds
-          ? { bounds: initialBounds, fitBoundsOptions: { padding: 28 } }
+          ? {
+              bounds: initialBounds,
+              fitBoundsOptions: { padding: { top: 68, bottom: 32, left: 32, right: 32 } },
+            }
           : {
               center: initialPreset ? [initialPreset.lng, initialPreset.lat] : [-0.125, 51.5115],
               zoom: initialPreset?.zoom ?? 12,
@@ -322,7 +325,7 @@ export default function MapView({
   const connectedCitiesKey = connectedCities.map((c) => c.city).join("|");
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !map.isStyleLoaded()) return;
+    if (!map || !mapReady) return;
 
     const isMulti = multiCityView && connectedCities.length >= 2;
     let mask: GeoJSON.Feature<GeoJSON.Polygon>;
@@ -367,70 +370,93 @@ export default function MapView({
       ripple = built.ripple;
     }
 
-    // Clean old island layers/sources before adding updated city contour
-    [ISLAND_OUTLINE_LAYER, ISLAND_SAND_LAYER, ISLAND_RIPPLE_LAYER, ISLAND_MASK_LAYER].forEach(
-      (lid) => {
-        if (map.getLayer(lid)) map.removeLayer(lid);
+    // Fast path: update existing GeoJSON sources in-place (works even while vector tiles are still loading!)
+    const existingMask = map.getSource(ISLAND_MASK_SOURCE) as maplibregl.GeoJSONSource | undefined;
+    const existingBorder = map.getSource(ISLAND_BORDER_SOURCE) as maplibregl.GeoJSONSource | undefined;
+    const existingRipple = map.getSource(ISLAND_RIPPLE_SOURCE) as maplibregl.GeoJSONSource | undefined;
+
+    if (existingMask && existingBorder && existingRipple) {
+      existingMask.setData(mask);
+      existingBorder.setData(border);
+      existingRipple.setData(ripple);
+      if (map.getLayer(ISLAND_MASK_LAYER)) {
+        map.setLayoutProperty(ISLAND_MASK_LAYER, "visibility", isMulti ? "none" : "visible");
       }
-    );
-    [ISLAND_MASK_SOURCE, ISLAND_BORDER_SOURCE, ISLAND_RIPPLE_SOURCE].forEach((sid) => {
-      if (map.getSource(sid)) map.removeSource(sid);
-    });
-
-    map.addSource(ISLAND_MASK_SOURCE, { type: "geojson", data: mask });
-    map.addSource(ISLAND_BORDER_SOURCE, { type: "geojson", data: border });
-    map.addSource(ISLAND_RIPPLE_SOURCE, { type: "geojson", data: ripple });
-
-    // Place storybook sea mask only in single-city isolated mode;
-    // in multi-city overview keep pastel continents visible so cross-country/ocean routes make sense!
-    if (!isMulti) {
-      map.addLayer({
-        id: ISLAND_MASK_LAYER,
-        type: "fill",
-        source: ISLAND_MASK_SOURCE,
-        paint: {
-          "fill-color": "#b7e5f8",
-          "fill-opacity": 1,
-        },
-      });
+      return;
     }
 
-    map.addLayer({
-      id: ISLAND_RIPPLE_LAYER,
-      type: "line",
-      source: ISLAND_RIPPLE_SOURCE,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": "#ffffff",
-        "line-width": 2.5,
-        "line-opacity": 0.72,
-        "line-dasharray": [4, 6],
-      },
-    });
+    const applyInitialIslandLayers = () => {
+      try {
+        [ISLAND_OUTLINE_LAYER, ISLAND_SAND_LAYER, ISLAND_RIPPLE_LAYER, ISLAND_MASK_LAYER].forEach(
+          (lid) => {
+            if (map.getLayer(lid)) map.removeLayer(lid);
+          }
+        );
+        [ISLAND_MASK_SOURCE, ISLAND_BORDER_SOURCE, ISLAND_RIPPLE_SOURCE].forEach((sid) => {
+          if (map.getSource(sid)) map.removeSource(sid);
+        });
 
-    map.addLayer({
-      id: ISLAND_SAND_LAYER,
-      type: "line",
-      source: ISLAND_BORDER_SOURCE,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": "#fde7a8",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 6, 10, 10, 14, 14],
-        "line-opacity": 0.96,
-      },
-    });
+        map.addSource(ISLAND_MASK_SOURCE, { type: "geojson", data: mask });
+        map.addSource(ISLAND_BORDER_SOURCE, { type: "geojson", data: border });
+        map.addSource(ISLAND_RIPPLE_SOURCE, { type: "geojson", data: ripple });
 
-    map.addLayer({
-      id: ISLAND_OUTLINE_LAYER,
-      type: "line",
-      source: ISLAND_BORDER_SOURCE,
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": "#6b4e3d",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 10, 3],
-        "line-opacity": 0.85,
-      },
-    });
+        map.addLayer({
+          id: ISLAND_MASK_LAYER,
+          type: "fill",
+          source: ISLAND_MASK_SOURCE,
+          layout: { visibility: isMulti ? "none" : "visible" },
+          paint: {
+            "fill-color": "#b7e5f8",
+            "fill-opacity": 1,
+          },
+        });
+
+        map.addLayer({
+          id: ISLAND_RIPPLE_LAYER,
+          type: "line",
+          source: ISLAND_RIPPLE_SOURCE,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": "#ffffff",
+            "line-width": 2.5,
+            "line-opacity": 0.72,
+            "line-dasharray": [4, 6],
+          },
+        });
+
+        map.addLayer({
+          id: ISLAND_SAND_LAYER,
+          type: "line",
+          source: ISLAND_BORDER_SOURCE,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": "#fde7a8",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 5, 6, 10, 10, 14, 14],
+            "line-opacity": 0.96,
+          },
+        });
+
+        map.addLayer({
+          id: ISLAND_OUTLINE_LAYER,
+          type: "line",
+          source: ISLAND_BORDER_SOURCE,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": "#6b4e3d",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 5, 2.2, 10, 3],
+            "line-opacity": 0.85,
+          },
+        });
+      } catch {
+        // Style not yet ready; retry on styledata
+      }
+    };
+
+    if (map.isStyleLoaded()) {
+      applyInitialIslandLayers();
+    } else {
+      map.once("styledata", applyInitialIslandLayers);
+    }
   }, [focusCity, multiCityView, connectedCitiesKey, mapReady, styleRevision, focusCityAllSpotsKey]);
 
   // Render blue pulsing dot for user's current geolocation
@@ -896,15 +922,17 @@ export default function MapView({
       displaySpots.forEach((s) => renderSinglePin(s));
     } else {
       const CLUSTER_RADIUS =
-        mapZoom <= 11
-          ? 34
-          : mapZoom <= 13
-            ? 44
-            : mapZoom <= 15
-              ? 40
-              : mapZoom <= 17
-                ? 30
-                : 24;
+        mapZoom <= 10
+          ? 56
+          : mapZoom <= 12
+            ? 62
+            : mapZoom <= 13
+              ? 56
+              : mapZoom <= 15
+                ? 46
+                : mapZoom <= 17
+                  ? 34
+                  : 24;
 
       const clusters: { x: number; y: number; spots: Spot[] }[] = [];
 
@@ -933,7 +961,44 @@ export default function MapView({
         }
       }
 
-      // Sort clusters so larger clusters render on top (higher z-index) and never hide behind small 2-3 spot pills
+      // Assign unique district labels to largest clusters first so duplicate labels (e.g. "리치몬드 5" x2)
+      // or repetitive city-name pills (e.g. "케임브리지 N" x55) never clutter the island
+      const clustersBySizeDesc = [...clusters].sort((a, b) => b.spots.length - a.spots.length);
+      const usedDistrictLabels = new Set<string>();
+      const clusterLabelMap = new Map<typeof clusters[number], string>();
+      for (const cluster of clustersBySizeDesc) {
+        if (cluster.spots.length <= 1 || mapZoom > 13) continue;
+        if (mapZoom <= 6) {
+          const cityName = cluster.spots[0].city;
+          if (cityName && !usedDistrictLabels.has(cityName)) {
+            usedDistrictLabels.add(cityName);
+            clusterLabelMap.set(cluster, cityName);
+          }
+          continue;
+        }
+        // Pick the most frequent explicit district inside this cluster (skipping generic city name)
+        const distCounts = new Map<string, number>();
+        for (const sp of cluster.spots) {
+          const d = (sp.district || "").split("·")[0].trim();
+          if (d && d !== sp.city) {
+            distCounts.set(d, (distCounts.get(d) || 0) + 1);
+          }
+        }
+        let bestDistrict = "";
+        let bestCount = 0;
+        for (const [d, c] of distCounts.entries()) {
+          if (c > bestCount) {
+            bestCount = c;
+            bestDistrict = d;
+          }
+        }
+        if (bestDistrict && !usedDistrictLabels.has(bestDistrict)) {
+          usedDistrictLabels.add(bestDistrict);
+          clusterLabelMap.set(cluster, bestDistrict);
+        }
+      }
+
+      // Sort ascending so larger clusters render on top (higher z-index)
       clusters.sort((a, b) => a.spots.length - b.spots.length);
 
       for (const cluster of clusters) {
@@ -966,14 +1031,11 @@ export default function MapView({
 
         const repKey = getLondonSpriteKey(cluster.spots[0]);
         const repMeta = LONDON_SPRITE_META[repKey];
-        const topDistrict =
-          mapZoom <= 6
-            ? cluster.spots[0].city
-            : (cluster.spots[0].district || cluster.spots[0].city).split("·")[0].trim();
+        const districtLabel = clusterLabelMap.get(cluster) ?? "";
 
         const cEl = document.createElement("div");
         cEl.className = "atlas-cluster-pin";
-        cEl.innerHTML = `<img src="${repMeta.src}" alt="" class="kawaii-sticker-img" style="width:20px;height:20px;" /><span class="atlas-cluster-badge">${mapZoom <= 13 ? `${topDistrict} ` : ""}${count}</span>`;
+        cEl.innerHTML = `<img src="${repMeta.src}" alt="" class="kawaii-sticker-img" style="width:20px;height:20px;" /><span class="atlas-cluster-badge">${districtLabel ? `${districtLabel} ` : ""}${count}</span>`;
         wrapper.appendChild(cEl);
 
         const tooltip = document.createElement("div");
@@ -1092,27 +1154,47 @@ export default function MapView({
       map.setMinZoom(4);
 
       const expandedOutline = expandIslandRingToEncloseSpots(outline, citySpotPointsForFocus);
-      const outlineBounds = new maplibregl.LngLatBounds();
-      for (const pt of expandedOutline) {
-        outlineBounds.extend(pt);
-      }
+      const coreBounds = new maplibregl.LngLatBounds();
+      for (const pt of outline) coreBounds.extend(pt);
+      const expandedBounds = new maplibregl.LngLatBounds();
+      for (const pt of expandedOutline) expandedBounds.extend(pt);
 
-      map.fitBounds(outlineBounds, {
-        padding: { top: 28, bottom: 28, left: 28, right: 28 },
+      // Fit camera snugly to the recognizable municipal city core (with top room for floating buttons)
+      // unless >35% of spots lie outside the core (in which case fit the expanded island).
+      const coreSw = coreBounds.getSouthWest();
+      const coreNe = coreBounds.getNorthEast();
+      const outsideCoreCount = citySpotPointsForFocus.filter(
+        ([lng, lat]) =>
+          lng < coreSw.lng || lng > coreNe.lng || lat < coreSw.lat || lat > coreNe.lat
+      ).length;
+      const useExpandedForInitialFit =
+        citySpotPointsForFocus.length > 0 &&
+        outsideCoreCount / citySpotPointsForFocus.length > 0.35;
+
+      // Compute minZoom from full expanded island so user can always zoom out to see suburban spots too
+      map.fitBounds(expandedBounds, {
+        padding: { top: 68, bottom: 28, left: 28, right: 28 },
         animate: false,
       });
+      const minAllowedZoom = map.getZoom();
+      const fullViewBounds = map.getBounds();
+
+      if (!useExpandedForInitialFit) {
+        map.fitBounds(coreBounds, {
+          padding: { top: 68, bottom: 32, left: 32, right: 32 },
+          animate: false,
+        });
+      }
 
       const fittedZoom = map.getZoom();
       setMapZoom(Math.round(fittedZoom));
-      map.setMinZoom(fittedZoom);
+      map.setMinZoom(Math.min(minAllowedZoom, fittedZoom));
 
-      // Keep maxBounds tight & symmetric around the fitted viewport + island
-      // so zooming out stops cleanly at the full island without excessive blue sea margin
-      const viewBounds = map.getBounds();
-      const swLng = Math.min(outlineBounds.getSouthWest().lng, viewBounds.getSouthWest().lng);
-      const swLat = Math.min(outlineBounds.getSouthWest().lat, viewBounds.getSouthWest().lat);
-      const neLng = Math.max(outlineBounds.getNorthEast().lng, viewBounds.getNorthEast().lng);
-      const neLat = Math.max(outlineBounds.getNorthEast().lat, viewBounds.getNorthEast().lat);
+      // Keep maxBounds tight & symmetric around the full expanded island viewport
+      const swLng = Math.min(expandedBounds.getSouthWest().lng, fullViewBounds.getSouthWest().lng);
+      const swLat = Math.min(expandedBounds.getSouthWest().lat, fullViewBounds.getSouthWest().lat);
+      const neLng = Math.max(expandedBounds.getNorthEast().lng, fullViewBounds.getNorthEast().lng);
+      const neLat = Math.max(expandedBounds.getNorthEast().lat, fullViewBounds.getNorthEast().lat);
       const spanLng = Math.max(neLng - swLng, 0.05);
       const spanLat = Math.max(neLat - swLat, 0.04);
       map.setMaxBounds([
@@ -1127,7 +1209,7 @@ export default function MapView({
       map.setMaxBounds(null);
       map.setMinZoom(4);
       map.fitBounds(cityBound.bounds, {
-        padding: { top: 28, bottom: 28, left: 28, right: 28 },
+        padding: { top: 68, bottom: 28, left: 28, right: 28 },
         animate: false,
       });
       const fittedZoom = map.getZoom();
@@ -1171,7 +1253,7 @@ export default function MapView({
         [preset.lng + 0.16, preset.lat + 0.11],
       ];
       map.fitBounds(defaultBounds, {
-        padding: { top: 28, bottom: 28, left: 28, right: 28 },
+        padding: { top: 68, bottom: 28, left: 28, right: 28 },
         animate: false,
       });
       const fittedZoom = map.getZoom();

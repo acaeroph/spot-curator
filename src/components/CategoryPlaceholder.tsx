@@ -22,11 +22,11 @@ export default function CategoryPlaceholder({
 }) {
   return (
     <div
-      className={`relative flex h-full w-full items-center justify-center bg-gradient-to-br ${TONES[spot?.category ?? category]}`}
+      className={`relative flex h-full w-full items-start justify-center bg-gradient-to-br pt-7 ${TONES[spot?.category ?? category]}`}
     >
-      <div className="flex flex-col items-center gap-1.5 text-center opacity-55">
-        <MapPin className="h-7 w-7 text-slate-700/70" strokeWidth={1.6} aria-hidden="true" />
-        <span className="rounded-full bg-white/60 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-slate-700 backdrop-blur-xs">
+      <div className="flex flex-col items-center gap-1 text-center opacity-70">
+        <MapPin className="h-5 w-5 text-slate-700/75" strokeWidth={1.7} aria-hidden="true" />
+        <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-slate-700 backdrop-blur-xs">
           실제 사진은 구글 지도에서 확인
         </span>
       </div>

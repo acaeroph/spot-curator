@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CalendarPlus,
   Check,
@@ -88,6 +88,7 @@ export default function SpotDetailModal({
   const [noteDraft, setNoteDraft] = useState("");
   const [noteSaved, setNoteSaved] = useState(false);
   const [showDayPicker, setShowDayPicker] = useState(false);
+  const dayPickerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setImgFailed(false);
@@ -98,6 +99,34 @@ export default function SpotDetailModal({
     setNoteSaved(false);
     setResolvedPhotoUrl(null);
   }, [spot?.id, spot?.imageUrl, note]);
+
+  // Close day dropdown or modal with Escape key
+  useEffect(() => {
+    if (!spot) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (showDayPicker) {
+        e.stopPropagation();
+        setShowDayPicker(false);
+      } else {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [spot, showDayPicker, onClose]);
+
+  // Close day dropdown on outside click without an invisible backdrop blocking modal X / buttons
+  useEffect(() => {
+    if (!showDayPicker) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (dayPickerRef.current && !dayPickerRef.current.contains(e.target as Node)) {
+        setShowDayPicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [showDayPicker]);
 
   // If spot has no Wikimedia photo yet, attempt official Google Places API photo lookup (when configured)
   useEffect(() => {
@@ -313,12 +342,10 @@ export default function SpotDetailModal({
               const hasAny = includedDays.length > 0;
               const buttonLabel = hasAny
                 ? `${includedDays.map((d) => d.label).join(", ")} 담김`
-                : activeDayLabel
-                  ? `${activeDayLabel} · Day 선택`
-                  : "Day 선택";
+                : "일정에 담기";
 
               return (
-                <div className="relative flex-1 min-w-[140px]">
+                <div ref={dayPickerRef} className="relative flex-1 min-w-[140px]">
                   <button
                     type="button"
                     onClick={() => setShowDayPicker((v) => !v)}
@@ -343,62 +370,56 @@ export default function SpotDetailModal({
                   </button>
 
                   {showDayPicker && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-20"
-                        onClick={() => setShowDayPicker(false)}
-                      />
-                      <div className="absolute left-0 top-full z-30 mt-1.5 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                        <p className="px-2 py-1 text-[11px] font-bold text-slate-400">
-                          어느 Day에 담을까요?
-                        </p>
-                        <div className="max-h-52 space-y-0.5 overflow-y-auto">
-                          {itineraryDays.map((day) => {
-                            const included = day.spotIds.includes(spot.id);
-                            return (
-                              <button
-                                key={day.id}
-                                type="button"
-                                onClick={() => onToggleSpotInDay(day.id, spot.id)}
-                                className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
-                                  included
-                                    ? "bg-indigo-50 text-indigo-800"
-                                    : "text-slate-700 hover:bg-slate-50"
-                                }`}
-                              >
-                                <span className="inline-flex items-center gap-2">
-                                  <span
-                                    className={`flex h-4 w-4 items-center justify-center rounded-md border ${
-                                      included
-                                        ? "border-indigo-600 bg-indigo-600 text-white"
-                                        : "border-slate-300 bg-white"
-                                    }`}
-                                  >
-                                    {included && <Check className="h-3 w-3" />}
-                                  </span>
-                                  <span>{day.label}</span>
+                    <div className="absolute left-0 top-full z-30 mt-1.5 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                      <p className="px-2 py-1 text-[11px] font-bold text-slate-400">
+                        어느 Day에 담을까요?
+                      </p>
+                      <div className="max-h-52 space-y-0.5 overflow-y-auto">
+                        {itineraryDays.map((day) => {
+                          const included = day.spotIds.includes(spot.id);
+                          return (
+                            <button
+                              key={day.id}
+                              type="button"
+                              onClick={() => onToggleSpotInDay(day.id, spot.id)}
+                              className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
+                                included
+                                  ? "bg-indigo-50 text-indigo-800"
+                                  : "text-slate-700 hover:bg-slate-50"
+                              }`}
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <span
+                                  className={`flex h-4 w-4 items-center justify-center rounded-md border ${
+                                    included
+                                      ? "border-indigo-600 bg-indigo-600 text-white"
+                                      : "border-slate-300 bg-white"
+                                  }`}
+                                >
+                                  {included && <Check className="h-3 w-3" />}
                                 </span>
-                                <span className="text-[11px] font-semibold text-slate-400">
-                                  {day.spotIds.length}곳
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {onAddDayWithSpot && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onAddDayWithSpot(spot.id);
-                              setShowDayPicker(false);
-                            }}
-                            className="mt-1 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100/70"
-                          >
-                            <Plus className="h-3.5 w-3.5" />새 Day 만들어서 담기
-                          </button>
-                        )}
+                                <span>{day.label}</span>
+                              </span>
+                              <span className="text-[11px] font-semibold text-slate-400">
+                                {day.spotIds.length}곳
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
-                    </>
+                      {onAddDayWithSpot && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onAddDayWithSpot(spot.id);
+                            setShowDayPicker(false);
+                          }}
+                          className="mt-1 flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/50 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100/70"
+                        >
+                          <Plus className="h-3.5 w-3.5" />새 Day 만들어서 담기
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               );
@@ -463,6 +484,7 @@ export default function SpotDetailModal({
             <div className="mt-2 flex gap-1.5">
               <input
                 id="spot-personal-note"
+                name="spot-personal-note"
                 type="text"
                 value={noteDraft}
                 onChange={(e) => {
@@ -643,6 +665,8 @@ export default function SpotDetailModal({
               {editingImage && onUpdateSpotImage && (
                 <div className="flex gap-1.5">
                   <input
+                    id="spot-image-url"
+                    name="spot-image-url"
                     type="url"
                     value={imageDraft}
                     onChange={(e) => setImageDraft(e.target.value)}

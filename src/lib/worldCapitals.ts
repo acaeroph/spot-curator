@@ -246,7 +246,8 @@ export interface CountryMajorCity {
  * Additional medium-to-large regional cities beyond national capitals.
  */
 const CURATED_MAJOR_CITIES: CountryMajorCity[] = [
-  // ── 영국 (United Kingdom) 주요 도시 48곳 (런던·에든버러 포함 총 50곳) ──
+  // ── 영국 (United Kingdom) 주요 도시 49곳 (런던 포함 총 50곳) ──
+  { country: "영국", city: "에든버러", lat: 55.9533, lng: -3.1883, zoom: 13 },
   { country: "영국", city: "맨체스터", lat: 53.4808, lng: -2.2426, zoom: 12 },
   { country: "영국", city: "버밍엄", lat: 52.4862, lng: -1.8904, zoom: 12 },
   { country: "영국", city: "리버풀", lat: 53.4084, lng: -2.9916, zoom: 12 },
@@ -331,6 +332,7 @@ const CURATED_MAJOR_CITIES: CountryMajorCity[] = [
   { country: "일본", city: "나가사키", lat: 32.7503, lng: 129.8777, zoom: 12 },
 
   // 중국
+  { country: "중국", city: "상하이", lat: 31.2304, lng: 121.4737, zoom: 12 },
   { country: "중국", city: "광저우", lat: 23.1291, lng: 113.2644, zoom: 11 },
   { country: "중국", city: "선전", lat: 22.5431, lng: 114.0579, zoom: 11 },
   { country: "중국", city: "청두", lat: 30.5728, lng: 104.0668, zoom: 11 },
@@ -721,6 +723,22 @@ const CURATED_MAJOR_CITIES: CountryMajorCity[] = [
   { country: "칠레", city: "이스터섬", lat: -27.1127, lng: -109.3497, zoom: 12 },
   { country: "아르헨티나", city: "엘칼라파테", lat: -50.3379, lng: -72.2648, zoom: 12 },
 ];
+
+export const CURATED_CITY_PRIORITY: Record<string, number> = (() => {
+  const rank: Record<string, number> = {};
+  // National capitals always get top tier priority (1000)
+  for (const item of WORLD_COUNTRY_CAPITALS) {
+    rank[`${item.country}::${item.capital}`] = 1000;
+  }
+  // Iconic major & tourist cities keep curated order ahead of suburban spillover
+  CURATED_MAJOR_CITIES.forEach((item, idx) => {
+    const key = `${item.country}::${item.city}`;
+    if (!(key in rank)) {
+      rank[key] = 500 - Math.min(400, idx);
+    }
+  });
+  return rank;
+})();
 
 export const COUNTRY_MAJOR_CITIES: CountryMajorCity[] = [
   ...CURATED_MAJOR_CITIES,

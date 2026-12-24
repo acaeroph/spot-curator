@@ -32,7 +32,12 @@ import {
 import type { LatLngBounds } from "leaflet";
 import type { Category, Course, Spot } from "@/types";
 import { CATEGORY_META, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
-import { COUNTRY_MAJOR_CITIES, WORLD_COUNTRY_CAPITALS, type Continent } from "@/lib/worldCapitals";
+import {
+  COUNTRY_MAJOR_CITIES,
+  CURATED_CITY_PRIORITY,
+  WORLD_COUNTRY_CAPITALS,
+  type Continent,
+} from "@/lib/worldCapitals";
 import {
   getCityEnglishName,
   scoreCountryMatch,
@@ -49,6 +54,7 @@ import {
   formatDistance,
   formatItineraryText,
   getPriceTier,
+  getPriceTierLabel,
   getSpotSubType,
   haversineMeters,
   optimizeSpotOrder,
@@ -351,6 +357,22 @@ export default function SpotExplorer({
   }, [tripsHydrated, trips, favoriteIds, visitedIds, spots]);
 
   // Sync key view state to URL query params without reloading (preserves ?admin)
+  // Push a history entry when opening a spot modal so Browser Back closes the modal cleanly
+  const prevSpotForHistoryRef = useRef<string | null>(null);
+  const closingFromPopStateRef = useRef(false);
+
+  useEffect(() => {
+    if (!urlReady) return;
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlSpot = params.get("spot");
+      closingFromPopStateRef.current = true;
+      setSelectedSpotId(urlSpot || null);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [urlReady]);
+
   useEffect(() => {
     if (!urlReady) return;
     const params = new URLSearchParams(window.location.search);
@@ -381,7 +403,18 @@ export default function SpotExplorer({
     }
     const qs = params.toString();
     const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
-    window.history.replaceState(null, "", nextUrl);
+
+    const openedModal = !prevSpotForHistoryRef.current && Boolean(selectedSpotId);
+    prevSpotForHistoryRef.current = selectedSpotId;
+
+    if (closingFromPopStateRef.current) {
+      closingFromPopStateRef.current = false;
+      window.history.replaceState(null, "", nextUrl);
+    } else if (openedModal) {
+      window.history.pushState({ spotModal: selectedSpotId }, "", nextUrl);
+    } else {
+      window.history.replaceState(null, "", nextUrl);
+    }
   }, [urlReady, cityFilter, defaultCity, categoryFilter, priceFilter, selectedSpotId, activeCourseId]);
 
   // Reset single-city selection overlays when switching browsing city (unified itinerary stays intact)
@@ -976,7 +1009,19 @@ export default function SpotExplorer({
       if (!map[country].includes(s.city)) map[country].push(s.city);
     }
     for (const country of Object.keys(map)) {
-      map[country].sort((a, b) => (cityCounts[b] || 0) - (cityCounts[a] || 0));
+      map[country].sort((a, b) => {
+        const prioA = CURATED_CITY_PRIORITY[`${country}::${a}`] ?? 0;
+        const prioB = CURATED_CITY_PRIORITY[`${country}::${b}`] ?? 0;
+        // Capitals always appear first
+        if ((prioA >= 1000) !== (prioB >= 1000)) return prioB - prioA;
+        // Curated major/tourist cities appear ahead of uncurated spillover towns
+        const curatedA = prioA > 0;
+        const curatedB = prioB > 0;
+        if (curatedA !== curatedB) return curatedA ? -1 : 1;
+        // Within curated cities, preserve curated prominence order (so London/Edinburgh/Manchester/Oxford/Cambridge lead UK)
+        if (curatedA && curatedB && prioA !== prioB) return prioB - prioA;
+        return (cityCounts[b] || 0) - (cityCounts[a] || 0);
+      });
     }
     return map;
   }, [spots, cityCounts]);
@@ -1107,13 +1152,13 @@ export default function SpotExplorer({
   );
 
   const selectedDistanceLabel = useMemo(() => {
-    if (!selectedSpot) return "";
-    const meters = haversineMeters(distanceOrigin, {
+    if (!selectedSpot || !isUserNearMap || !userLocation) return "";
+    const meters = haversineMeters(userLocation, {
       lat: selectedSpot.lat,
       lng: selectedSpot.lng,
     });
     return formatDistance(meters);
-  }, [selectedSpot, distanceOrigin]);
+  }, [selectedSpot, isUserNearMap, userLocation]);
 
   // Nearby spots within 500m for SpotDetailModal (up to 3 closest)
   const nearbySpots: NearbySpotItem[] = useMemo(() => {
@@ -1465,6 +1510,8 @@ export default function SpotExplorer({
                     <div className="relative mb-2">
                       <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                       <input
+                        id="city-picker-search"
+                        name="city-picker-search"
                         type="text"
                         value={cityPickerQuery}
                         onChange={(e) => setCityPickerQuery(e.target.value)}
@@ -1641,6 +1688,8 @@ export default function SpotExplorer({
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+              id="main-spot-search"
+              name="main-spot-search"
               type="text"
               value={searchQuery}
               onFocus={() => setIsSearchFocused(true)}
@@ -1959,7 +2008,7 @@ export default function SpotExplorer({
                                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                                 }`}
                               >
-                                {meta.label}
+                                {getPriceTierLabel(tier, activeCountry)}
                               </button>
                             );
                           })}
@@ -2144,12 +2193,12 @@ export default function SpotExplorer({
                                       {distText}
                                     </span>
                                   )}
-                                  {priceMeta && (
+                                  {priceMeta && priceTier && (
                                     <span
                                       title={spot.priceRange || priceMeta.hint}
                                       className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${priceMeta.badgeClass}`}
                                     >
-                                      {priceMeta.short}
+                                      {getPriceTierLabel(priceTier, spot.country)}
                                     </span>
                                   )}
                                   {!hasPhoto && isVis && (
@@ -2277,6 +2326,8 @@ export default function SpotExplorer({
                   </div>
                   <div className="mt-2 flex gap-2">
                     <input
+                      id="new-course-title"
+                      name="new-course-title"
                       type="text"
                       value={newCourseTitle}
                       onChange={(e) => setNewCourseTitle(e.target.value)}
@@ -2560,6 +2611,8 @@ export default function SpotExplorer({
                                       className="flex flex-1 items-center gap-1"
                                     >
                                       <input
+                                        id={`rename-trip-${trip.id}`}
+                                        name="rename-trip"
                                         type="text"
                                         autoFocus
                                         value={renameDraft}
@@ -2724,7 +2777,7 @@ export default function SpotExplorer({
                       )}
                       {budget.label && (
                         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-800">
-                          💷 {budget.label}
+                          💳 {budget.label}
                         </span>
                       )}
                     </div>
@@ -2973,6 +3026,8 @@ export default function SpotExplorer({
                       <div className="mt-1.5 space-y-1.5 border-t border-indigo-100 pt-1.5">
                         <div className="flex items-center gap-1.5">
                           <input
+                            id="add-city-route-search"
+                            name="add-city-route-search"
                             type="text"
                             value={addCityQuery}
                             onChange={(e) => setAddCityQuery(e.target.value)}

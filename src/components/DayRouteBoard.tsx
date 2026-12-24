@@ -28,7 +28,7 @@ interface PlacedSpot {
   y: number;
 }
 
-const MIN_SPOT_GAP = 185;
+const MIN_SPOT_GAP = 220;
 
 function toMercatorMeters(lat: number, lng: number): { mx: number; my: number } {
   const clamped = Math.max(-80, Math.min(80, lat));
@@ -66,7 +66,7 @@ function computeSpotChainLayout(spots: Spot[]): {
     const dy = raw[i].my - raw[i - 1].my;
     const distM = Math.hypot(dx, dy);
     const angle = distM > 1 ? Math.atan2(dy, dx) : (i * Math.PI) / 3;
-    const stepDist = 175 + 24 * Math.log(1 + distM / 500);
+    const stepDist = 205 + 26 * Math.log(1 + distM / 500);
     placed.push({
       x: placed[i - 1].x + Math.cos(angle) * stepDist,
       y: placed[i - 1].y + Math.sin(angle) * stepDist,
@@ -105,10 +105,10 @@ function computeSpotChainLayout(spots: Spot[]): {
 
   const xs = items.map((it) => it.x);
   const ys = items.map((it) => it.y);
-  const minX = Math.min(...xs) - 125;
-  const maxX = Math.max(...xs) + 125;
-  const minY = Math.min(...ys) - 105;
-  const maxY = Math.max(...ys) + 115;
+  const minX = Math.min(...xs) - 135;
+  const maxX = Math.max(...xs) + 135;
+  const minY = Math.min(...ys) - 125;
+  const maxY = Math.max(...ys) + 125;
 
   return {
     items,
@@ -571,26 +571,31 @@ export default function DayRouteBoard({
           </svg>
         )}
 
-        {/* Top Sequence Strip */}
+        {/* Top Sequence Strip (wraps cleanly without clipping total travel time) */}
         {daySpots.length >= 2 && (
-          <div className="absolute left-1/2 top-4 z-20 flex max-w-[92%] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border-2 border-[#6b4e3d]/70 bg-[#fffcf5]/95 px-3 py-1 text-[11px] font-extrabold text-[#5a4236] shadow-sm backdrop-blur">
-            {daySpots.map((sp, idx) => (
-              <span key={sp.id} className="inline-flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => onSelectSpot(sp)}
-                  className="hover:text-[#f43f5e]"
-                >
-                  {idx + 1}. {sp.title.replace(/\s*\([^)]*\)/g, "").trim()}
-                </button>
-                {idx < daySpots.length - 1 && (
-                  <span className="text-[#f43f5e]">→</span>
-                )}
-              </span>
-            ))}
+          <div className="absolute left-1/2 top-3 z-20 flex max-w-[calc(100%-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-2xl border-2 border-[#6b4e3d]/70 bg-[#fffcf5]/95 px-3 py-1.5 text-[11px] font-extrabold text-[#5a4236] shadow-sm backdrop-blur">
+            {daySpots.map((sp, idx) => {
+              const cleanName = sp.title.replace(/\s*\([^)]*\)/g, "").trim();
+              const shortName = cleanName.length > 12 ? `${cleanName.slice(0, 12)}…` : cleanName;
+              return (
+                <span key={sp.id} className="inline-flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => onSelectSpot(sp)}
+                    title={sp.title}
+                    className="hover:text-[#f43f5e]"
+                  >
+                    {idx + 1}. {shortName}
+                  </button>
+                  {idx < daySpots.length - 1 && (
+                    <span className="text-[#f43f5e]">→</span>
+                  )}
+                </span>
+              );
+            })}
             {totalMins > 0 && (
-              <span className="ml-1.5 shrink-0 rounded-full bg-[#fff2f6] px-2 py-0.5 text-[10px] font-black text-[#f43f5e]">
-                이동 총 약 {totalMins >= 60 ? `${Math.floor(totalMins / 60)}시간 ${totalMins % 60 ? `${totalMins % 60}분` : ""}` : `${totalMins}분`}
+              <span className="ml-1 shrink-0 rounded-full bg-[#fff2f6] px-2 py-0.5 text-[10px] font-black text-[#f43f5e]">
+                이동 총 약 {totalMins >= 60 ? `${Math.floor(totalMins / 60)}시간${totalMins % 60 ? ` ${totalMins % 60}분` : ""}` : `${totalMins}분`}
               </span>
             )}
           </div>

@@ -1,41 +1,5 @@
 [
   {
-    "id": "spot-gbr-web-curated-the-milkman",
-    "title": "더 밀크맨 (The Milkman)",
-    "subtitle": "코번 스트리트 돌길 위 빈티지 감성의 스페셜티 커피 바",
-    "category": "food",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20The%20Milkman",
-    "authorHandle": "",
-    "country": "영국",
-    "city": "에든버러",
-    "district": "올드타운",
-    "address": "Cockburn Street, 52, Abbeyhill, City of Edinburgh",
-    "lat": 55.95038,
-    "lng": -3.18853,
-    "summary": [
-      "코번 스트리트 돌길 위 빈티지 감성의 스페셜티 커피 바",
-      "에든버러 올드타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
-      "작고 아늑한 공간이라 창가 좌석을 원한다면 오전 방문이 좋습니다."
-    ],
-    "highlights": [
-      "플랫화이트",
-      "창가 포토스팟",
-      "올드타운 카페"
-    ],
-    "tips": "작고 아늑한 공간이라 창가 좌석을 원한다면 오전 방문이 좋습니다.",
-    "priceRange": "£4 ~ £10",
-    "tags": [
-      "에든버러",
-      "올드타운",
-      "플랫화이트",
-      "창가 포토스팟"
-    ],
-    "imageUrl": "",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
     "id": "spot-gbr-web-curated-artisan-roast",
     "title": "아티잔 로스트 (Artisan Roast)",
     "subtitle": "에든버러 스페셜티 커피 문화를 대표하는 로컬 로스터리 카페",
@@ -176,42 +140,6 @@
       "고딕 인테리어"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Boswell%27s_Court_%28Now_The_Witchery_by_the_Castle%29%2C_352_Castlehill%2C_The_Royal_Mile%2C_Edinburgh.jpg/960px-Boswell%27s_Court_%28Now_The_Witchery_by_the_Castle%29%2C_352_Castlehill%2C_The_Royal_Mile%2C_Edinburgh.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
-    "id": "spot-gbr-web-curated-victoria-street",
-    "title": "빅토리아 스트리트 (Victoria Street)",
-    "subtitle": "알록달록 곡선 건물과 독립 상점이 늘어선 동화 같은 거리",
-    "category": "travel",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%88%B1%E4%B8%81%E5%A0%A1%20%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A%E8%A1%97",
-    "authorHandle": "",
-    "country": "영국",
-    "city": "에든버러",
-    "district": "올드타운",
-    "address": "Victoria Street, Abbeyhill, City of Edinburgh",
-    "lat": 55.94865,
-    "lng": -3.19377,
-    "summary": [
-      "알록달록 곡선 건물과 독립 상점이 늘어선 동화 같은 거리",
-      "에든버러 올드타운 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 명소 스팟입니다.",
-      "위쪽 테라스에서 내려다보는 각도가 가장 예쁩니다."
-    ],
-    "highlights": [
-      "컬러풀 거리",
-      "독립 상점",
-      "올드타운 산책"
-    ],
-    "tips": "위쪽 테라스에서 내려다보는 각도가 가장 예쁩니다.",
-    "priceRange": "무료",
-    "tags": [
-      "에든버러",
-      "올드타운",
-      "컬러풀 거리",
-      "독립 상점"
-    ],
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Queen_Victoria_Street%2C_City_of_London_-_geograph.org.uk_-_1325736.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     "savedCount": 0,
     "createdAt": "2026-12-23T15:30:00.000Z"
   },
@@ -391,7 +319,7 @@
       "럭셔리 뷰티",
       "니치 향수"
     ],
-    "imageUrl": "",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Exchange%20Square%20%281%29.jpg?width=900",
     "savedCount": 0,
     "createdAt": "2026-12-23T15:30:00.000Z"
   },
@@ -571,7 +499,7 @@
       "역사 펍",
       "피쉬앤칩스"
     ],
-    "imageUrl": "",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/The%20Eagle%20-%20geograph.org.uk%20-%205402848.jpg?width=900",
     "savedCount": 0,
     "createdAt": "2026-12-23T15:30:00.000Z"
   },
@@ -1368,42 +1296,6 @@
     "createdAt": "2026-12-23T15:30:00.000Z"
   },
   {
-    "id": "spot-fra-web-curated-citypharma",
-    "title": "시티파르마 (Citypharma)",
-    "subtitle": "프랑스 더마 코스메틱과 약국 화장품을 합리적인 가격에 쇼핑하는 성지",
-    "category": "beauty",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E5%B7%B4%E9%BB%8E%20Citypharma%20%E8%8D%AF%E5%A6%86",
-    "authorHandle": "",
-    "country": "프랑스",
-    "city": "파리",
-    "district": "생제르맹",
-    "address": "Rue du Four, 26, Paris 6e Arrondissement, Paris",
-    "lat": 48.85274,
-    "lng": 2.33336,
-    "summary": [
-      "프랑스 더마 코스메틱과 약국 화장품을 합리적인 가격에 쇼핑하는 성지",
-      "파리 생제르맹 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
-      "평일 오전 오픈 직후 방문하면 가장 쾌적하게 쇼핑할 수 있습니다."
-    ],
-    "highlights": [
-      "프랑스 약국 화장품",
-      "더마 스킨케어",
-      "택스리펀"
-    ],
-    "tips": "평일 오전 오픈 직후 방문하면 가장 쾌적하게 쇼핑할 수 있습니다.",
-    "priceRange": "€20 ~ €100",
-    "tags": [
-      "파리",
-      "생제르맹",
-      "프랑스 약국 화장품",
-      "더마 스킨케어"
-    ],
-    "imageUrl": "",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
     "id": "spot-fra-web-curated-merci",
     "title": "메르시 (Merci)",
     "subtitle": "빨간 클래식 자동차가 반기는 마레 지구의 라이프스타일·패션 편집숍",
@@ -1908,78 +1800,6 @@
     "createdAt": "2026-12-23T15:30:00.000Z"
   },
   {
-    "id": "spot-jpn-web-curated-koffee-mameya",
-    "title": "커피 마메야 (Koffee Mameya)",
-    "subtitle": "원두 컨설팅과 맞춤형 핸드드립을 경험하는 미니멀한 커피 바",
-    "category": "food",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E4%BA%AC%20Koffee%20Mameya",
-    "authorHandle": "",
-    "country": "일본",
-    "city": "도쿄",
-    "district": "오모테산도",
-    "address": "原二本通り, 渋谷区",
-    "lat": 35.66848,
-    "lng": 139.7109,
-    "summary": [
-      "원두 컨설팅과 맞춤형 핸드드립을 경험하는 미니멀한 커피 바",
-      "도쿄 오모테산도 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
-      "좌석 없이 서서 즐기는 바 형태이며 오전 오픈 전 대기가 적습니다."
-    ],
-    "highlights": [
-      "원두 컨설팅",
-      "오모테산도",
-      "스페셜티 커피"
-    ],
-    "tips": "좌석 없이 서서 즐기는 바 형태이며 오전 오픈 전 대기가 적습니다.",
-    "priceRange": "¥700 ~ ¥1,800",
-    "tags": [
-      "도쿄",
-      "오모테산도",
-      "원두 컨설팅",
-      "오모테산도"
-    ],
-    "imageUrl": "",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
-    "id": "spot-jpn-web-curated-cosme-tokyo",
-    "title": "앳코스메 도쿄 (@cosme TOKYO)",
-    "subtitle": "일본 인기 스킨케어·메이크업 베스트셀러를 한눈에 테스트하는 대형 뷰티 스토어",
-    "category": "beauty",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E4%B8%9C%E4%BA%AC%20%E5%8E%9F%E5%AE%BF%20cosme%20%E7%BE%8E%E5%A6%86",
-    "authorHandle": "",
-    "country": "일본",
-    "city": "도쿄",
-    "district": "하라주쿠",
-    "address": "表参道, 渋谷区",
-    "lat": 35.67016,
-    "lng": 139.70313,
-    "summary": [
-      "일본 인기 스킨케어·메이크업 베스트셀러를 한눈에 테스트하는 대형 뷰티 스토어",
-      "도쿄 하라주쿠 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
-      "하라주쿠역 바로 앞이라 여권을 챙겨 면세 혜택을 받으세요."
-    ],
-    "highlights": [
-      "일본 뷰티 랭킹",
-      "드럭스토어+백화점",
-      "면세 쇼핑"
-    ],
-    "tips": "하라주쿠역 바로 앞이라 여권을 챙겨 면세 혜택을 받으세요.",
-    "priceRange": "¥1,000 ~ ¥15,000",
-    "tags": [
-      "도쿄",
-      "하라주쿠",
-      "일본 뷰티 랭킹",
-      "드럭스토어+백화점"
-    ],
-    "imageUrl": "",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
     "id": "spot-jpn-web-curated-dover-street-market-ginza",
     "title": "도버 스트리트 마켓 긴자 (Dover Street Market Ginza)",
     "subtitle": "아방가르드 패션과 예술 설치물이 어우러진 7층 규모 대표 편집숍",
@@ -2083,7 +1903,7 @@
       "해산물 꼬치",
       "와규 구이"
     ],
-    "imageUrl": "",
+    "imageUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/%E9%BB%92%E9%96%80%E5%B8%82%E5%A0%B4%202024%281%29.jpg?width=900",
     "savedCount": 0,
     "createdAt": "2026-12-23T15:30:00.000Z"
   },
@@ -2334,42 +2154,6 @@
       "명동",
       "K-뷰티 플래그십",
       "마스크팩"
-    ],
-    "imageUrl": "",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
-    "id": "spot-kor-web-curated-tamburins-seongsu",
-    "title": "탬버린즈 성수 플래그십 (Tamburins Seongsu)",
-    "subtitle": "건축적 조형미 속에서 감각적인 향수와 핸드크림을 시향하는 뷰티 공간",
-    "category": "beauty",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E9%A6%96%E5%B0%94%20%E5%9C%A3%E6%B0%B4%E6%B4%9E%20Tamburins%20%E9%A6%99%E6%B0%B4",
-    "authorHandle": "",
-    "country": "대한민국",
-    "city": "서울",
-    "district": "성수동",
-    "address": "연무장5길, 성수2가3동, 서울특별시",
-    "lat": 37.54375,
-    "lng": 127.05254,
-    "summary": [
-      "건축적 조형미 속에서 감각적인 향수와 핸드크림을 시향하는 뷰티 공간",
-      "서울 성수동 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
-      "지하 전시 공간까지 이어지니 여유 있게 시향을 즐겨보세요."
-    ],
-    "highlights": [
-      "퍼퓸 핸드크림",
-      "니치 향수",
-      "성수 플래그십"
-    ],
-    "tips": "지하 전시 공간까지 이어지니 여유 있게 시향을 즐겨보세요.",
-    "priceRange": "₩30,000 ~ ₩180,000",
-    "tags": [
-      "서울",
-      "성수동",
-      "퍼퓸 핸드크림",
-      "니치 향수"
     ],
     "imageUrl": "",
     "savedCount": 0,
