@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowUpDown,
+  BarChart3,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -11,11 +12,16 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  ClipboardCheck,
+  Clock,
   CloudRain,
   Compass,
   Copy,
+  Globe,
+  GripVertical,
   Heart,
   Image as ImageIcon,
+  Layers,
   Link2,
   MapPin,
   MoreHorizontal,
@@ -50,6 +56,7 @@ import {
 import { hasThemeSearchIntent, matchesSpotQuery } from "@/lib/spotSearch";
 import {
   buildGoogleMapsRouteUrl,
+  computeDayTimeline,
   estimateDayBudget,
   estimateInterCityTravel,
   estimateTotalWalkMinutes,
@@ -61,6 +68,7 @@ import {
   getPriceTierLabel,
   getSpotSubType,
   haversineMeters,
+  normalizeDistrictName,
   optimizeSpotOrder,
   PRICE_TIER_META,
   THEME_CHIPS,
@@ -68,8 +76,10 @@ import {
   type PriceTier,
 } from "@/lib/geo";
 import {
+  computeDDayLabel,
   createEmptyTrip,
   DEFAULT_ITINERARY,
+  formatDayCalendarDate,
   loadFavorites,
   loadNotes,
   loadTripsStore,
@@ -82,6 +92,7 @@ import {
   TIME_SLOT_ORDER,
   TRANSPORT_META,
   TRANSPORT_ORDER,
+  type ChecklistItem,
   type DayPlan,
   type TimeSlot,
   type TransportMode,
@@ -97,6 +108,10 @@ import DayRouteBoard from "@/components/DayRouteBoard";
 import PassportBookModal from "@/components/PassportBookModal";
 import TripPostcardModal from "@/components/TripPostcardModal";
 import RainyPlanBModal from "@/components/RainyPlanBModal";
+import AutoItineraryModal from "@/components/AutoItineraryModal";
+import TripChecklistModal from "@/components/TripChecklistModal";
+import TripInsightsModal, { DAY_ROUTE_PALETTE } from "@/components/TripInsightsModal";
+import { buildMergedTripChecklist } from "@/lib/autoItinerary";
 import {
   buildPassportSummary,
   decodeTripShare,
@@ -153,7 +168,13 @@ export default function SpotExplorer({
   const [priceFilter, setPriceFilter] = useState<PriceTier | "all">("all");
   const [personalFilter, setPersonalFilter] = useState<PersonalFilter>("all");
   const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
+  const [districtFilter, setDistrictFilter] = useState<string | null>(null);
   const [sortByDistance, setSortByDistance] = useState<boolean>(false);
+  const [globalSearchResults, setGlobalSearchResults] = useState<Spot[]>([]);
+  const [isGlobalSearching, setIsGlobalSearching] = useState<boolean>(false);
+  const [globalSearchQueried, setGlobalSearchQueried] = useState<string>("");
+  const [draggingSpotIdx, setDraggingSpotIdx] = useState<number | null>(null);
+  const [dragOverSpotIdx, setDragOverSpotIdx] = useState<number | null>(null);
 
   const defaultCity =
     initialCity || (initialSpots.some((s) => s.city === "런던") ? "런던" : "전체");
@@ -220,6 +241,10 @@ export default function SpotExplorer({
   const [isPassportOpen, setIsPassportOpen] = useState(false);
   const [postcardModalMode, setPostcardModalMode] = useState<"day" | "cities" | null>(null);
   const [isRainyPlanBOpen, setIsRainyPlanBOpen] = useState(false);
+  const [isAutoPlanOpen, setIsAutoPlanOpen] = useState(false);
+  const [isChecklistOpen, setIsChecklistOpen] = useState(false);
+  const [isInsightsOpen, setIsInsightsOpen] = useState(false);
+  const [showAllDaysOnMap, setShowAllDaysOnMap] = useState(false);
   const [expandedCorridorKey, setExpandedCorridorKey] = useState<string | null>(null);
   const [basecampsByCity, setBasecampsByCity] = useState<Record<string, CityBasecamp>>({});
   const [basecampPickMode, setBasecampPickMode] = useState(false);
@@ -469,6 +494,7 @@ export default function SpotExplorer({
     setActiveCourseId(null);
     setSelectedSpotId(null);
     setBasecampPickMode(false);
+    setDistrictFilter(null);
   }, [cityFilter, urlReady]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
@@ -709,6 +735,55 @@ export default function SpotExplorer({
         return { ...d, spotIds: copy };
       })
     );
+  }
+
+  function reorderSpotInActiveDay(fromIdx: number, toIdx: number) {
+    if (!activeDay || fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+    updateItinerary((prev) =>
+      prev.map((d) => {
+        if (d.id !== activeDay.id) return d;
+        if (fromIdx >= d.spotIds.length || toIdx >= d.spotIds.length) return d;
+        const copy = [...d.spotIds];
+        const [moved] = copy.splice(fromIdx, 1);
+        copy.splice(toIdx, 0, moved);
+        return { ...d, spotIds: copy };
+      })
+    );
+  }
+
+  async function handleGlobalSpotSearch(query: string) {
+    const q = query.trim();
+    if (q.length < 2) return;
+    setIsGlobalSearching(true);
+    setGlobalSearchQueried(q);
+    try {
+      const res = await fetch(
+        `/api/spots?q=${encodeURIComponent(q)}&limit=18&excludeCity=${encodeURIComponent(cityFilter)}`
+      );
+      if (res.ok) {
+        const data = (await res.json()) as { spots?: Spot[] };
+        setGlobalSearchResults(Array.isArray(data.spots) ? data.spots : []);
+      }
+    } catch {
+      setGlobalSearchResults([]);
+    } finally {
+      setIsGlobalSearching(false);
+    }
+  }
+
+  function handleJumpToGlobalSpot(sp: Spot) {
+    setSpots((prev) => (prev.some((x) => x.id === sp.id) ? prev : [sp, ...prev]));
+    setMapViewMode("city");
+    setActiveCourseId(null);
+    setShowDayOnMap(false);
+    setSearchQuery("");
+    setGlobalSearchResults([]);
+    setGlobalSearchQueried("");
+    setCityFilter(sp.city);
+    // Select spot slightly after city change effect runs so it stays open
+    window.setTimeout(() => {
+      setSelectedSpotId(sp.id);
+    }, 60);
   }
 
   function moveSpotToDay(spotId: string, targetDayId: string) {
@@ -1009,6 +1084,88 @@ export default function SpotExplorer({
     showToast(`${cityFilter} 숙소 반경을 해제했습니다.`);
   }
 
+  function handleSetTripStartDate(dateStr: string) {
+    const targetId = activeTripIdRef.current;
+    setTrips((prev) =>
+      prev.map((t) =>
+        t.id === targetId ? { ...t, startDate: dateStr || undefined } : t
+      )
+    );
+  }
+
+  function handleApplyAutoPlanToCurrentDay(
+    spotIds: string[],
+    timeSlots: Record<string, TimeSlot>
+  ) {
+    if (!activeDay || spotIds.length === 0) return;
+    updateItinerary((prev) =>
+      prev.map((d) =>
+        d.id === activeDay.id
+          ? { ...d, spotIds, timeSlots }
+          : d
+      )
+    );
+    showToast(`${cityFilter} 맞춤 코스 ${spotIds.length}곳을 ${activeDay.label}에 적용했습니다!`);
+  }
+
+  function handleApplyAutoPlanToNewDay(
+    spotIds: string[],
+    timeSlots: Record<string, TimeSlot>
+  ) {
+    if (spotIds.length === 0) return;
+    const nextNum = itinerary.length + 1;
+    const newDay: DayPlan = {
+      id: `day-${Date.now()}`,
+      label: `Day ${nextNum}`,
+      spotIds,
+      timeSlots,
+    };
+    updateItinerary((prev) => [...prev, newDay]);
+    setActiveDayId(newDay.id);
+    showToast(`${newDay.label}에 ${cityFilter} 맞춤 코스 ${spotIds.length}곳을 추가했습니다!`);
+  }
+
+  function handleToggleChecklistItem(item: ChecklistItem) {
+    const targetId = activeTripIdRef.current;
+    setTrips((prev) =>
+      prev.map((t) => {
+        if (t.id !== targetId) return t;
+        const list = t.checklist ?? [];
+        const exists = list.some((x) => x.id === item.id);
+        const nextList = exists
+          ? list.map((x) => (x.id === item.id ? { ...x, checked: !x.checked } : x))
+          : [...list, { ...item, checked: !item.checked }];
+        return { ...t, checklist: nextList };
+      })
+    );
+  }
+
+  function handleAddCustomChecklistItem(text: string) {
+    const targetId = activeTripIdRef.current;
+    const newItem: ChecklistItem = {
+      id: `custom:${Date.now()}`,
+      text,
+      checked: false,
+      group: "custom",
+    };
+    setTrips((prev) =>
+      prev.map((t) =>
+        t.id === targetId ? { ...t, checklist: [...(t.checklist ?? []), newItem] } : t
+      )
+    );
+  }
+
+  function handleDeleteCustomChecklistItem(id: string) {
+    const targetId = activeTripIdRef.current;
+    setTrips((prev) =>
+      prev.map((t) =>
+        t.id === targetId
+          ? { ...t, checklist: (t.checklist ?? []).filter((x) => x.id !== id) }
+          : t
+      )
+    );
+  }
+
   function handleCopyAllItinerary() {
     const daysPayload = itinerary.map((d) => ({
       dayLabel: d.label,
@@ -1228,12 +1385,28 @@ export default function SpotExplorer({
     [activeThemeId]
   );
 
+  const cityTopDistricts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of spots) {
+      if (s.city !== cityFilter) continue;
+      const d = normalizeDistrictName(s.district);
+      if (d && d !== cityFilter) {
+        counts.set(d, (counts.get(d) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .filter(([, c]) => c >= 2)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12);
+  }, [spots, cityFilter]);
+
   const filteredSpots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return spots.filter((s) => {
       if (s.city !== cityFilter) return false;
       if (categoryFilter !== "all" && s.category !== categoryFilter) return false;
       if (priceFilter !== "all" && getPriceTier(s) !== priceFilter) return false;
+      if (districtFilter && normalizeDistrictName(s.district) !== districtFilter) return false;
       if (personalFilter === "favorites" && !favoriteSet.has(s.id)) return false;
       if (personalFilter === "visited" && !visitedSet.has(s.id)) return false;
       if (activeTheme && !activeTheme.match(s)) return false;
@@ -1247,6 +1420,7 @@ export default function SpotExplorer({
     cityFilter,
     categoryFilter,
     priceFilter,
+    districtFilter,
     personalFilter,
     favoriteSet,
     visitedSet,
@@ -1256,7 +1430,7 @@ export default function SpotExplorer({
   ]);
 
   const isSearching = searchQuery.trim().length > 0;
-  const ignoreBounds = isSearching || personalFilter !== "all";
+  const ignoreBounds = isSearching || personalFilter !== "all" || Boolean(districtFilter);
 
   const { listSpots, distanceById } = useMemo(() => {
     const base =
@@ -1337,6 +1511,43 @@ export default function SpotExplorer({
     results.sort((a, b) => a.meters - b.meters);
     return results.slice(0, 3);
   }, [selectedSpot, spots]);
+
+  // Similar vibe spots in the same city for SpotDetailModal (up to 3)
+  const similarSpots: Spot[] = useMemo(() => {
+    if (!selectedSpot) return [];
+    const nearIds = new Set(nearbySpots.map((n) => n.spot.id));
+    const targetSub = getSpotSubType(selectedSpot).label;
+    const targetTags = new Set(selectedSpot.tags.map((t) => t.toLowerCase()));
+    const scored: { spot: Spot; score: number }[] = [];
+
+    for (const s of spots) {
+      if (s.id === selectedSpot.id || nearIds.has(s.id) || s.city !== selectedSpot.city) continue;
+      if (s.category !== selectedSpot.category) continue;
+      let sc = 10;
+      if (getSpotSubType(s).label === targetSub) sc += 25;
+      for (const tg of s.tags) {
+        if (targetTags.has(tg.toLowerCase())) sc += 8;
+      }
+      if (s.imageUrl) sc += 6;
+      if (s.district && s.district !== selectedSpot.district) sc += 4;
+      scored.push({ spot: s, score: sc });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 3).map((x) => x.spot);
+  }, [selectedSpot, spots, nearbySpots]);
+
+  const multiDayOverlayRoutes = useMemo(() => {
+    if (!showAllDaysOnMap) return [];
+    return itinerary
+      .map((d, idx) => ({
+        dayLabel: d.label,
+        color: DAY_ROUTE_PALETTE[idx % DAY_ROUTE_PALETTE.length],
+        spots: d.spotIds
+          .map((id) => allSpotsById[id])
+          .filter((s): s is Spot => Boolean(s) && s.city === cityFilter),
+      }))
+      .filter((r) => r.spots.length > 0);
+  }, [showAllDaysOnMap, itinerary, allSpotsById, cityFilter]);
 
   function toggleDraftCourseSpot(spotId: string) {
     setDraftCourseSpotIds((prev) =>
@@ -1453,6 +1664,12 @@ export default function SpotExplorer({
     [activeDay, allSpotsById]
   );
 
+  const activeDayTimeline = useMemo(() => {
+    const arr = computeDayTimeline(activeDaySpots, 10);
+    const map = new Map(arr.map((t) => [t.spotId, t]));
+    return map;
+  }, [activeDaySpots]);
+
   const activeDistrictChain = useMemo(
     () => extractDistrictChain(activeDaySpots),
     [activeDaySpots]
@@ -1466,6 +1683,35 @@ export default function SpotExplorer({
   const rainyPlanBSuggestions = useMemo(
     () => findRainyDayPlanB(activeDaySpots, spots),
     [activeDaySpots, spots]
+  );
+
+  const citySpotsForAutoPlan = useMemo(
+    () => spots.filter((s) => s.city === cityFilter),
+    [spots, cityFilter]
+  );
+
+  const existingTripSpotIdSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const d of itinerary) {
+      for (const id of d.spotIds) s.add(id);
+    }
+    return s;
+  }, [itinerary]);
+
+  const mergedChecklist = useMemo(
+    () =>
+      activeTrip ? buildMergedTripChecklist(activeTrip, allSpotsById) : [],
+    [activeTrip, allSpotsById]
+  );
+
+  const checklistDoneCount = useMemo(
+    () => mergedChecklist.filter((i) => i.checked).length,
+    [mergedChecklist]
+  );
+
+  const activeDDayLabel = useMemo(
+    () => computeDDayLabel(activeTrip?.startDate, itinerary.length),
+    [activeTrip?.startDate, itinerary.length]
   );
 
   const activeBasecamp = basecampsByCity[cityFilter] ?? null;
@@ -1574,10 +1820,12 @@ export default function SpotExplorer({
     return list;
   }, [countries, countryToCities, spots]);
 
-  // Reset progressive list window whenever filters or city change
+  // Reset progressive list window & stale global search whenever filters or city change
   useEffect(() => {
     setVisibleSpotCount(30);
-  }, [cityFilter, categoryFilter, priceFilter, personalFilter, activeThemeId, searchQuery]);
+    setGlobalSearchResults([]);
+    setGlobalSearchQueried("");
+  }, [cityFilter, categoryFilter, priceFilter, districtFilter, personalFilter, activeThemeId, searchQuery]);
 
   // Auto-load next 30 spot cards as user scrolls near the bottom of the list
   useEffect(() => {
@@ -2123,7 +2371,8 @@ export default function SpotExplorer({
                 const detailFilterCount =
                   (priceFilter !== "all" ? 1 : 0) +
                   (personalFilter === "visited" ? 1 : 0) +
-                  (activeThemeId ? 1 : 0);
+                  (activeThemeId ? 1 : 0) +
+                  (districtFilter ? 1 : 0);
                 return (
                   <div className="shrink-0 space-y-2 border-b border-slate-100 px-3 py-2">
                     {/* Row 1: Core Category Pills */}
@@ -2296,6 +2545,35 @@ export default function SpotExplorer({
                           })}
                         </div>
 
+                        {cityTopDistricts.length > 0 && (
+                          <div className="space-y-1 border-t border-slate-200/70 pt-2">
+                            <span className="text-[10px] font-bold text-slate-400">
+                              🏘️ 동네별 보기 ({cityFilter})
+                            </span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              {cityTopDistricts.map(([dist, cnt]) => {
+                                const active = districtFilter === dist;
+                                return (
+                                  <button
+                                    key={dist}
+                                    type="button"
+                                    onClick={() =>
+                                      setDistrictFilter((prev) => (prev === dist ? null : dist))
+                                    }
+                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                                      active
+                                        ? "bg-indigo-600 text-white"
+                                        : "bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-indigo-50"
+                                    }`}
+                                  >
+                                    {dist} <span className="opacity-70">{cnt}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
                         {detailFilterCount > 0 && (
                           <div className="flex justify-end">
                             <button
@@ -2303,6 +2581,7 @@ export default function SpotExplorer({
                               onClick={() => {
                                 setPriceFilter("all");
                                 setActiveThemeId(null);
+                                setDistrictFilter(null);
                                 if (personalFilter === "visited") setPersonalFilter("all");
                               }}
                               className="text-[11px] font-bold text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
@@ -2345,6 +2624,21 @@ export default function SpotExplorer({
                           ? "상세 화면에서 '가본 곳'을 체크해 기록해 보세요."
                           : "필터를 해제하거나 지도를 이동·축소해 보세요."}
                     </p>
+                    {isSearching && searchQuery.trim().length >= 2 && (
+                      <div className="mt-3 w-full max-w-[300px] px-3">
+                        <button
+                          type="button"
+                          disabled={isGlobalSearching}
+                          onClick={() => handleGlobalSpotSearch(searchQuery)}
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+                        >
+                          <Globe className="h-3.5 w-3.5" />
+                          {isGlobalSearching
+                            ? "전세계 20만 스팟 검색 중..."
+                            : `전세계에서 "${searchQuery.trim()}" 검색`}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <>
@@ -2536,7 +2830,77 @@ export default function SpotExplorer({
                       </button>
                     </div>
                   )}
+                  {isSearching && searchQuery.trim().length >= 2 && globalSearchQueried !== searchQuery.trim() && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        disabled={isGlobalSearching}
+                        onClick={() => handleGlobalSpotSearch(searchQuery)}
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100"
+                      >
+                        <Globe className="h-3.5 w-3.5" />
+                        {isGlobalSearching
+                          ? "전세계 스팟 검색 중..."
+                          : `다른 도시에서도 "${searchQuery.trim()}" 찾기`}
+                      </button>
+                    </div>
+                  )}
                   </>
+                )}
+
+                {/* Global Cross-City Search Results Drawer */}
+                {globalSearchQueried && (
+                  <div className="space-y-2 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-3">
+                    <div className="flex items-center justify-between text-xs font-black text-indigo-900">
+                      <span className="inline-flex items-center gap-1">
+                        <Globe className="h-3.5 w-3.5 text-indigo-600" />
+                        전세계 검색 결과 ({globalSearchResults.length}곳)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGlobalSearchResults([]);
+                          setGlobalSearchQueried("");
+                        }}
+                        className="text-[11px] font-bold text-indigo-500 hover:text-indigo-800"
+                      >
+                        닫기
+                      </button>
+                    </div>
+                    {globalSearchResults.length === 0 ? (
+                      <p className="py-3 text-center text-xs text-slate-500">
+                        다른 도시에서도 일치하는 스팟을 찾지 못했습니다.
+                      </p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {globalSearchResults.map((sp) => (
+                          <button
+                            key={`global-${sp.id}`}
+                            type="button"
+                            onClick={() => handleJumpToGlobalSpot(sp)}
+                            className="flex w-full items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-white px-3 py-2 text-left transition hover:border-indigo-300 hover:shadow-2xs"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-700">
+                                <span>
+                                  {COUNTRY_FLAGS[sp.country] ?? "🌍"} {sp.country} · {sp.city}
+                                </span>
+                                <span className="text-slate-400">
+                                  {CATEGORY_META[sp.category].emoji} {CATEGORY_META[sp.category].label}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 truncate text-xs font-bold text-slate-900">
+                                {sp.title}
+                              </p>
+                            </div>
+                            <span className="shrink-0 text-[11px] font-bold text-indigo-600">
+                              이동 →
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -2928,21 +3292,78 @@ export default function SpotExplorer({
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCreateTrip("")}
-                    className="relative z-50 inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-slate-800"
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setIsInsightsOpen(true)}
+                      title="여행 요약 · 원화 예산 · PDF 인쇄"
+                      aria-label="여행 요약 및 예산 리포트"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-indigo-600 transition hover:bg-indigo-50"
+                    >
+                      <BarChart3 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsChecklistOpen(true)}
+                      title="준비물 & 사전 예약 체크리스트"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-bold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" />
+                      <span>
+                        {checklistDoneCount}/{mergedChecklist.length}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCreateTrip("")}
+                      className="relative z-50 inline-flex shrink-0 items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-slate-800"
+                    >
+                      <Plus className="h-3 w-3" /> 새 여행
+                    </button>
+                  </div>
+                </div>
+
+                {/* Compact Start Date & D-Day Row */}
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+                  <label
+                    htmlFor="trip-start-date"
+                    className="inline-flex items-center gap-1.5 font-semibold text-slate-500"
                   >
-                    <Plus className="h-3 w-3" /> 새 여행
-                  </button>
+                    <CalendarDays className="h-3 w-3 text-indigo-500" />
+                    <span>출발일</span>
+                    <input
+                      id="trip-start-date"
+                      name="trip-start-date"
+                      type="date"
+                      value={activeTrip?.startDate ?? ""}
+                      onChange={(e) => handleSetTripStartDate(e.target.value)}
+                      className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-bold text-slate-700 outline-none focus:border-indigo-500 focus:bg-white"
+                    />
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    {activeDDayLabel && (
+                      <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-black text-rose-600">
+                        {activeDDayLabel}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsAutoPlanOpen(true)}
+                      className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-rose-500 to-indigo-600 px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-2xs transition hover:opacity-90"
+                    >
+                      <Sparkles className="h-2.5 w-2.5" /> 자동 코스
+                    </button>
+                  </div>
                 </div>
               </div>
 
               {/* Day Pills (Primary Navigation) */}
               <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-3 py-2.5">
-                {itinerary.map((day) => {
+                {itinerary.map((day, dayIdx) => {
                   const active = day.id === activeDay?.id;
                   const canRemove = itinerary.length > 1;
+                  const calDate = formatDayCalendarDate(activeTrip?.startDate, dayIdx);
                   const dayCities = Array.from(
                     new Set(
                       day.spotIds
@@ -2972,6 +3393,9 @@ export default function SpotExplorer({
                         }`}
                       >
                         {day.label}
+                        {calDate && (
+                          <span className="ml-1 text-[10px] opacity-85">({calDate})</span>
+                        )}
                         {dayCities.length > 0 && (
                           <span className="ml-1 text-[10px] opacity-85">
                             · {dayCities.join("/")} ({day.spotIds.length})
@@ -3146,6 +3570,30 @@ export default function SpotExplorer({
                               <button
                                 type="button"
                                 onClick={() => {
+                                  setShowAllDaysOnMap((v) => !v);
+                                  setMapViewMode("city");
+                                  setShowItineraryMenu(false);
+                                }}
+                                className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              >
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Layers className="h-3.5 w-3.5 text-violet-600" />
+                                  전체 Day 컬러 보기
+                                </span>
+                                <span
+                                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                                    showAllDaysOnMap
+                                      ? "bg-violet-100 text-violet-700"
+                                      : "bg-slate-100 text-slate-500"
+                                  }`}
+                                >
+                                  {showAllDaysOnMap ? "ON" : "OFF"}
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
                                   setShowAddCityPicker((v) => !v);
                                   setShowItineraryMenu(false);
                                 }}
@@ -3157,6 +3605,17 @@ export default function SpotExplorer({
 
                               {totalItinerarySpots > 0 && (
                                 <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setIsInsightsOpen(true);
+                                      setShowItineraryMenu(false);
+                                    }}
+                                    className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                  >
+                                    <BarChart3 className="h-3.5 w-3.5 text-indigo-600" />
+                                    요약 리포트 · PDF 인쇄
+                                  </button>
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -3396,18 +3855,28 @@ export default function SpotExplorer({
                       {activeDay?.label} 일정이 비어 있습니다
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      스팟 상세 화면에서 &ldquo;{activeDay?.label} 추가&rdquo;를 누르거나 찜한 곳을 한 번에 불러오세요.
+                      스팟을 직접 담거나 {cityFilter} 원클릭 하루 코스를 자동 생성해 보세요.
                     </p>
-                    {cityFavoriteCount > 0 && (
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                       <button
                         type="button"
-                        onClick={importFavoritesToActiveDay}
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+                        onClick={() => setIsAutoPlanOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-90"
                       >
-                        <Heart className="h-3.5 w-3.5 fill-current" />
-                        {cityFilter} 찜한 곳 {cityFavoriteCount}개 → {activeDay?.label}에 담기
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {cityFilter} 하루 코스 자동 생성
                       </button>
-                    )}
+                      {cityFavoriteCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={importFavoritesToActiveDay}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+                        >
+                          <Heart className="h-3.5 w-3.5 fill-current" />
+                          찜한 곳 {cityFavoriteCount}개 담기
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <ol className="space-y-1">
@@ -3416,16 +3885,53 @@ export default function SpotExplorer({
                       const legMeters = nextSp ? haversineMeters(sp, nextSp) : null;
                       const slotKey = activeDay?.timeSlots?.[sp.id];
                       const slotMeta = slotKey ? TIME_SLOT_META[slotKey] : null;
+                      const tl = activeDayTimeline.get(sp.id);
+                      const isDragOver = dragOverSpotIdx === idx && draggingSpotIdx !== null && draggingSpotIdx !== idx;
                       return (
-                        <li key={sp.id}>
+                        <li
+                          key={sp.id}
+                          draggable
+                          onDragStart={(e) => {
+                            setDraggingSpotIdx(idx);
+                            e.dataTransfer.effectAllowed = "move";
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            if (dragOverSpotIdx !== idx) setDragOverSpotIdx(idx);
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            if (draggingSpotIdx !== null) {
+                              reorderSpotInActiveDay(draggingSpotIdx, idx);
+                            }
+                            setDraggingSpotIdx(null);
+                            setDragOverSpotIdx(null);
+                          }}
+                          onDragEnd={() => {
+                            setDraggingSpotIdx(null);
+                            setDragOverSpotIdx(null);
+                          }}
+                        >
                           <div
                             onClick={() => {
                               setSelectedSpotId(sp.id);
                               setSheetSnap("peek");
                             }}
-                            className="flex cursor-pointer flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:shadow-xs"
+                            className={`flex cursor-pointer flex-col gap-2 rounded-2xl border bg-white p-3 transition hover:border-slate-300 hover:shadow-xs ${
+                              isDragOver
+                                ? "border-indigo-500 ring-2 ring-indigo-300"
+                                : draggingSpotIdx === idx
+                                  ? "border-slate-300 opacity-60"
+                                  : "border-slate-200"
+                            }`}
                           >
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2">
+                              <span
+                                title="드래그해서 순서 변경"
+                                className="cursor-grab text-slate-300 hover:text-slate-500 active:cursor-grabbing"
+                              >
+                                <GripVertical className="h-4 w-4" />
+                              </span>
                               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
                                 {idx + 1}
                               </span>
@@ -3436,10 +3942,18 @@ export default function SpotExplorer({
                                     {sp.title}
                                   </p>
                                 </div>
-                                <p className="truncate text-[11px] text-slate-500">
-                                  {sp.district ? `${sp.district} · ` : ""}
-                                  {notesById[sp.id] || sp.priceRange || sp.address}
-                                </p>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
+                                  {tl && (
+                                    <span className="inline-flex items-center gap-0.5 rounded bg-slate-100 px-1.5 py-0.2 font-bold text-slate-600">
+                                      <Clock className="h-2.5 w-2.5" />
+                                      {tl.startLabel}~{tl.endLabel}
+                                    </span>
+                                  )}
+                                  <span className="truncate">
+                                    {sp.district ? `${sp.district} · ` : ""}
+                                    {notesById[sp.id] || sp.priceRange || sp.address}
+                                  </span>
+                                </div>
                               </div>
                               <div className="flex shrink-0 items-center gap-0.5">
                                 <button
@@ -3623,6 +4137,7 @@ export default function SpotExplorer({
             <MapView
               spots={filteredSpots}
               plannedSpots={autoConnectDay ? activeDaySpots : []}
+              multiDayRoutes={multiDayOverlayRoutes}
               allPlannedSpots={allItinerarySpots}
               multiCityView={false}
               connectedCities={connectedCityNodes}
@@ -3816,6 +4331,7 @@ export default function SpotExplorer({
         }
         itineraryDays={itinerary}
         nearbySpots={nearbySpots}
+        similarSpots={similarSpots}
         onClose={() => setSelectedSpotId(null)}
         onSelectNearbySpot={(near) => setSelectedSpotId(near.id)}
         onToggleActiveDay={toggleSpotInActiveDay}
@@ -3825,6 +4341,19 @@ export default function SpotExplorer({
         onToggleVisited={toggleVisited}
         onSaveNote={handleSaveNote}
         onShareSpot={handleShareSpot}
+        onCopyAddress={(addr) => copyTextToClipboard(addr, "주소가 복사되었습니다!")}
+        onSetAsBasecamp={(sp) => {
+          const shortLbl = sp.title.replace(/\s*\([^)]*\)/g, "").trim().slice(0, 10) || "기준점";
+          const next = {
+            ...basecampsByCity,
+            [sp.city]: { lat: sp.lat, lng: sp.lng, label: shortLbl },
+          };
+          setBasecampsByCity(next);
+          saveBasecamps(next);
+          setBasecampPickMode(false);
+          setMapViewMode("city");
+          showToast(`"${shortLbl}" 기준 도보 10·20분 반경을 표시했습니다!`);
+        }}
         onDeleteSpot={isAdmin ? handleDeleteSpot : undefined}
         onUpdateSpotImage={isAdmin ? handleUpdateSpotImage : undefined}
       />
@@ -3854,6 +4383,42 @@ export default function SpotExplorer({
         connectedCities={connectedCityNodes}
         allPlannedSpots={allItinerarySpots}
         onClose={() => setPostcardModalMode(null)}
+      />
+
+      {/* Trip Insights, KRW Budget & Printable PDF Modal */}
+      <TripInsightsModal
+        isOpen={isInsightsOpen}
+        tripName={activeTrip?.name ?? "내 여행 1"}
+        startDate={activeTrip?.startDate}
+        days={itinerary}
+        allSpotsById={allSpotsById}
+        notesById={notesById}
+        onClose={() => setIsInsightsOpen(false)}
+      />
+
+      {/* Smart Auto-Itinerary Generator Modal */}
+      <AutoItineraryModal
+        isOpen={isAutoPlanOpen}
+        city={cityFilter}
+        citySpots={citySpotsForAutoPlan}
+        activeDayLabel={activeDay?.label ?? "Day 1"}
+        existingTripSpotIds={existingTripSpotIdSet}
+        basecamp={activeBasecamp}
+        onClose={() => setIsAutoPlanOpen(false)}
+        onApplyToCurrentDay={handleApplyAutoPlanToCurrentDay}
+        onApplyToNewDay={handleApplyAutoPlanToNewDay}
+      />
+
+      {/* Trip Packing & Booking Checklist Modal */}
+      <TripChecklistModal
+        isOpen={isChecklistOpen}
+        tripName={activeTrip?.name ?? "내 여행 1"}
+        items={mergedChecklist}
+        onClose={() => setIsChecklistOpen(false)}
+        onToggleItem={handleToggleChecklistItem}
+        onAddCustomItem={handleAddCustomChecklistItem}
+        onDeleteCustomItem={handleDeleteCustomChecklistItem}
+        onSelectSpot={(spotId) => setSelectedSpotId(spotId)}
       />
 
       {/* Rainy-Day Indoor Plan B Modal */}

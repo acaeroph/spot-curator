@@ -7,6 +7,7 @@ import {
   getSpots,
   getSpotsByCity,
   getSpotsByIds,
+  searchGlobalSpots,
   updateSpotImage,
 } from "@/lib/store";
 import type { Spot } from "@/types";
@@ -32,7 +33,19 @@ export async function GET(request: NextRequest) {
   const category = searchParams.get("category");
   const source = searchParams.get("source");
   const city = searchParams.get("city");
+  const excludeCity = searchParams.get("excludeCity");
+  const limitParam = Number(searchParams.get("limit") || "0");
   const q = searchParams.get("q")?.trim().toLowerCase();
+
+  // Fast global search path across all 200,000+ spots without materializing full DB
+  if (q && (!city || city === "all" || city === "전체")) {
+    const spots = await searchGlobalSpots(q, {
+      limit: Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 30,
+      category,
+      excludeCity,
+    });
+    return NextResponse.json({ spots });
+  }
 
   let spots =
     city && city !== "all" && city !== "전체"

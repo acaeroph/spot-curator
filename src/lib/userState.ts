@@ -240,12 +240,49 @@ export function saveTripRoute(legs: TripLeg[]): void {
   safeWriteJson(TRIP_ROUTE_KEY, legs);
 }
 
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  checked: boolean;
+  group: "booking" | "packing" | "custom";
+  spotId?: string;
+}
+
 export interface TripPlan {
   id: string;
   name: string;
   days: DayPlan[];
   tripRoute: TripLeg[];
+  startDate?: string; // YYYY-MM-DD
+  checklist?: ChecklistItem[];
   createdAt: string;
+}
+
+const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** Format Day N's calendar label given an ISO YYYY-MM-DD startDate (e.g. "5/12 화"). */
+export function formatDayCalendarDate(startDate: string | undefined, dayIndex: number): string {
+  if (!startDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return "";
+  const [y, m, d] = startDate.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + dayIndex);
+  if (Number.isNaN(dt.getTime())) return "";
+  return `${dt.getMonth() + 1}/${dt.getDate()} ${WEEKDAYS_KO[dt.getDay()]}`;
+}
+
+/** Compute compact D-Day label relative to local today. */
+export function computeDDayLabel(startDate: string | undefined, dayCount: number): string {
+  if (!startDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return "";
+  const [y, m, d] = startDate.split("-").map(Number);
+  const start = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((start.getTime() - today.getTime()) / 86_400_000);
+  if (diffDays > 0) return `D-${diffDays}`;
+  if (diffDays === 0) return "D-Day ✈️";
+  if (diffDays < 0 && Math.abs(diffDays) < Math.max(1, dayCount)) {
+    return `여행 ${Math.abs(diffDays) + 1}일차`;
+  }
+  return "다녀온 여행";
 }
 
 export interface TripsStore {
@@ -260,6 +297,7 @@ export function createEmptyTrip(name: string): TripPlan {
     name: name.trim() || "새 여행",
     days: [{ id: `day-1-${uid}`, label: "Day 1", spotIds: [], timeSlots: {} }],
     tripRoute: [],
+    checklist: [],
     createdAt: new Date().toISOString(),
   };
 }
@@ -286,6 +324,8 @@ export function loadTripsStore(knownCities: string[] = []): TripsStore {
           ...t,
           days: parseDayPlans(t.days) ?? DEFAULT_ITINERARY.map((d) => ({ ...d, spotIds: [] })),
           tripRoute: Array.isArray(t.tripRoute) ? t.tripRoute : [],
+          startDate: typeof t.startDate === "string" ? t.startDate : undefined,
+          checklist: Array.isArray(t.checklist) ? t.checklist : [],
           createdAt: typeof t.createdAt === "string" ? t.createdAt : new Date().toISOString(),
         }));
       if (validTrips.length > 0) {

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  Building2,
   CalendarPlus,
   Check,
   CheckCircle2,
   ChevronDown,
   Compass,
+  Copy,
   Heart,
   ImagePlus,
   Lightbulb,
@@ -41,6 +43,7 @@ interface SpotDetailModalProps {
   isInActiveDay?: boolean;
   itineraryDays?: DayPlan[];
   nearbySpots?: NearbySpotItem[];
+  similarSpots?: Spot[];
   onClose: () => void;
   onSelectNearbySpot?: (spot: Spot) => void;
   onToggleActiveDay?: (spotId: string) => void;
@@ -50,6 +53,8 @@ interface SpotDetailModalProps {
   onToggleVisited: (spotId: string) => void;
   onSaveNote: (spotId: string, note: string) => void;
   onShareSpot?: (spotId: string) => void;
+  onCopyAddress?: (address: string) => void;
+  onSetAsBasecamp?: (spot: Spot) => void;
   onDeleteSpot?: (spotId: string) => void;
   onUpdateSpotImage?: (spotId: string, imageUrl: string) => Promise<void>;
 }
@@ -67,6 +72,7 @@ export default function SpotDetailModal({
   isInActiveDay = false,
   itineraryDays = [],
   nearbySpots = [],
+  similarSpots = [],
   onClose,
   onSelectNearbySpot,
   onToggleActiveDay,
@@ -76,6 +82,8 @@ export default function SpotDetailModal({
   onToggleVisited,
   onSaveNote,
   onShareSpot,
+  onCopyAddress,
+  onSetAsBasecamp,
   onDeleteSpot,
   onUpdateSpotImage,
 }: SpotDetailModalProps) {
@@ -570,14 +578,41 @@ export default function SpotDetailModal({
 
           {/* Meta Info */}
           <section className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs text-slate-600">
-            <div className="flex justify-between gap-3">
-              <span className="font-semibold text-slate-500">주소</span>
-              <span className="text-right font-medium text-slate-800">{spot.address}</span>
+            <div className="flex items-start justify-between gap-3">
+              <span className="shrink-0 font-semibold text-slate-500">주소</span>
+              <div className="flex min-w-0 items-center gap-1.5 text-right">
+                <span className="font-medium text-slate-800">{spot.address}</span>
+                {onCopyAddress && spot.address && (
+                  <button
+                    type="button"
+                    onClick={() => onCopyAddress(spot.address)}
+                    title="주소 복사"
+                    aria-label="주소 복사"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                  >
+                    <Copy className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
             </div>
             {spot.priceRange && (
               <div className="flex justify-between gap-3">
                 <span className="font-semibold text-slate-500">예상 가격대</span>
                 <span className="font-medium text-slate-800">{spot.priceRange}</span>
+              </div>
+            )}
+            {onSetAsBasecamp && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSetAsBasecamp(spot);
+                    onClose();
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 py-1.5 text-xs font-bold text-indigo-800 transition hover:bg-indigo-100"
+                >
+                  <Building2 className="h-3.5 w-3.5" />이 위치를 숙소·기준점으로 설정 (도보 10·20분 반경)
+                </button>
               </div>
             )}
           </section>
@@ -612,6 +647,48 @@ export default function SpotDetailModal({
                         </div>
                         <p className="mt-1 truncate text-xs font-bold text-slate-900">
                           {near.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold text-slate-400">→</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Similar Vibe Spots in the Same City */}
+          {similarSpots.length > 0 && onSelectNearbySpot && (
+            <section>
+              <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                비슷한 분위기 스팟 ({spot.city})
+              </h3>
+              <div className="mt-2 space-y-1.5">
+                {similarSpots.map((sim) => {
+                  const simCat = CATEGORY_META[sim.category];
+                  return (
+                    <button
+                      key={sim.id}
+                      type="button"
+                      onClick={() => onSelectNearbySpot(sim)}
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-left transition hover:border-slate-300 hover:bg-slate-50"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${simCat.badgeClass}`}
+                          >
+                            {simCat.emoji} {simCat.label}
+                          </span>
+                          {sim.district && (
+                            <span className="truncate text-[10px] font-semibold text-slate-400">
+                              {sim.district}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 truncate text-xs font-bold text-slate-900">
+                          {sim.title}
                         </p>
                       </div>
                       <span className="shrink-0 text-xs font-semibold text-slate-400">→</span>

@@ -9,6 +9,7 @@ import {
   estimateInterCityTravel,
   estimateWalkMinutes,
   haversineMeters,
+  normalizeDistrictName,
   type LatLngPoint,
 } from "@/lib/geo";
 import { CITY_BOUNDS, CITY_COORDS, COUNTRY_FLAGS } from "@/lib/constants";
@@ -56,9 +57,16 @@ const BASECAMP_OUTER_LAYER = "pinnote-basecamp-outer-fill";
 const BASECAMP_INNER_LAYER = "pinnote-basecamp-inner-fill";
 const BASECAMP_RINGS_LAYER = "pinnote-basecamp-rings-line";
 
+export interface MultiDayOverlayRoute {
+  dayLabel: string;
+  color: string;
+  spots: Spot[];
+}
+
 interface MapViewProps {
   spots: Spot[];
   plannedSpots?: Spot[];
+  multiDayRoutes?: MultiDayOverlayRoute[];
   allPlannedSpots?: Spot[];
   multiCityView?: boolean;
   connectedCities?: ConnectedCityNode[];
@@ -91,6 +99,7 @@ interface MapViewProps {
 export default function MapView({
   spots,
   plannedSpots = [],
+  multiDayRoutes = [],
   allPlannedSpots = [],
   multiCityView = false,
   connectedCities = [],
@@ -663,6 +672,9 @@ export default function MapView({
       if (map.getLayer(PLANNED_ROUTE_LINE_ID)) map.removeLayer(PLANNED_ROUTE_LINE_ID);
       if (map.getLayer(PLANNED_ROUTE_HALO_ID)) map.removeLayer(PLANNED_ROUTE_HALO_ID);
       if (map.getSource(PLANNED_ROUTE_SOURCE_ID)) map.removeSource(PLANNED_ROUTE_SOURCE_ID);
+      if (map.getLayer("pinnote-multiday-route-line")) map.removeLayer("pinnote-multiday-route-line");
+      if (map.getLayer("pinnote-multiday-route-halo")) map.removeLayer("pinnote-multiday-route-halo");
+      if (map.getSource("pinnote-multiday-route")) map.removeSource("pinnote-multiday-route");
       if (map.getLayer(MULTI_CITY_ARC_LINE_ID)) map.removeLayer(MULTI_CITY_ARC_LINE_ID);
       if (map.getLayer(MULTI_CITY_ARC_HALO_ID)) map.removeLayer(MULTI_CITY_ARC_HALO_ID);
       if (map.getSource(MULTI_CITY_ARC_SOURCE_ID)) map.removeSource(MULTI_CITY_ARC_SOURCE_ID);
@@ -859,13 +871,66 @@ export default function MapView({
     }
 
     const plannedOrderMap = new Map<string, number>();
-    if (!activeCourse && !pickMode) {
+    const multiDayPinMeta = new Map<string, { badge: string; color: string }>();
+    const hasMultiDayOverlay = !activeCourse && !pickMode && multiDayRoutes.length > 0;
+    if (hasMultiDayOverlay) {
+      multiDayRoutes.forEach((route, dIdx) => {
+        route.spots.forEach((s, sIdx) => {
+          if (!multiDayPinMeta.has(s.id)) {
+            multiDayPinMeta.set(s.id, {
+              badge: `D${dIdx + 1}·${sIdx + 1}`,
+              color: route.color,
+            });
+          }
+        });
+      });
+    } else if (!activeCourse && !pickMode) {
       plannedSpots.forEach((s, idx) => {
         plannedOrderMap.set(s.id, idx + 1);
       });
     }
 
     const displaySpots = activeCourse ? courseSpots : spots;
+
+    if (hasMultiDayOverlay && map.isStyleLoaded()) {
+      const features: GeoJSON.Feature<GeoJSON.LineString>[] = [];
+      for (const route of multiDayRoutes) {
+        if (route.spots.length < 2) continue;
+        features.push({
+          type: "Feature",
+          properties: { color: route.color },
+          geometry: {
+            type: "LineString",
+            coordinates: route.spots.map((s) => [s.lng, s.lat] as [number, number]),
+          },
+        });
+      }
+      if (features.length > 0) {
+        map.addSource("pinnote-multiday-route", {
+          type: "geojson",
+          data: { type: "FeatureCollection", features },
+        });
+        map.addLayer({
+          id: "pinnote-multiday-route-halo",
+          type: "line",
+          source: "pinnote-multiday-route",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#fffcf5", "line-width": 7, "line-opacity": 0.92 },
+        });
+        map.addLayer({
+          id: "pinnote-multiday-route-line",
+          type: "line",
+          source: "pinnote-multiday-route",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: {
+            "line-color": ["get", "color"],
+            "line-width": 3.5,
+            "line-opacity": 0.92,
+            "line-dasharray": [2.2, 1.8],
+          },
+        });
+      }
+    }
 
     if (activeCourse && courseSpots.length >= 2 && map.isStyleLoaded()) {
       const coords = courseSpots.map((s) => [s.lng, s.lat] as [number, number]);
@@ -899,7 +964,7 @@ export default function MapView({
       const bounds = new maplibregl.LngLatBounds();
       coords.forEach((c) => bounds.extend(c));
       map.fitBounds(bounds, { padding: 70, maxZoom: 15, duration: 700 });
-    } else if (!activeCourse && !pickMode && plannedSpots.length >= 2 && map.isStyleLoaded()) {
+    } else if (!activeCourse && !pickMode && !hasMultiDayOverlay && plannedSpots.length >= 2 && map.isStyleLoaded()) {
       const coords = plannedSpots.map((s) => [s.lng, s.lat] as [number, number]);
       map.addSource(PLANNED_ROUTE_SOURCE_ID, {
         type: "geojson",
@@ -971,12 +1036,13 @@ export default function MapView({
       const isVisited = visitedIds?.has(spot.id) ?? false;
       const orderNum = courseOrderMap.get(spot.id);
       const plannedNum = plannedOrderMap.get(spot.id);
+      const multiMeta = multiDayPinMeta.get(spot.id);
       const size = isSelected ? 40 : orderNum ? 34 : mapZoom >= 16 ? 34 : 30;
 
       const wrapper = document.createElement("div");
       wrapper.className = "pin-wrapper relative";
       wrapper.style.zIndex = String(
-        isSelected ? 1000 : orderNum ? 500 : plannedNum ? 450 : isFav ? 300 : 10
+        isSelected ? 1000 : orderNum ? 500 : multiMeta || plannedNum ? 450 : isFav ? 300 : 10
       );
 
       if (!orderNum) {
@@ -989,7 +1055,13 @@ export default function MapView({
         pinEl.className = `kawaii-sticker-pin ${isSelected ? "active" : ""}`;
         pinEl.innerHTML = `<img src="${spriteMeta.src}" alt="" class="kawaii-sticker-img" style="width:${imgW}px;height:auto;${isVisited && !isSelected ? "opacity:0.75;" : ""}" />`;
 
-        if (plannedNum) {
+        if (multiMeta) {
+          const dayBadge = document.createElement("span");
+          dayBadge.style.cssText =
+            `position:absolute;top:-6px;left:-6px;padding:0 5px;height:18px;border-radius:9999px;background:${multiMeta.color};color:#fff;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffcf5;box-shadow:0 2px 4px rgba(90,66,54,0.3);white-space:nowrap;`;
+          dayBadge.textContent = multiMeta.badge;
+          pinEl.appendChild(dayBadge);
+        } else if (plannedNum) {
           const numBadge = document.createElement("span");
           numBadge.style.cssText =
             "position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#f43f5e;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #fffcf5;box-shadow:0 2px 4px rgba(90,66,54,0.28);";
@@ -1074,7 +1146,7 @@ export default function MapView({
       const clusters: { x: number; y: number; spots: Spot[] }[] = [];
 
       for (const spot of displaySpots) {
-        if (spot.id === selectedSpotId || plannedOrderMap.has(spot.id)) {
+        if (spot.id === selectedSpotId || plannedOrderMap.has(spot.id) || multiDayPinMeta.has(spot.id)) {
           renderSinglePin(spot);
           continue;
         }
@@ -1113,10 +1185,10 @@ export default function MapView({
           }
           continue;
         }
-        // Pick the most frequent explicit district inside this cluster (skipping generic city name)
+        // Pick the most frequent normalized explicit district inside this cluster (skipping generic city name)
         const distCounts = new Map<string, number>();
         for (const sp of cluster.spots) {
-          const d = (sp.district || "").split("·")[0].trim();
+          const d = normalizeDistrictName(sp.district);
           if (d && d !== sp.city) {
             distCounts.set(d, (distCounts.get(d) || 0) + 1);
           }
@@ -1218,10 +1290,14 @@ export default function MapView({
     }
 
     // Ensure every planned stop always has a visible numbered pin even when filters narrow displaySpots
-    if (!activeCourse && !pickMode && plannedSpots.length > 0) {
+    if (!activeCourse && !pickMode) {
       const renderedIds = new Set(displaySpots.map((s) => s.id));
-      for (const ps of plannedSpots) {
+      const forceSpots = hasMultiDayOverlay
+        ? multiDayRoutes.flatMap((r) => r.spots)
+        : plannedSpots;
+      for (const ps of forceSpots) {
         if (!renderedIds.has(ps.id)) {
+          renderedIds.add(ps.id);
           renderSinglePin(ps);
         }
       }
@@ -1229,6 +1305,7 @@ export default function MapView({
   }, [
     spots,
     plannedSpots,
+    multiDayRoutes,
     allPlannedSpots,
     multiCityView,
     connectedCities,
@@ -1450,6 +1527,28 @@ export default function MapView({
               취소
             </button>
           )}
+        </div>
+      )}
+
+      {/* Multi-Day Color Legend Pill when viewing all Days together */}
+      {!pickMode && !basecampPickMode && multiDayRoutes.length > 0 && (
+        <div
+          className={`absolute left-3 z-[410] flex flex-wrap items-center gap-1.5 rounded-2xl border-2 border-[#6b4e3d]/50 bg-[#fffcf5]/95 px-3 py-1.5 text-[11px] font-extrabold text-[#5a4236] shadow-md backdrop-blur ${
+            basecamp ? "bottom-36 md:bottom-16" : "bottom-24 md:bottom-4"
+          }`}
+        >
+          <span className="text-[10px] font-black text-[#8c7263]">전체 Day</span>
+          {multiDayRoutes.map((r) => (
+            <span key={r.dayLabel} className="inline-flex items-center gap-1">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ background: r.color }}
+              />
+              <span>
+                {r.dayLabel} ({r.spots.length})
+              </span>
+            </span>
+          ))}
         </div>
       )}
 

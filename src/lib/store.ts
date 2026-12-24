@@ -314,6 +314,69 @@ export async function getCitySpotCounts(): Promise<Record<string, number>> {
   return idx.citySpotCounts;
 }
 
+/**
+ * Fast global search across all 200,000+ spots without materializing non-matching tuples.
+ * Prioritizes curated db/trendy spots and title matches, returning at most `limit` Spots.
+ */
+export async function searchGlobalSpots(
+  rawQuery: string,
+  options: { limit?: number; category?: string | null; excludeCity?: string | null } = {}
+): Promise<Spot[]> {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return [];
+  const limit = Math.max(1, Math.min(options.limit ?? 24, 60));
+  const category = options.category && options.category !== "all" ? options.category : null;
+  const excludeCity = options.excludeCity || null;
+
+  const idx = await getIndex();
+  const scored: { entry: StoredEntry; score: number }[] = [];
+
+  for (const entry of idx.entryById.values()) {
+    if (entry.kind === "spot") {
+      const s = entry.spot;
+      if (category && s.category !== category) continue;
+      if (excludeCity && s.city === excludeCity) continue;
+      const titleL = s.title.toLowerCase();
+      let score = 0;
+      if (titleL === q) score = 200;
+      else if (titleL.startsWith(q)) score = 160;
+      else if (titleL.includes(q)) score = 130;
+      else {
+        const hay = `${s.subtitle} ${s.city} ${s.country} ${s.district ?? ""} ${s.tags.join(" ")} ${s.highlights.join(" ")}`.toLowerCase();
+        if (hay.includes(q)) score = 85;
+      }
+      if (score > 0) {
+        if (s.imageUrl) score += 12;
+        scored.push({ entry, score: score + 25 }); // Curated boost
+      }
+    } else {
+      const row = entry.row;
+      const cat = CAT_BY_IDX[row[3]] ?? "travel";
+      if (category && cat !== category) continue;
+      if (excludeCity && row[6] === excludeCity) continue;
+      const titleL = row[1].toLowerCase();
+      let score = 0;
+      if (titleL === q) score = 180;
+      else if (titleL.startsWith(q)) score = 140;
+      else if (titleL.includes(q)) score = 110;
+      else if (
+        row[2].toLowerCase().includes(q) ||
+        row[9].toLowerCase().includes(q) ||
+        row[10].toLowerCase().includes(q)
+      ) {
+        score = 65;
+      }
+      if (score > 0) {
+        if (row[11]) score += 10;
+        scored.push({ entry, score });
+      }
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map((x) => materialize(x.entry));
+}
+
 export async function addSpot(spot: Spot): Promise<Spot> {
   const db = await readPrimaryDbFromDisk();
   const nextDb: DatabaseSchema = {

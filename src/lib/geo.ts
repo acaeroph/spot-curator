@@ -509,13 +509,103 @@ export function getSpotSubType(spot: Spot): { emoji: string; label: string } {
   return { emoji: "✈️", label: "여행" };
 }
 
+const DISTRICT_NORMALIZATION_MAP: Record<string, string> = {
+  마레지구: "마레 지구",
+  "코벤트 가든": "코벤트가든",
+  "노팅 힐": "노팅힐",
+  "생제르맹 데프레": "생제르맹",
+  "생제르맹데프레": "생제르맹",
+  "샹젤리제 거리": "샹젤리제",
+  "몽마르트 언덕": "몽마르트르",
+  몽마르트: "몽마르트르",
+  "캠든 타운": "캠든",
+  "쇼디치 하이스트리트": "쇼디치",
+  "킹스 크로스": "킹스크로스",
+  "사우스 뱅크": "사우스뱅크",
+  "피카딜리 서커스": "피카딜리",
+};
+
+/** Normalize minor district spacing/alias variations so clusters & filters stay unified. */
+export function normalizeDistrictName(raw?: string): string {
+  if (!raw) return "";
+  const first = raw.split("·")[0].trim().replace(/\s+/g, " ");
+  if (!first) return "";
+  return DISTRICT_NORMALIZATION_MAP[first] ?? first;
+}
+
+/** Realistic estimated stay duration (in minutes) per spot type for daily schedule pacing. */
+export function estimateSpotStayMinutes(spot: Spot): number {
+  const t = `${spot.title} ${spot.subtitle} ${spot.tags.join(" ")}`.toLowerCase();
+  if (spot.category === "travel") {
+    if (/박물관|미술관|궁전|테마파크|디즈니|유니버설|museum|gallery|palace|park/.test(t)) return 90;
+    if (/공원|정원|동물원|식물원|마켓|시장|garden|zoo|market/.test(t)) return 60;
+    return 45;
+  }
+  if (spot.category === "food") {
+    if (/애프터눈\s*티|파인다이닝|미슐랭|코스|오마카세|afternoon\s*tea|michelin/.test(t)) return 90;
+    if (/카페|커피|베이커리|디저트|아이스크림|젤라또|cafe|coffee|bakery|dessert/.test(t)) return 40;
+    return 60;
+  }
+  if (/스파|마사지|사우나|백화점|spa|massage|department/.test(t)) return 75;
+  return 40;
+}
+
+export interface TimelineSlotEstimate {
+  spotId: string;
+  startLabel: string;
+  endLabel: string;
+  stayMinutes: number;
+  startTotalMinutes: number;
+  endTotalMinutes: number;
+}
+
+function formatClock(totalMins: number): string {
+  const wrapped = ((totalMins % 1440) + 1440) % 1440;
+  const h = Math.floor(wrapped / 60);
+  const m = wrapped % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** Compute sequential arrival/departure clock schedule starting from startHour (default 10:00). */
+export function computeDayTimeline(
+  spots: Spot[],
+  startHour = 10
+): TimelineSlotEstimate[] {
+  const result: TimelineSlotEstimate[] = [];
+  let cursor = startHour * 60;
+  for (let i = 0; i < spots.length; i++) {
+    const sp = spots[i];
+    if (i > 0) {
+      const meters = haversineMeters(spots[i - 1], sp);
+      const travelMins =
+        meters <= 1800
+          ? estimateWalkMinutes(meters)
+          : Math.max(12, Math.round((meters / 1000 / 24) * 60 + 8));
+      cursor += Math.ceil(travelMins / 5) * 5;
+    }
+    const stay = estimateSpotStayMinutes(sp);
+    const startTotal = cursor;
+    const endTotal = cursor + stay;
+    result.push({
+      spotId: sp.id,
+      startLabel: formatClock(startTotal),
+      endLabel: formatClock(endTotal),
+      stayMinutes: stay,
+      startTotalMinutes: startTotal,
+      endTotalMinutes: endTotal,
+    });
+    cursor = endTotal;
+  }
+  return result;
+}
+
 /** Extract ordered deduplicated neighborhood (district) chain for a day's spots. */
 export function extractDistrictChain(
   spots: Spot[]
 ): { district: string; firstSpotId: string; count: number }[] {
   const chain: { district: string; firstSpotId: string; count: number }[] = [];
   for (const sp of spots) {
-    const raw = (sp.district || sp.city || "").split("·")[0].trim();
+    const raw = normalizeDistrictName(sp.district) || sp.city || "";
     if (!raw) continue;
     const prev = chain[chain.length - 1];
     if (prev && prev.district === raw) {
