@@ -115,6 +115,7 @@ import {
   buildMergedTripChecklist,
   clusterFavoritesIntoDays,
   findNearbyDayTripCities,
+  type GeneratedMultiDayTrip,
 } from "@/lib/autoItinerary";
 import {
   compressImageFileToDataUrl,
@@ -1211,26 +1212,53 @@ export default function SpotExplorer({
     );
   }
 
+  const handleAutoModalSpotsFetched = useCallback(
+    (fetchedCity: string, fetchedSpots: Spot[]) => {
+      if (fetchedSpots.length > 0) {
+        setSpots((prev) => {
+          const seen = new Set(prev.map((s) => s.id));
+          const additions = fetchedSpots.filter((s) => !seen.has(s.id));
+          return additions.length > 0 ? [...prev, ...additions] : prev;
+        });
+      }
+      setLoadedCities((prev) => {
+        if (prev.has(fetchedCity)) return prev;
+        const next = new Set(prev);
+        next.add(fetchedCity);
+        return next;
+      });
+    },
+    []
+  );
+
   function handleApplyAutoPlanToCurrentDay(
+    targetCity: string,
     spotIds: string[],
     timeSlots: Record<string, TimeSlot>
   ) {
     if (!activeDay || spotIds.length === 0) return;
+    if (targetCity && targetCity !== cityFilter) {
+      setCityFilter(targetCity);
+    }
     updateItinerary((prev) =>
       prev.map((d) =>
-        d.id === activeDay.id
-          ? { ...d, spotIds, timeSlots }
-          : d
+        d.id === activeDay.id ? { ...d, spotIds, timeSlots } : d
       )
     );
-    showToast(`${cityFilter} 맞춤 코스 ${spotIds.length}곳을 ${activeDay.label}에 적용했습니다!`);
+    setMapViewMode("city");
+    setSidebarTab("itinerary");
+    showToast(`${targetCity} 맞춤 코스 ${spotIds.length}곳을 ${activeDay.label}에 적용했습니다!`);
   }
 
   function handleApplyAutoPlanToNewDay(
+    targetCity: string,
     spotIds: string[],
     timeSlots: Record<string, TimeSlot>
   ) {
     if (spotIds.length === 0) return;
+    if (targetCity && targetCity !== cityFilter) {
+      setCityFilter(targetCity);
+    }
     const nextNum = itinerary.length + 1;
     const newDay: DayPlan = {
       id: `day-${Date.now()}`,
@@ -1240,7 +1268,58 @@ export default function SpotExplorer({
     };
     updateItinerary((prev) => [...prev, newDay]);
     setActiveDayId(newDay.id);
-    showToast(`${newDay.label}에 ${cityFilter} 맞춤 코스 ${spotIds.length}곳을 추가했습니다!`);
+    setMapViewMode("city");
+    setSidebarTab("itinerary");
+    showToast(`${newDay.label}에 ${targetCity} 맞춤 코스 ${spotIds.length}곳을 추가했습니다!`);
+  }
+
+  function handleApplyMultiDayAutoTrip(
+    generated: GeneratedMultiDayTrip,
+    mode: "new-trip" | "replace-current"
+  ) {
+    if (generated.days.length === 0) return;
+    const uid = Date.now();
+    const newDays: DayPlan[] = generated.days.map((d, idx) => ({
+      id: `day-auto-${uid}-${idx + 1}`,
+      label: `Day ${idx + 1}`,
+      spotIds: d.spots.map((s) => s.id),
+      timeSlots: d.timeSlots,
+    }));
+    const firstCountry =
+      generated.days[0]?.spots[0]?.country ??
+      allAvailableCities.find((c) => c.city === generated.city)?.country ??
+      "";
+
+    if (mode === "new-trip") {
+      const created: TripPlan = {
+        id: `trip-auto-${uid}`,
+        name: generated.tripTitle,
+        days: newDays,
+        tripRoute: firstCountry ? [{ city: generated.city, country: firstCountry }] : [],
+        createdAt: new Date().toISOString(),
+      };
+      activeTripIdRef.current = created.id;
+      setTrips((prev) => [created, ...prev]);
+      setActiveTripId(created.id);
+    } else {
+      updateItinerary(() => newDays);
+      if (firstCountry) {
+        updateTripRoute(() => [{ city: generated.city, country: firstCountry }]);
+      }
+    }
+
+    if (generated.city && generated.city !== cityFilter) {
+      setCityFilter(generated.city);
+    }
+    setActiveDayId(newDays[0].id);
+    setActiveCourseId(null);
+    setShowDayOnMap(false);
+    setShowAllDaysOnMap(true);
+    setMapViewMode("city");
+    setSidebarTab("itinerary");
+    showToast(
+      `"${generated.tripTitle}" (${newDays.length}일 · ${generated.totalSpots}곳) 일정이 생성되었습니다!`
+    );
   }
 
   function handleToggleChecklistItem(item: ChecklistItem) {
@@ -1821,19 +1900,6 @@ export default function SpotExplorer({
     () => findRainyDayPlanB(activeDaySpots, spots),
     [activeDaySpots, spots]
   );
-
-  const citySpotsForAutoPlan = useMemo(
-    () => spots.filter((s) => s.city === cityFilter),
-    [spots, cityFilter]
-  );
-
-  const existingTripSpotIdSet = useMemo(() => {
-    const s = new Set<string>();
-    for (const d of itinerary) {
-      for (const id of d.spotIds) s.add(id);
-    }
-    return s;
-  }, [itinerary]);
 
   const mergedChecklist = useMemo(
     () =>
@@ -2436,8 +2502,18 @@ export default function SpotExplorer({
           </div>
         </div>
 
-        {/* Passport Stamp Book + Optional Admin CTA */}
-        <div className="order-2 flex items-center gap-2 sm:order-3">
+        {/* Smart Trip Recommender + Passport Stamp Book + Optional Admin CTA */}
+        <div className="order-2 flex items-center gap-1.5 sm:order-3 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setIsAutoPlanOpen(true)}
+            title="도시·일수·성향별 맞춤 여행 자동 추천"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300/80 bg-gradient-to-r from-rose-500 to-indigo-600 px-2.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:brightness-110 sm:text-sm"
+          >
+            <Wand2 className="h-3.5 w-3.5" />
+            <span>맞춤 추천</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setIsPassportOpen(true)}
@@ -4705,17 +4781,20 @@ export default function SpotExplorer({
         onClose={() => setIsInsightsOpen(false)}
       />
 
-      {/* Smart Auto-Itinerary Generator Modal */}
+      {/* Multi-Day Traveler Persona Trip Recommender Modal */}
       <AutoItineraryModal
         isOpen={isAutoPlanOpen}
         city={cityFilter}
-        citySpots={citySpotsForAutoPlan}
+        allSpots={spots}
+        allCities={allAvailableCities}
+        cityCounts={cityCounts}
         activeDayLabel={activeDay?.label ?? "Day 1"}
-        existingTripSpotIds={existingTripSpotIdSet}
-        basecamp={activeBasecamp}
+        basecampsByCity={basecampsByCity}
+        onSpotsFetched={handleAutoModalSpotsFetched}
         onClose={() => setIsAutoPlanOpen(false)}
         onApplyToCurrentDay={handleApplyAutoPlanToCurrentDay}
         onApplyToNewDay={handleApplyAutoPlanToNewDay}
+        onApplyMultiDayTrip={handleApplyMultiDayAutoTrip}
       />
 
       {/* Trip Packing & Booking Checklist Modal */}

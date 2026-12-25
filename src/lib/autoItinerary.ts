@@ -1,6 +1,8 @@
 import type { Spot } from "@/types";
 import {
   estimateInterCityTravel,
+  estimateTotalWalkMinutes,
+  getPriceTier,
   haversineMeters,
   normalizeDistrictName,
   optimizeSpotOrder,
@@ -17,6 +19,49 @@ export type AutoPlanVibe =
   | "chill";
 
 export type AutoPlanPace = "half" | "standard" | "packed";
+export type CompanionType = "solo" | "couple" | "friends" | "family";
+export type BudgetStyle = "budget" | "moderate" | "luxury";
+export type DiscoveryStyle = "iconic" | "balanced" | "hidden";
+
+export interface TravelerProfile {
+  companion: CompanionType;
+  vibes: AutoPlanVibe[];
+  budget: BudgetStyle;
+  pace: AutoPlanPace;
+  discovery: DiscoveryStyle;
+}
+
+export const AUTO_PLAN_COMPANIONS: {
+  id: CompanionType;
+  emoji: string;
+  label: string;
+  desc: string;
+}[] = [
+  { id: "solo", emoji: "🧳", label: "혼자 여행", desc: "카페·서점·편집샵·자유 산책" },
+  { id: "couple", emoji: "💑", label: "커플·로맨틱", desc: "야경·감성 골목·향수·분위기 맛집" },
+  { id: "friends", emoji: "👯", label: "친구들과", desc: "트렌드 쇼핑·핫플 카페·펍·인생샷" },
+  { id: "family", emoji: "👨‍👩‍👧", label: "가족 여행", desc: "명소·공원·실내몰·편안한 동선" },
+];
+
+export const AUTO_PLAN_BUDGETS: {
+  id: BudgetStyle;
+  emoji: string;
+  label: string;
+}[] = [
+  { id: "budget", emoji: "💸", label: "가성비 알뜰" },
+  { id: "moderate", emoji: "💳", label: "적당히 밸런스" },
+  { id: "luxury", emoji: "✨", label: "럭셔리 플렉스" },
+];
+
+export const AUTO_PLAN_DISCOVERY: {
+  id: DiscoveryStyle;
+  emoji: string;
+  label: string;
+}[] = [
+  { id: "iconic", emoji: "🏆", label: "필수 TOP 명소" },
+  { id: "balanced", emoji: "✨", label: "인기+로컬 믹스" },
+  { id: "hidden", emoji: "🧭", label: "숨은 로컬 위주" },
+];
 
 export const AUTO_PLAN_VIBES: {
   id: AutoPlanVibe;
@@ -32,16 +77,37 @@ export const AUTO_PLAN_VIBES: {
   { id: "chill", emoji: "🌿", label: "여유로운 산책", desc: "공원·서점·티룸·한적한 동네 산책" },
 ];
 
-export const AUTO_PLAN_PACES: { id: AutoPlanPace; label: string; count: number }[] = [
-  { id: "half", label: "반나절 (3곳)", count: 3 },
-  { id: "standard", label: "여유 하루 (5곳)", count: 5 },
-  { id: "packed", label: "알찬 하루 (7곳)", count: 7 },
+export const AUTO_PLAN_PACES: { id: AutoPlanPace; label: string; shortLabel: string; count: number }[] = [
+  { id: "half", label: "여유롭게 (하루 3~4곳)", shortLabel: "🐢 여유 (4곳)", count: 4 },
+  { id: "standard", label: "적당하게 (하루 5곳)", shortLabel: "🚶 적당 (5곳)", count: 5 },
+  { id: "packed", label: "알차게 (하루 7곳)", shortLabel: "⚡ 알차게 (7곳)", count: 7 },
 ];
 
 export interface GeneratedDayPlan {
   spots: Spot[];
   timeSlots: Record<string, TimeSlot>;
   anchorLabel: string;
+}
+
+export interface GeneratedDayBundle {
+  dayNumber: number;
+  dayLabel: string;
+  themeTitle: string;
+  anchorLabel: string;
+  spots: Spot[];
+  timeSlots: Record<string, TimeSlot>;
+  matchReasons: Record<string, string>;
+  totalWalkMinutes: number;
+}
+
+export interface GeneratedMultiDayTrip {
+  city: string;
+  tripTitle: string;
+  personaSummary: string;
+  matchScore: number;
+  days: GeneratedDayBundle[];
+  totalSpots: number;
+  totalWalkMinutes: number;
 }
 
 function spotFullText(s: Spot): string {
@@ -275,6 +341,567 @@ export function generateSmartDayPlan(options: {
     timeSlots,
     anchorLabel,
   };
+}
+
+/**
+ * Scores a spot against a rich multi-dimensional TravelerProfile
+ * (companion type + multi-select vibes + budget preference + discovery style)
+ * and explains WHY the spot was matched in a short human-readable badge.
+ */
+function scoreSpotForProfile(
+  s: Spot,
+  profile: TravelerProfile,
+  seed: number
+): { score: number; reason: string } {
+  const t = spotFullText(s);
+  let score = 20;
+  let topReason = "";
+  let topReasonWeight = 0;
+
+  const setReason = (weight: number, label: string) => {
+    if (weight > topReasonWeight) {
+      topReasonWeight = weight;
+      topReason = label;
+    }
+  };
+
+  if (s.imageUrl) score += 14;
+  if (s.district) score += 8;
+  if (s.priceRange) score += 5;
+  if (s.highlights.length >= 2) score += 4;
+
+  // 1. Discovery style (iconic TOP spots vs balanced vs hidden local gems)
+  const rank = s.cityRank ?? 9999;
+  const isCurated = !s.id.includes("-web-q") && !s.id.startsWith("spot-osm-");
+  if (profile.discovery === "iconic") {
+    if (rank <= 10) {
+      score += 32 - rank * 0.9;
+      setReason(28, `🏆 인기 TOP ${rank}`);
+    } else if (rank <= 25) {
+      score += 18;
+      setReason(16, "🏆 인기 명소");
+    } else if (rank <= 50) {
+      score += 8;
+    }
+  } else if (profile.discovery === "balanced") {
+    if (rank <= 15) {
+      score += 20 - rank * 0.5;
+      setReason(18, `🏆 인기 TOP ${rank}`);
+    } else if (rank <= 50) {
+      score += 11;
+    } else if (isCurated) {
+      score += 10;
+    }
+  } else {
+    // Hidden local gems: de-prioritize ultra-crowded top 8 and elevate curated local gems
+    if (rank <= 8) {
+      score -= 8;
+    } else if (rank <= 120) {
+      score += 18;
+    }
+    if (isCurated && rank > 8) {
+      score += 18;
+      setReason(24, "🧭 숨은 로컬 픽");
+    }
+    if (/골목|숨은|로컬|독립|빈티지|편집샵|아지트|공방|서점|히든|hidden|local|indie|vintage/.test(t)) {
+      score += 14;
+      setReason(25, "🧭 로컬 히든젬");
+    }
+  }
+
+  // 2. Multi-vibe affinity (1..3 vibes)
+  const vibes: AutoPlanVibe[] =
+    profile.vibes.length > 0 ? profile.vibes : ["balanced"];
+  let vibeSum = 0;
+  let vibeHits = 0;
+  for (const v of vibes) {
+    let delta = 0;
+    switch (v) {
+      case "balanced":
+        if (s.category === "travel") delta += 15;
+        if (s.category === "food") delta += 15;
+        if (s.category === "beauty") delta += 13;
+        break;
+      case "foodie":
+        if (s.category === "food") {
+          delta += 34;
+          setReason(26, "🥐 미식 취향");
+        }
+        if (/베이커리|카페|커피|브런치|디저트|미슐랭|레스토랑|펍|마켓|bakery|cafe|bistro|market/.test(t)) {
+          delta += 16;
+          setReason(27, "☕ 미식·카페 픽");
+        }
+        break;
+      case "culture":
+        if (s.category === "travel") {
+          delta += 32;
+          setReason(25, "🏛️ 명소·예술");
+        }
+        if (/박물관|미술관|궁전|성당|광장|랜드마크|역사|museum|gallery|palace|cathedral|landmark/.test(t)) {
+          delta += 18;
+          setReason(28, "🏛️ 문화·랜드마크");
+        }
+        break;
+      case "beauty":
+        if (s.category === "beauty") {
+          delta += 36;
+          setReason(28, "🛍️ 쇼핑 취향");
+        }
+        if (/향수|스킨케어|약국|편집샵|백화점|스파|부티크|플래그십|패션|빈티지|컨셉\s*스토어|서점|문구|리빙|perfume|pharmacy|spa|department|boutique|flagship|fashion|vintage/.test(t)) {
+          delta += 18;
+          setReason(29, "🛍️ 트렌드 쇼핑");
+        }
+        break;
+      case "photo":
+        if (/포토|골목|뮤즈|전망|루프톱|야경|정원|광장|인생샷|다리|타워|mews|view|garden|rooftop|bridge|photo|tower/.test(t)) {
+          delta += 30;
+          setReason(27, "📸 포토스팟");
+        }
+        if (s.imageUrl) delta += 8;
+        break;
+      case "chill":
+        if (/공원|정원|서점|북숍|티룸|애프터눈|카페|산책|운하|스파|park|garden|book|tea|cafe|walk|canal|spa/.test(t)) {
+          delta += 30;
+          setReason(26, "🌿 여유 힐링");
+        }
+        break;
+    }
+    if (delta >= 20) vibeHits += 1;
+    vibeSum += delta;
+  }
+  score += vibeSum / vibes.length + (vibeHits >= 2 ? 10 : 0);
+
+  // 3. Companion affinity
+  switch (profile.companion) {
+    case "solo":
+      if (/카페|서점|박물관|미술관|편집샵|빈티지|바|산책|워크인|cafe|book|museum|vintage|solo/.test(t)) {
+        score += 14;
+        setReason(20, "🧳 혼행 추천");
+      }
+      break;
+    case "couple":
+      if (/야경|일몰|루프톱|전망|향수|애프터눈|정원|와인|칵테일|운하|부티크|디저트|rooftop|sunset|perfume|garden|wine|cocktail|romantic/.test(t)) {
+        score += 16;
+        setReason(22, "💑 로맨틱 픽");
+      }
+      break;
+    case "friends":
+      if (/편집샵|플래그십|스트리트웨어|빈티지|펍|칵테일|마켓|포토|디저트|브런치|쇼핑|flagship|vintage|pub|market|brunch|photo/.test(t)) {
+        score += 15;
+        setReason(21, "👯 친구와 핫플");
+      }
+      break;
+    case "family":
+      if (/공원|정원|박물관|수족관|동물원|백화점|쇼핑몰|궁전|광장|타워|전망대|베이커리|park|museum|aquarium|zoo|department|mall|palace/.test(t)) {
+        score += 16;
+        setReason(22, "👨‍👩‍👧 가족 추천");
+      }
+      if (/스피크이지|나이트클럽|칵테일\s*바|speakeasy|nightclub|cocktail\s*bar/.test(t)) {
+        score -= 22;
+      }
+      break;
+  }
+
+  // 4. Budget preference
+  const tier = getPriceTier(s);
+  if (profile.budget === "budget") {
+    if (tier === "free") {
+      score += 22;
+      setReason(24, "💸 무료 명소");
+    } else if (tier === "low") {
+      score += 16;
+      setReason(19, "💸 가성비 픽");
+    } else if (tier === "high") {
+      score -= 20;
+    }
+  } else if (profile.budget === "luxury") {
+    if (tier === "high") {
+      score += 24;
+      setReason(25, "✨ 럭셔리 픽");
+    }
+    if (/럭셔리|미슐랭|애프터눈\s*티|파인다이닝|백화점|스파|플래그십|luxury|michelin|afternoon\s*tea|fine\s*dining|department|spa/.test(t)) {
+      score += 14;
+      setReason(24, "✨ 프리미엄 픽");
+    }
+  }
+
+  // 5. Deterministic jitter for "다른 조합 뽑기" (stronger on explicit per-day re-rolls so picks visibly refresh)
+  let h = seed * 2654435761;
+  for (let i = 0; i < s.id.length; i++) {
+    h = Math.imul(h ^ s.id.charCodeAt(i), 1597334677);
+  }
+  const jitterAmp = seed > 100 ? 34 : 14;
+  const jitter = ((Math.abs(h) % 1000) / 1000) * jitterAmp;
+  score += jitter;
+
+  return { score, reason: topReason || "✨ 맞춤 추천" };
+}
+
+function buildDayThemeTitle(spots: Spot[], areaLabel: string): string {
+  const catCounts = { travel: 0, food: 0, beauty: 0 };
+  for (const s of spots) catCounts[s.category] += 1;
+  const parts: string[] = [];
+  if (catCounts.travel >= 2) parts.push("핵심 명소");
+  if (catCounts.beauty >= 2) parts.push("쇼핑·트렌드");
+  if (catCounts.food >= 2) parts.push("미식·카페");
+  if (parts.length === 0) {
+    if (catCounts.beauty >= 1 && catCounts.food >= 1) parts.push("쇼핑 & 미식");
+    else if (catCounts.travel >= 1 && catCounts.food >= 1) parts.push("명소 & 맛집");
+    else parts.push("시그니처 투어");
+  }
+  const suffix = parts.slice(0, 2).join(" · ");
+  return areaLabel ? `${areaLabel} — ${suffix}` : suffix;
+}
+
+/**
+ * Generates a full N-day (1..7 days) personalized trip for ANY city based on
+ * the traveler's companion type, multi-select vibes, budget, pace, and discovery preference.
+ *
+ * Guarantees:
+ * - Zero duplicate spots across all days
+ * - Geographically clustered daily zones (k-means++ partitioning) so travelers never zigzag
+ * - Balanced daily category rhythm (meals + preferred vibes) & 2-opt shortest-walk routing
+ * - Per-day independent re-roll support via `daySeeds`
+ */
+export function generateSmartMultiDayTrip(options: {
+  city: string;
+  citySpots: Spot[];
+  days: number;
+  profile: TravelerProfile;
+  basecamp?: LatLngPoint | null;
+  seed?: number;
+  daySeeds?: Record<number, number>;
+}): GeneratedMultiDayTrip {
+  const {
+    city,
+    citySpots,
+    days: rawDays,
+    profile,
+    basecamp = null,
+    seed = 1,
+    daySeeds = {},
+  } = options;
+
+  const numDays = Math.max(1, Math.min(7, Math.round(rawDays)));
+  const perDay = AUTO_PLAN_PACES.find((p) => p.id === profile.pace)?.count ?? 5;
+
+  const compMeta = AUTO_PLAN_COMPANIONS.find((c) => c.id === profile.companion) ?? AUTO_PLAN_COMPANIONS[0];
+  const vibeLabels = (profile.vibes.length > 0 ? profile.vibes : ["balanced" as AutoPlanVibe])
+    .map((v) => AUTO_PLAN_VIBES.find((m) => m.id === v)?.label ?? "")
+    .filter(Boolean);
+  const budgetMeta = AUTO_PLAN_BUDGETS.find((b) => b.id === profile.budget) ?? AUTO_PLAN_BUDGETS[1];
+  const discMeta = AUTO_PLAN_DISCOVERY.find((d) => d.id === profile.discovery) ?? AUTO_PLAN_DISCOVERY[0];
+
+  const primaryVibeShort = (vibeLabels[0] ?? "맞춤").split("·")[0].trim();
+  const tripTitle = `${city} ${numDays}일 ${compMeta.label.split("·")[0]}·${primaryVibeShort} 여행`;
+  const personaSummary = `${compMeta.emoji} ${compMeta.label} · ${vibeLabels.slice(0, 2).join("+")} · ${budgetMeta.label} · ${discMeta.label}`;
+
+  if (citySpots.length === 0) {
+    return {
+      city,
+      tripTitle,
+      personaSummary,
+      matchScore: 0,
+      days: [],
+      totalSpots: 0,
+      totalWalkMinutes: 0,
+    };
+  }
+
+  // 1. Score entire city pool against traveler profile
+  const scoredAll = citySpots
+    .map((spot) => {
+      const { score, reason } = scoreSpotForProfile(spot, profile, seed);
+      return { spot, score, reason };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const scoreById = new Map(scoredAll.map((x) => [x.spot.id, x]));
+
+  // 2. Build a category-healthy top candidate pool so every day has rich landmarks + meals + shopping
+  const targetPoolSize = Math.min(
+    scoredAll.length,
+    Math.max(numDays * perDay * 3, 42)
+  );
+  const poolSet = new Set<string>();
+  const candidatePool: Spot[] = [];
+  const pushCand = (s: Spot) => {
+    if (!poolSet.has(s.id)) {
+      poolSet.add(s.id);
+      candidatePool.push(s);
+    }
+  };
+
+  // Ensure sufficient food, travel, and shopping representation in the candidate pool
+  const minFood = Math.min(numDays * 2 + 2, Math.ceil(targetPoolSize * 0.35));
+  const minShop = profile.vibes.includes("beauty")
+    ? Math.min(numDays * 3 + 2, Math.ceil(targetPoolSize * 0.45))
+    : Math.min(numDays + 2, Math.ceil(targetPoolSize * 0.2));
+
+  let foodAdded = 0;
+  let shopAdded = 0;
+  for (const x of scoredAll) {
+    if (x.spot.category === "food" && foodAdded < minFood) {
+      pushCand(x.spot);
+      foodAdded++;
+    } else if (x.spot.category === "beauty" && shopAdded < minShop) {
+      pushCand(x.spot);
+      shopAdded++;
+    }
+    if (foodAdded >= minFood && shopAdded >= minShop) break;
+  }
+  for (const x of scoredAll) {
+    if (candidatePool.length >= targetPoolSize) break;
+    pushCand(x.spot);
+  }
+
+  // 3. Partition candidatePool into `numDays` cohesive geographic zones via k-means++
+  const rawZones =
+    numDays === 1
+      ? [{ spots: candidatePool }]
+      : clusterCandidatesIntoZones(candidatePool, numDays, seed);
+
+  // Order zones so the zone with the strongest top-3 persona score is Day 1 (unforgettable start!)
+  const rankedZones = rawZones
+    .map((z) => {
+      const top3 = [...z.spots]
+        .sort((a, b) => (scoreById.get(b.id)?.score ?? 0) - (scoreById.get(a.id)?.score ?? 0))
+        .slice(0, 3);
+      const strength =
+        top3.reduce((sum, s) => sum + (scoreById.get(s.id)?.score ?? 0), 0) /
+        Math.max(1, top3.length);
+      return { ...z, strength };
+    })
+    .sort((a, b) => b.strength - a.strength);
+
+  // 4. Select `perDay` spots per day with strict cross-day deduplication & daily rhythm
+  const usedIds = new Set<string>();
+  const usedCoords: Spot[] = [];
+  const isNearExisting = (cand: Spot) =>
+    usedCoords.some((u) => haversineMeters(u, cand) < 120);
+  const dayBundles: GeneratedDayBundle[] = [];
+
+  for (let dIdx = 0; dIdx < numDays; dIdx++) {
+    const dayNum = dIdx + 1;
+    const explicitDaySeed = daySeeds[dayNum];
+    const localSeed = explicitDaySeed ? 100 + explicitDaySeed * 31 + dayNum : seed + dIdx * 17;
+    const zone = rankedZones[dIdx] ?? { spots: candidatePool };
+
+    // Re-score zone candidates with this day's seed so per-day shuffle works smoothly
+    const zoneCenter: LatLngPoint =
+      numDays === 1 && basecamp
+        ? basecamp
+        : {
+            lat: zone.spots.reduce((s, p) => s + p.lat, 0) / Math.max(1, zone.spots.length),
+            lng: zone.spots.reduce((s, p) => s + p.lng, 0) / Math.max(1, zone.spots.length),
+          };
+
+    // Combine zone spots with nearby unused city spots as fallback if a zone is sparse
+    const zonePoolIds = new Set(zone.spots.map((s) => s.id));
+    const availableInZone = zone.spots.filter((s) => !usedIds.has(s.id));
+    let workingPool = availableInZone;
+    if (workingPool.length < perDay * 2) {
+      const nearbyExtras = citySpots
+        .filter((s) => !usedIds.has(s.id) && !zonePoolIds.has(s.id))
+        .sort((a, b) => haversineMeters(zoneCenter, a) - haversineMeters(zoneCenter, b))
+        .slice(0, Math.max(perDay * 3, 18));
+      workingPool = [...workingPool, ...nearbyExtras];
+    }
+
+    const dayScored = workingPool
+      .map((s) => {
+        const { score, reason } = scoreSpotForProfile(s, profile, localSeed);
+        const distKm = haversineMeters(zoneCenter, s) / 1000;
+        const prox = Math.max(0, 16 - distKm * 3.8);
+        return { spot: s, score: score + prox, reason };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const chosen: Spot[] = [];
+    const matchReasons: Record<string, string> = {};
+    const catCount: Record<string, number> = { travel: 0, food: 0, beauty: 0 };
+
+    const wantsShopping = profile.vibes.includes("beauty");
+    const wantsFoodie = profile.vibes.includes("foodie");
+    const wantsCulture = profile.vibes.includes("culture");
+
+    // Ensure every full day (>= 4 stops) includes at least 1 meal/cafe spot
+    if (perDay >= 4) {
+      const bestFood = dayScored.find(
+        (c) => c.spot.category === "food" && !usedIds.has(c.spot.id) && !isNearExisting(c.spot)
+      );
+      if (bestFood) {
+        chosen.push(bestFood.spot);
+        matchReasons[bestFood.spot.id] = bestFood.reason;
+        catCount.food += 1;
+        usedIds.add(bestFood.spot.id);
+        usedCoords.push(bestFood.spot);
+      }
+    }
+
+    // Ensure shopping lovers get at least 1-2 shopping spots every single day
+    if (wantsShopping && perDay >= 3) {
+      const shopTarget = perDay >= 5 ? 2 : 1;
+      for (const c of dayScored) {
+        if (catCount.beauty >= shopTarget || chosen.length >= perDay) break;
+        if (c.spot.category === "beauty" && !usedIds.has(c.spot.id) && !isNearExisting(c.spot)) {
+          chosen.push(c.spot);
+          matchReasons[c.spot.id] = c.reason;
+          catCount.beauty += 1;
+          usedIds.add(c.spot.id);
+          usedCoords.push(c.spot);
+        }
+      }
+    }
+
+    // Soft per-day category cap to keep each day fresh & varied
+    const maxFood = wantsFoodie ? Math.ceil(perDay * 0.6) : Math.ceil(perDay * 0.45);
+    const maxShop = wantsShopping ? Math.ceil(perDay * 0.6) : Math.max(1, Math.floor(perDay * 0.35));
+    const maxTravel = wantsCulture ? Math.ceil(perDay * 0.7) : Math.ceil(perDay * 0.55);
+    const caps: Record<string, number> = { food: maxFood, beauty: maxShop, travel: maxTravel };
+
+    for (const c of dayScored) {
+      if (chosen.length >= perDay) break;
+      if (usedIds.has(c.spot.id)) continue;
+      if (catCount[c.spot.category] >= caps[c.spot.category]) continue;
+      if (isNearExisting(c.spot) && dayScored.length > perDay * 2) continue;
+
+      chosen.push(c.spot);
+      matchReasons[c.spot.id] = c.reason;
+      catCount[c.spot.category] += 1;
+      usedIds.add(c.spot.id);
+      usedCoords.push(c.spot);
+    }
+
+    // Fill any remaining slots without strict caps
+    if (chosen.length < perDay) {
+      for (const c of dayScored) {
+        if (chosen.length >= perDay) break;
+        if (usedIds.has(c.spot.id)) continue;
+        chosen.push(c.spot);
+        matchReasons[c.spot.id] = c.reason;
+        usedIds.add(c.spot.id);
+        usedCoords.push(c.spot);
+      }
+    }
+
+    if (chosen.length === 0) continue;
+
+    // Order morning-first then 2-opt shortest-walk optimization
+    chosen.sort((a, b) => preferredSlotOrder(a) - preferredSlotOrder(b));
+    const optimized = optimizeSpotOrder(chosen);
+    const timeSlots = assignTimeSlots(optimized);
+    const anchorLabel = summarizeClusterDistricts(optimized) || city;
+    const totalWalkMinutes =
+      optimized.length >= 2 ? estimateTotalWalkMinutes(optimized) : 0;
+
+    dayBundles.push({
+      dayNumber: dayNum,
+      dayLabel: `Day ${dayNum}`,
+      themeTitle: buildDayThemeTitle(optimized, anchorLabel),
+      anchorLabel,
+      spots: optimized,
+      timeSlots,
+      matchReasons,
+      totalWalkMinutes,
+    });
+  }
+
+  const totalSpots = dayBundles.reduce((s, d) => s + d.spots.length, 0);
+  const totalWalkMinutes = dayBundles.reduce((s, d) => s + d.totalWalkMinutes, 0);
+  const avgStrength =
+    totalSpots > 0
+      ? dayBundles
+          .flatMap((d) => d.spots)
+          .reduce((sum, s) => sum + (scoreById.get(s.id)?.score ?? 50), 0) / totalSpots
+      : 0;
+  const matchScore = Math.max(85, Math.min(99, Math.round(78 + Math.min(21, avgStrength * 0.22))));
+
+  return {
+    city,
+    tripTitle,
+    personaSummary,
+    matchScore,
+    days: dayBundles,
+    totalSpots,
+    totalWalkMinutes,
+  };
+}
+
+function clusterCandidatesIntoZones(
+  candidates: Spot[],
+  k: number,
+  seed: number
+): { spots: Spot[] }[] {
+  if (candidates.length <= k) {
+    return candidates.map((s) => ({ spots: [s] }));
+  }
+
+  const avgLat = candidates.reduce((s, p) => s + p.lat, 0) / candidates.length;
+  const cosLat = Math.max(0.2, Math.cos((avgLat * Math.PI) / 180));
+  const pts = candidates.map((s) => ({ x: s.lng * cosLat, y: s.lat, spot: s }));
+
+  // Pick initial centroid deterministically varied by seed
+  const sortedByX = [...pts].sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
+  const startIdx = ((seed - 1) * 3) % sortedByX.length;
+  const centroids: { x: number; y: number }[] = [
+    { x: sortedByX[startIdx].x, y: sortedByX[startIdx].y },
+  ];
+
+  while (centroids.length < k) {
+    let bestPt = pts[0];
+    let bestDist = -1;
+    for (const p of pts) {
+      let minD = Infinity;
+      for (const c of centroids) {
+        const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
+        if (d < minD) minD = d;
+      }
+      if (minD > bestDist) {
+        bestDist = minD;
+        bestPt = p;
+      }
+    }
+    centroids.push({ x: bestPt.x, y: bestPt.y });
+  }
+
+  const assign = new Array<number>(pts.length).fill(0);
+  for (let iter = 0; iter < 16; iter++) {
+    let changed = false;
+    for (let i = 0; i < pts.length; i++) {
+      let bestC = 0;
+      let bestD = Infinity;
+      for (let c = 0; c < k; c++) {
+        const d = (pts[i].x - centroids[c].x) ** 2 + (pts[i].y - centroids[c].y) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          bestC = c;
+        }
+      }
+      if (assign[i] !== bestC) {
+        assign[i] = bestC;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+    for (let c = 0; c < k; c++) {
+      let sx = 0;
+      let sy = 0;
+      let cnt = 0;
+      for (let i = 0; i < pts.length; i++) {
+        if (assign[i] === c) {
+          sx += pts[i].x;
+          sy += pts[i].y;
+          cnt += 1;
+        }
+      }
+      if (cnt > 0) centroids[c] = { x: sx / cnt, y: sy / cnt };
+    }
+  }
+
+  const buckets = Array.from({ length: k }, () => ({ spots: [] as Spot[] }));
+  pts.forEach((p, i) => buckets[assign[i]].spots.push(p.spot));
+  return buckets.filter((b) => b.spots.length > 0);
 }
 
 export interface ClusteredDayResult {
