@@ -23,6 +23,9 @@ export interface Spot {
   tags: string[];
   imageUrl: string;
   savedCount: number;
+  cityRank?: number;
+  categoryRank?: number;
+  popularityScore?: number;
   createdAt: string;
 }
 

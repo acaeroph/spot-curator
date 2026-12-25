@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import type { Category, Course, DatabaseSchema, Spot } from "@/types";
+import { rankCitySpots } from "@/lib/popularityRank";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
@@ -291,7 +292,7 @@ export async function getSpotsByCity(city: string): Promise<Spot[]> {
   if (!city || city === "전체") return getSpots();
   const entries = idx.entriesByCity.get(city);
   if (!entries) return [];
-  return entries.map(materialize);
+  return rankCitySpots(entries.map(materialize));
 }
 
 export async function getSpotsByIds(ids: string[]): Promise<Spot[]> {

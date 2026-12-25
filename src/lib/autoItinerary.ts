@@ -55,6 +55,10 @@ function scoreSpotForVibe(s: Spot, vibe: AutoPlanVibe, seed: number): number {
   if (s.district) score += 10;
   if (s.priceRange) score += 6;
   if (s.highlights.length >= 2) score += 4;
+  // Favor city top-ranked spots smoothly
+  if (s.cityRank && s.cityRank <= 30) {
+    score += Math.max(0, 22 - s.cityRank * 0.65);
+  }
 
   // Deterministic lightweight jitter for "다시 뽑기" shuffle
   let h = seed * 2654435761;

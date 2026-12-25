@@ -2857,42 +2857,6 @@
     "createdAt": "2026-12-23T15:30:00.000Z"
   },
   {
-    "id": "spot-usa-web-curated-levain-bakery",
-    "title": "르뱅 베이커리 (Levain Bakery)",
-    "subtitle": "겉은 바삭하고 속은 촉촉하게 녹아내리는 묵직한 초콜릿칩 월넛 쿠키 명가",
-    "category": "food",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BA%BD%E7%BA%A6%20Levain%20Bakery%20%E6%9B%B2%E5%A5%87",
-    "authorHandle": "",
-    "country": "미국",
-    "city": "뉴욕",
-    "district": "어퍼 웨스트사이드",
-    "address": "Amsterdam Avenue, 351, Manhattan, New York",
-    "lat": 40.78152,
-    "lng": -73.97926,
-    "summary": [
-      "겉은 바삭하고 속은 촉촉하게 녹아내리는 묵직한 초콜릿칩 월넛 쿠키 명가",
-      "뉴욕 어퍼 웨스트사이드 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 맛집·카페 스팟입니다.",
-      "센트럴파크 산책 전에 따뜻한 쿠키를 포장해 가기 좋습니다."
-    ],
-    "highlights": [
-      "초콜릿칩 월넛 쿠키",
-      "뉴욕 디저트",
-      "센트럴파크 간식"
-    ],
-    "tips": "센트럴파크 산책 전에 따뜻한 쿠키를 포장해 가기 좋습니다.",
-    "priceRange": "$5 ~ $15",
-    "tags": [
-      "뉴욕",
-      "어퍼 웨스트사이드",
-      "초콜릿칩 월넛 쿠키",
-      "뉴욕 디저트"
-    ],
-    "imageUrl": "",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
     "id": "spot-usa-web-curated-dominique-ansel-bakery",
     "title": "도미니크 앙셀 베이커리 (Dominique Ansel Bakery)",
     "subtitle": "크로넛과 쿠키 샷을 탄생시킨 소호 대표 크리에이티브 베이커리",
@@ -2961,42 +2925,6 @@
       "브라우니"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Gertrude_Rhinelander_Waldo_House_%2851660337406%29.jpg/960px-Gertrude_Rhinelander_Waldo_House_%2851660337406%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "savedCount": 0,
-    "createdAt": "2026-12-23T15:30:00.000Z"
-  },
-  {
-    "id": "spot-usa-web-curated-glossier-soho",
-    "title": "글로시에 소호 플래그십 (Glossier SoHo)",
-    "subtitle": "파스텔 핑크 쇼룸에서 감각적인 스킨케어·메이크업을 체험하는 뷰티 플래그십",
-    "category": "beauty",
-    "source": "xiaohongshu",
-    "sourceUrl": "https://www.xiaohongshu.com/search_result?keyword=%E7%BA%BD%E7%BA%A6%20Glossier%20%E7%BE%8E%E5%A6%86",
-    "authorHandle": "",
-    "country": "미국",
-    "city": "뉴욕",
-    "district": "소호",
-    "address": "Spring Street, 72, Manhattan, New York",
-    "lat": 40.72245,
-    "lng": -73.99774,
-    "summary": [
-      "파스텔 핑크 쇼룸에서 감각적인 스킨케어·메이크업을 체험하는 뷰티 플래그십",
-      "뉴욕 소호 일대에서 여행자와 현지인 모두에게 꾸준히 사랑받는 인기 뷰티·쇼핑 스팟입니다.",
-      "소호 패션 편집숍 거리와 바로 이어져 있습니다."
-    ],
-    "highlights": [
-      "글로시에 유 향수",
-      "립밤 닷컴",
-      "소호 뷰티"
-    ],
-    "tips": "소호 패션 편집숍 거리와 바로 이어져 있습니다.",
-    "priceRange": "$18 ~ $80",
-    "tags": [
-      "뉴욕",
-      "소호",
-      "글로시에 유 향수",
-      "립밤 닷컴"
-    ],
-    "imageUrl": "",
     "savedCount": 0,
     "createdAt": "2026-12-23T15:30:00.000Z"
   },

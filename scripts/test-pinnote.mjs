@@ -113,16 +113,60 @@ test("Live HTTP & API endpoints: SSR home, icon, counts, city fetch, fast global
   assert.ok(citySpotCounts["에든버러"] > 300);
   assert.ok(citySpotCounts["파리"] > 800);
 
+  const londonRes = await fetch(`${BASE_URL}/api/spots?city=${encodeURIComponent("런던")}`);
+  assert.equal(londonRes.status, 200);
+  const { spots: londonSpots } = await londonRes.json();
+  assert.ok(londonSpots.length > 600);
+  assert.equal(londonSpots[0].cityRank, 1, "London spots should start at cityRank 1");
+  assert.equal(londonSpots[1].cityRank, 2);
+  assert.ok(
+    /^타워\s*브리지\s*\(tower bridge\)/i.test(londonSpots[0].title),
+    `Expected exact Tower Bridge at London #1, got ${londonSpots[0].title}`
+  );
+  assert.ok(
+    /^빅벤\s*엘리자베스/i.test(londonSpots[1].title),
+    `Expected Big Ben at London #2, got ${londonSpots[1].title}`
+  );
+  assert.ok(
+    /^버로우\s*마켓\s*\(borough market\)/i.test(londonSpots[2].title),
+    `Expected Borough Market at London #3, got ${londonSpots[2].title}`
+  );
+  assert.ok(
+    typeof londonSpots[0].popularityScore === "number" &&
+      londonSpots[0].popularityScore >= (londonSpots[10].popularityScore ?? 0),
+    "popularityScore should be monotonically non-increasing"
+  );
+
   const parisRes = await fetch(`${BASE_URL}/api/spots?city=${encodeURIComponent("파리")}`);
   assert.equal(parisRes.status, 200);
   const { spots: parisSpots } = await parisRes.json();
   assert.ok(parisSpots.length > 800);
+  assert.equal(parisSpots[0].cityRank, 1);
+  assert.ok(
+    /에펠탑|eiffel tower/i.test(parisSpots[0].title),
+    `Expected Eiffel Tower at Paris #1, got ${parisSpots[0].title}`
+  );
+  const parisBeauty1 = parisSpots.find((s) => s.category === "beauty" && s.categoryRank === 1);
+  assert.ok(
+    parisBeauty1 && /시티파르마|citypharma/i.test(parisBeauty1.title),
+    `Expected Citypharma at Paris beauty #1, got ${parisBeauty1?.title}`
+  );
   const citypharmas = parisSpots.filter((s) => /citypharma|시티파르마/i.test(s.title));
   assert.equal(citypharmas.length, 1, "Citypharma should not be duplicated in Paris");
 
   const tokyoRes = await fetch(`${BASE_URL}/api/spots?city=${encodeURIComponent("도쿄")}`);
   assert.equal(tokyoRes.status, 200);
   const { spots: tokyoSpots } = await tokyoRes.json();
+  assert.equal(tokyoSpots[0].cityRank, 1);
+  assert.ok(
+    /시부야\s*스카이|shibuya sky/i.test(tokyoSpots[0].title),
+    `Expected Shibuya Sky at Tokyo #1, got ${tokyoSpots[0].title}`
+  );
+  assert.equal(
+    tokyoSpots.slice(0, 10).filter((s) => /스타디움|경기장|stadium/i.test(s.title)).length,
+    0,
+    "Low-tourist sports stadiums must not dominate Tokyo Top 10"
+  );
   assert.equal(
     tokyoSpots.filter((s) => /yasukuni|야스쿠니/i.test(s.title)).length,
     0,

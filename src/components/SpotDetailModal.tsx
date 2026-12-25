@@ -309,10 +309,28 @@ export default function SpotDetailModal({
             </button>
           </div>
 
-          <div className="absolute left-4 top-4 flex items-center gap-1.5">
+          <div className="absolute left-4 top-4 flex flex-wrap items-center gap-1.5 pr-32">
             <span className="rounded-full border bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800">
               {cat.emoji} {cat.label}
             </span>
+            {spot.cityRank && spot.cityRank <= 30 && (
+              <span
+                className={`rounded-full px-2.5 py-1 text-[11px] font-black shadow-xs backdrop-blur ${
+                  spot.cityRank <= 3
+                    ? "bg-amber-400/95 text-slate-950"
+                    : "bg-slate-900/80 text-amber-200"
+                }`}
+              >
+                {spot.cityRank === 1
+                  ? "🥇"
+                  : spot.cityRank === 2
+                    ? "🥈"
+                    : spot.cityRank === 3
+                      ? "🥉"
+                      : "🏆"}{" "}
+                {spot.city} 인기 {spot.cityRank}위
+              </span>
+            )}
             {hasPhoto && (
               <button
                 type="button"

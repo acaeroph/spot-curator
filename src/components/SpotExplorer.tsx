@@ -182,6 +182,7 @@ export default function SpotExplorer({
   const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
   const [districtFilter, setDistrictFilter] = useState<string | null>(null);
   const [sortByDistance, setSortByDistance] = useState<boolean>(false);
+  const [top10Only, setTop10Only] = useState<boolean>(false);
   const [globalSearchResults, setGlobalSearchResults] = useState<Spot[]>([]);
   const [isGlobalSearching, setIsGlobalSearching] = useState<boolean>(false);
   const [globalSearchQueried, setGlobalSearchQueried] = useState<string>("");
@@ -512,6 +513,7 @@ export default function SpotExplorer({
     setSelectedSpotId(null);
     setBasecampPickMode(false);
     setDistrictFilter(null);
+    setTop10Only(false);
   }, [cityFilter, urlReady]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
@@ -1521,6 +1523,14 @@ export default function SpotExplorer({
       if (categoryFilter !== "all" && s.category !== categoryFilter) return false;
       if (priceFilter !== "all" && getPriceTier(s) !== priceFilter) return false;
       if (districtFilter && normalizeDistrictName(s.district) !== districtFilter) return false;
+      if (
+        top10Only &&
+        (categoryFilter === "all"
+          ? (s.cityRank ?? 999999) > 10
+          : (s.categoryRank ?? 999999) > 10)
+      ) {
+        return false;
+      }
       if (personalFilter === "favorites" && !favoriteSet.has(s.id)) return false;
       if (personalFilter === "visited" && !visitedSet.has(s.id)) return false;
       if (activeTheme && !activeTheme.match(s)) return false;
@@ -1535,6 +1545,7 @@ export default function SpotExplorer({
     categoryFilter,
     priceFilter,
     districtFilter,
+    top10Only,
     personalFilter,
     favoriteSet,
     visitedSet,
@@ -1544,7 +1555,8 @@ export default function SpotExplorer({
   ]);
 
   const isSearching = searchQuery.trim().length > 0;
-  const ignoreBounds = isSearching || personalFilter !== "all" || Boolean(districtFilter);
+  const ignoreBounds =
+    isSearching || personalFilter !== "all" || Boolean(districtFilter) || top10Only;
 
   const { listSpots, distanceById } = useMemo(() => {
     const base =
@@ -1557,13 +1569,22 @@ export default function SpotExplorer({
       distMap[s.id] = haversineMeters(distanceOrigin, { lat: s.lat, lng: s.lng });
     }
 
-    const sorted =
-      sortByDistance || isUserNearMap
-        ? [...base].sort((a, b) => distMap[a.id] - distMap[b.id])
-        : base;
+    const sorted = sortByDistance
+      ? [...base].sort((a, b) => distMap[a.id] - distMap[b.id])
+      : [...base].sort((a, b) => {
+          const rankA =
+            categoryFilter === "all"
+              ? (a.cityRank ?? 999999)
+              : (a.categoryRank ?? 999999);
+          const rankB =
+            categoryFilter === "all"
+              ? (b.cityRank ?? 999999)
+              : (b.categoryRank ?? 999999);
+          return rankA - rankB;
+        });
 
     return { listSpots: sorted, distanceById: distMap };
-  }, [filteredSpots, mapBounds, ignoreBounds, distanceOrigin, sortByDistance, isUserNearMap]);
+  }, [filteredSpots, mapBounds, ignoreBounds, distanceOrigin, sortByDistance, categoryFilter]);
 
   const handleSelectSpotOnMap = useCallback((spot: Spot) => {
     setSelectedSpotId(spot.id);
@@ -2593,8 +2614,20 @@ export default function SpotExplorer({
                       })}
                     </div>
 
-                    {/* Row 2: Detail Filter Toggle + Heart + Sort + Result Count */}
-                    <div className="flex items-center gap-1.5">
+                    {/* Row 2: TOP 10 + Detail Filter Toggle + Heart + Popularity/Distance Sort + Result Count */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setTop10Only((v) => !v)}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
+                          top10Only
+                            ? "border-amber-500 bg-amber-500 text-white shadow-2xs"
+                            : "border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100/80"
+                        }`}
+                      >
+                        🏆 TOP 10
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => setShowDetailFilters((v) => !v)}
@@ -2636,14 +2669,19 @@ export default function SpotExplorer({
                       <button
                         type="button"
                         onClick={() => setSortByDistance((v) => !v)}
+                        title={
+                          sortByDistance
+                            ? "인기 순위로 정렬 전환"
+                            : "가까운 거리 순으로 정렬 전환"
+                        }
                         className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold transition ${
-                          sortByDistance || isUserNearMap
+                          sortByDistance
                             ? "border-blue-600 bg-blue-50 text-blue-700"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                            : "border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100/70"
                         }`}
                       >
                         <ArrowUpDown className="h-3 w-3" />
-                        가까운 순
+                        {sortByDistance ? "📍 가까운 순" : "🔥 인기순"}
                       </button>
 
                       <span className="ml-auto text-[11px] font-semibold text-slate-400">
@@ -2838,10 +2876,11 @@ export default function SpotExplorer({
                     const isVis = visitedSet.has(spot.id);
                     const hasNote = Boolean(notesById[spot.id]);
                     const hasPhoto = Boolean(spot.imageUrl);
-                    const distText =
-                      sortByDistance || isUserNearMap
-                        ? formatDistance(distanceById[spot.id] ?? Infinity)
-                        : "";
+                    const displayRank =
+                      categoryFilter === "all" ? spot.cityRank : spot.categoryRank;
+                    const distText = sortByDistance
+                      ? formatDistance(distanceById[spot.id] ?? Infinity)
+                      : "";
                     const accentBorder =
                       spot.category === "beauty"
                         ? "border-l-[3px] border-l-rose-400"
@@ -2904,6 +2943,31 @@ export default function SpotExplorer({
                             <div>
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex min-w-0 flex-wrap items-center gap-1">
+                                  {displayRank && displayRank <= 30 && (
+                                    <span
+                                      className={`inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[10px] font-black ${
+                                        displayRank === 1
+                                          ? "border-amber-300 bg-amber-100 text-amber-900"
+                                          : displayRank === 2
+                                            ? "border-slate-300 bg-slate-100 text-slate-800"
+                                            : displayRank === 3
+                                              ? "border-orange-300 bg-orange-100 text-orange-900"
+                                              : displayRank <= 10
+                                                ? "border-amber-200 bg-amber-50 text-amber-800"
+                                                : "border-slate-200 bg-slate-50 text-slate-600"
+                                      }`}
+                                    >
+                                      {displayRank === 1
+                                        ? "🥇 1위"
+                                        : displayRank === 2
+                                          ? "🥈 2위"
+                                          : displayRank === 3
+                                            ? "🥉 3위"
+                                            : displayRank <= 10
+                                              ? `TOP ${displayRank}`
+                                              : `#${displayRank}`}
+                                    </span>
+                                  )}
                                   <span
                                     className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${cat.badgeClass}`}
                                   >

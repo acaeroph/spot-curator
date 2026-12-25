@@ -1040,10 +1040,21 @@ export default function MapView({
       const multiMeta = multiDayPinMeta.get(spot.id);
       const size = isSelected ? 40 : orderNum ? 34 : mapZoom >= 16 ? 34 : 30;
 
+      const isTop10 = Boolean(spot.cityRank && spot.cityRank <= 10);
       const wrapper = document.createElement("div");
       wrapper.className = "pin-wrapper relative";
       wrapper.style.zIndex = String(
-        isSelected ? 1000 : orderNum ? 500 : multiMeta || plannedNum ? 450 : isFav ? 300 : 10
+        isSelected
+          ? 1000
+          : orderNum
+            ? 500
+            : multiMeta || plannedNum
+              ? 450
+              : isFav
+                ? 300
+                : isTop10
+                  ? 120
+                  : 10
       );
 
       if (!orderNum) {
@@ -1099,7 +1110,8 @@ export default function MapView({
 
       const tooltip = document.createElement("div");
       tooltip.className = "spot-hover-tooltip";
-      tooltip.textContent = `${orderNum ? `${orderNum}. ` : ""}${isVisited ? "✓ " : ""}${spot.title} · ${spot.district || spot.city}`;
+      const rankPrefix = !orderNum && isTop10 ? `🏆#${spot.cityRank} ` : "";
+      tooltip.textContent = `${orderNum ? `${orderNum}. ` : rankPrefix}${isVisited ? "✓ " : ""}${spot.title} · ${spot.district || spot.city}`;
 
       wrapper.appendChild(tooltip);
       wrapper.addEventListener("click", (e) => {
