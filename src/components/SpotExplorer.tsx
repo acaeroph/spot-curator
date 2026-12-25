@@ -312,7 +312,9 @@ export default function SpotExplorer({
     if (activeT?.days[0]) setActiveDayId(activeT.days[0].id);
     setTripsHydrated(true);
     const urlCat = params.get("cat");
-    if (urlCat === "beauty" || urlCat === "food" || urlCat === "travel") {
+    if (urlCat === "beauty" || urlCat === "shopping") {
+      setCategoryFilter("beauty");
+    } else if (urlCat === "food" || urlCat === "travel") {
       setCategoryFilter(urlCat);
     }
     const urlPrice = params.get("price");
@@ -3186,7 +3188,7 @@ export default function SpotExplorer({
                       type="text"
                       value={newCourseTitle}
                       onChange={(e) => setNewCourseTitle(e.target.value)}
-                      placeholder="코스 이름 (예: 런던 1일 뷰티 코스)"
+                      placeholder="코스 이름 (예: 런던 1일 쇼핑 코스)"
                       className="min-w-0 flex-1 rounded-xl bg-white/10 px-3 py-1.5 text-xs text-white placeholder:text-slate-400 outline-none focus:bg-white/15"
                     />
                     <button

@@ -65,9 +65,11 @@ function expandCompactTuple(row: CompactSpotTuple): Spot {
         ]
       : category === "beauty"
         ? [
-            `${city}에서 쇼핑과 힐링을 함께 즐길 수 있는 대표 ${subtype} 스팟입니다.`,
-            desc || `${city} 핵심 상권·웰니스 구역에 자리한 인기 공간입니다.`,
-            "시즌별 한정 아이템이나 사전 예약 필요 여부를 확인하고 방문하세요.",
+            subtype.includes("쇼핑")
+              ? `${city}에서 꼭 들러야 할 대표 ${subtype} 스팟입니다.`
+              : `${city}에서 꼭 들러야 할 대표 ${subtype} 쇼핑 스팟입니다.`,
+            desc || `${city} 핵심 상권·쇼핑 구역에 자리한 인기 공간입니다.`,
+            "시즌별 한정 아이템이나 택스 리펀드(면세) 가능 여부를 확인하고 방문하세요.",
           ]
         : [
             `${city} 여행에서 빼놓을 수 없는 대표 ${subtype} 명소입니다.`,
@@ -79,7 +81,7 @@ function expandCompactTuple(row: CompactSpotTuple): Spot {
     category === "food"
       ? [subtype, `${city} 미식`, "로컬 분위기"]
       : category === "beauty"
-        ? [subtype, `${city} 쇼핑·뷰티`, "트렌드 스팟"]
+        ? [subtype, `${city} 쇼핑`, "인기 스팟"]
         : [subtype, `${city} 필수 코스`, "포토 스팟"];
 
   const tips =

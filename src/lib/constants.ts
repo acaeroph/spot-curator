@@ -12,8 +12,8 @@ export const CATEGORY_META: Record<
   }
 > = {
   beauty: {
-    label: "뷰티",
-    emoji: "💄",
+    label: "쇼핑",
+    emoji: "🛍️",
     color: "#e11d48",
     badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
     pillActiveClass: "bg-rose-600 text-white border-rose-600",

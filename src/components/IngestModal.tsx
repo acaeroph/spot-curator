@@ -403,7 +403,7 @@ export default function IngestModal({
                         }
                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900"
                       >
-                        <option value="beauty">💄 뷰티</option>
+                        <option value="beauty">🛍️ 쇼핑</option>
                         <option value="food">🍽️ 맛집</option>
                         <option value="travel">✈️ 세계 여행</option>
                       </select>

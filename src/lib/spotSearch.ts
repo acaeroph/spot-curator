@@ -31,11 +31,11 @@ const THEME_SYNONYM_GROUPS: string[][] = [
   ["루프톱", "루프탑", "야경", "전망", "전망대", "스카이라인", "파노라마", "rooftop", "viewpoint", "skyline", "night view", "panorama"],
   ["미슐랭", "미쉐린", "파인다이닝", "고급", "럭셔리", "코스요리", "michelin", "fine dining", "tasting menu", "luxury"],
 
-  // Beauty & Shopping
+  // Shopping & Beauty
   ["향수", "퍼퓸", "니치향수", "조향", "캔들", "디퓨저", "프래그런스", "perfume", "fragrance", "scent", "cologne", "candle", "apothecary"],
-  ["화장품", "스킨케어", "코스메틱", "드럭스토어", "약국", "메이크업", "립스틱", "핸드크림", "cosmetics", "skincare", "makeup", "pharmacy", "drugstore"],
+  ["화장품", "뷰티", "스킨케어", "코스메틱", "드럭스토어", "약국", "메이크업", "립스틱", "핸드크림", "beauty", "cosmetics", "skincare", "makeup", "pharmacy", "drugstore"],
   ["스파", "마사지", "웰니스", "사우나", "힐링", "에스테틱", "spa", "massage", "wellness", "sauna", "facial"],
-  ["쇼핑", "백화점", "편집샵", "부티크", "기념품", "소품샵", "패션", "shopping", "department store", "boutique", "souvenir", "gift", "fashion", "flagship"],
+  ["쇼핑", "백화점", "쇼핑몰", "편집샵", "부티크", "플래그십", "컨셉스토어", "기념품", "소품샵", "패션", "디자이너", "스트리트웨어", "가방", "스니커즈", "리빙", "아울렛", "면세", "shopping", "department store", "mall", "boutique", "souvenir", "gift", "fashion", "flagship", "concept store", "select shop", "streetwear", "designer", "handbag", "sneakers", "homeware", "outlet"],
   ["빈티지", "앤틱", "벼룩시장", "중고", "마켓", "시장", "vintage", "antique", "flea", "market", "thrift"],
   ["서점", "책방", "북샵", "문구", "bookstore", "bookshop", "books", "stationery"],
 
@@ -67,6 +67,13 @@ const CATEGORY_INTENT_TOKENS: Record<string, Category> = {
   eats: "food",
   뷰티: "beauty",
   beauty: "beauty",
+  쇼핑: "beauty",
+  shopping: "beauty",
+  shop: "beauty",
+  백화점: "beauty",
+  편집샵: "beauty",
+  패션: "beauty",
+  부티크: "beauty",
   여행: "travel",
   관광: "travel",
   관광지: "travel",

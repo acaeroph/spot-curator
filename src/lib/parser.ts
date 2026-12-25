@@ -81,9 +81,11 @@ export const CITY_PRESETS: CityPreset[] = [
 ];
 
 const BEAUTY_KEYWORDS = [
+  "쇼핑", "백화점", "편집샵", "플래그십", "부티크", "컨셉스토어", "패션", "스트리트웨어", "빈티지", "아울렛", "기념품", "소품샵", "서점", "문구", "리빙",
   "뷰티", "화장품", "코스메틱", "향수", "퍼퓸", "스킨케어", "립밤", "블러셔", "마스크팩", "올리브영", "약국", "면세", "세럼", "쿠션", "네일", "헤어",
+  "shopping", "department store", "boutique", "flagship", "concept store", "fashion", "vintage", "outlet", "souvenir", "mall", "bookshop",
   "beauty", "skincare", "cosmetic", "perfume", "makeup", "serum", "pharmacy", "sephora", "glossier", "cosme", "fragrance",
-  "美妆", "护肤", "香水", "口红", "药妆", "必买", "好物", "彩妆", "面膜"
+  "购物", "买手店", "逛街", "百货", "潮牌", "中古", "美妆", "护肤", "香水", "口红", "药妆", "必买", "好物", "彩妆", "面膜"
 ];
 
 const FOOD_KEYWORDS = [
@@ -189,7 +191,7 @@ export function parseSocialContent(input: {
 
   const title =
     (input.ogTitle && input.ogTitle.trim().slice(0, 60)) ||
-    (lines[0] ? lines[0].slice(0, 50) : `${cityPreset.city} ${category === "beauty" ? "뷰티" : category === "food" ? "맛집" : "여행"} 추천 스팟`);
+    (lines[0] ? lines[0].slice(0, 50) : `${cityPreset.city} ${category === "beauty" ? "쇼핑" : category === "food" ? "맛집" : "여행"} 추천 스팟`);
 
   const summaryCandidates = lines
     .slice(lines.length > 1 ? 1 : 0)
@@ -237,7 +239,7 @@ export function parseSocialContent(input: {
         : tags.slice(0, 3).map((t) => `#${t} 포인트`),
     tips: tipLine ?? "지도에서 정확한 핀 위치를 확인하고, 인기 시간대를 피해 방문해 보세요.",
     priceRange,
-    tags: tags.length > 0 ? tags : [cityPreset.city, category === "beauty" ? "뷰티" : category === "food" ? "맛집" : "여행"],
+    tags: tags.length > 0 ? tags : [cityPreset.city, category === "beauty" ? "쇼핑" : category === "food" ? "맛집" : "여행"],
     imageUrl: input.ogImage || DEFAULT_IMAGES[category],
     fetchNotice: input.fetchNotice,
   };

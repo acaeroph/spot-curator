@@ -190,7 +190,7 @@ export function findCorridorSpots(
       vibeTag = "🍽️ 미식 들르기";
     } else if (sp.category === "beauty") {
       bonus += 16;
-      vibeTag = "💄 쇼핑 들르기";
+      vibeTag = "🛍️ 쇼핑 들르기";
     } else {
       bonus += 12;
       vibeTag = "✨ 주변 명소";
@@ -223,8 +223,10 @@ const INDOOR_RE =
   /박물관|미술관|갤러리|백화점|아케이드|쇼핑몰|카페|커피|티룸|티\s*살롱|애프터눈\s*티|스파|마사지|사우나|향수|퍼퓸|서점|북숍|약국|드럭스토어|부티크|편집샵|레스토랑|비스트로|브라세리|펍|바|베이커리|디저트|오페라|극장|성당|궁전|museum|gallery|department|arcade|mall|cafe|coffee|tearoom|spa|bath|perfume|parfum|bookshop|bookstore|pharmacy|boutique|restaurant|bistro|brasserie|pub|bar|bakery|patisserie|theatre|theater|opera|palace|cathedral/i;
 
 export function isIndoorSpot(spot: Spot): boolean {
-  if (spot.category === "beauty") return true;
   const text = `${spot.title} ${spot.subtitle} ${spot.tags.join(" ")} ${spot.highlights.join(" ")}`;
+  if (spot.category === "beauty") {
+    return !/벼룩시장|야외\s*마켓|flea\s*market|weekend\s*market|shopping\s*street/i.test(text);
+  }
   if (spot.category === "food") {
     return !OUTDOOR_FOOD_RE.test(text);
   }

@@ -12,7 +12,7 @@ export const LONDON_SPRITE_META: Record<
   LondonSpriteKey,
   { src: string; label: string; widthScale: number }
 > = {
-  perfume: { src: "/sprites/kawaii/perfume.png", label: "뷰티 · 향수", widthScale: 0.92 },
+  perfume: { src: "/sprites/kawaii/perfume.png", label: "쇼핑 · 뷰티 · 향수", widthScale: 0.92 },
   croissant: { src: "/sprites/kawaii/croissant.png", label: "베이커리 · 빵", widthScale: 1.06 },
   latte: { src: "/sprites/kawaii/latte.png", label: "카페 · 티", widthScale: 1.0 },
   pudding: { src: "/sprites/kawaii/pudding.png", label: "맛집 · 디저트", widthScale: 1.0 },

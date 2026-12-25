@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "PinNote — 파스텔 여행 지도 & 플래너",
   description:
-    "전 세계 뷰티·맛집·여행 스팟을 파스텔 동화 지도, 하루 동선, 도시 연결 루트, 여행 여권으로 탐색하고 계획하세요.",
+    "전 세계 쇼핑·맛집·여행 스팟을 파스텔 동화 지도, 하루 동선, 도시 연결 루트, 여행 여권으로 탐색하고 계획하세요.",
   appleWebApp: {
     capable: true,
     title: "PinNote",

@@ -19,7 +19,7 @@ test("Dataset integrity: 200,000+ global spots, valid coords, zero dup IDs, zero
   assert.ok(shardFiles.length >= 10, "Expected at least 10 compact shard files");
 
   const FORBID_RE = /(샤오홍슈|인스타|틱톡|SNS|바이럴|좋아요|릴스)/i;
-  const BLOCK_RE = /(yasukuni|야스쿠니|yushukan|유슈칸|closed landfill)/i;
+  const BLOCK_RE = /(yasukuni|야스쿠니|yushukan|유슈칸|closed landfill|삼풍백화점|sampoong department)/i;
 
   const seenIds = new Set();
   const seenImages = new Set();
@@ -162,6 +162,13 @@ test("Live HTTP & API endpoints: SSR home, icon, counts, city fetch, fast global
     /시부야\s*스카이|shibuya sky/i.test(tokyoSpots[0].title),
     `Expected Shibuya Sky at Tokyo #1, got ${tokyoSpots[0].title}`
   );
+  const tokyoShopping = tokyoSpots.filter((s) => s.category === "beauty");
+  assert.ok(tokyoShopping.length >= 40, `Expected >= 40 Tokyo shopping spots, got ${tokyoShopping.length}`);
+  assert.ok(
+    tokyoShopping.slice(0, 8).some((s) => /이토야|itoya/i.test(s.title)) &&
+      tokyoShopping.slice(0, 8).some((s) => /빔즈\s*재팬|beams japan/i.test(s.title)),
+    "Tokyo shopping Top 8 should include Ginza Itoya and BEAMS JAPAN"
+  );
   assert.equal(
     tokyoSpots.slice(0, 10).filter((s) => /스타디움|경기장|stadium/i.test(s.title)).length,
     0,
@@ -171,6 +178,31 @@ test("Live HTTP & API endpoints: SSR home, icon, counts, city fetch, fast global
     tokyoSpots.filter((s) => /yasukuni|야스쿠니/i.test(s.title)).length,
     0,
     "Yasukuni Shrine must not appear in Tokyo"
+  );
+
+  // Seoul shopping expansion & defunct store check
+  const seoulRes = await fetch(`${BASE_URL}/api/spots?city=${encodeURIComponent("서울")}`);
+  assert.equal(seoulRes.status, 200);
+  const { spots: seoulSpots } = await seoulRes.json();
+  const seoulShopping = seoulSpots.filter((s) => s.category === "beauty");
+  assert.ok(seoulShopping.length >= 12, `Expected >= 12 Seoul shopping spots, got ${seoulShopping.length}`);
+  assert.ok(
+    /더현대\s*서울|the hyundai seoul/i.test(seoulShopping[0].title),
+    `Expected The Hyundai Seoul at Seoul shopping #1, got ${seoulShopping[0]?.title}`
+  );
+  assert.equal(
+    seoulSpots.filter((s) => /삼풍백화점|sampoong/i.test(s.title)).length,
+    0,
+    "Collapsed Sampoong Department Store must not appear in Seoul"
+  );
+
+  // Paris shopping top 10 richness check
+  const parisShopping = parisSpots.filter((s) => s.category === "beauty");
+  assert.ok(parisShopping.length >= 35, `Expected >= 35 Paris shopping spots, got ${parisShopping.length}`);
+  assert.ok(
+    parisShopping.slice(0, 6).some((s) => /폴렌|polène/i.test(s.title)) &&
+      parisShopping.slice(0, 6).some((s) => /세잔|sézane/i.test(s.title)),
+    "Paris shopping Top 6 should include Polène and Sézane"
   );
 
   // Fast global search across 202K+ spots

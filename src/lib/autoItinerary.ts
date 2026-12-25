@@ -27,7 +27,7 @@ export const AUTO_PLAN_VIBES: {
   { id: "balanced", emoji: "⚖️", label: "알찬 밸런스", desc: "명소 + 맛집 + 카페/쇼핑 황금 비율" },
   { id: "foodie", emoji: "🥐", label: "미식·카페 투어", desc: "베이커리·브런치·로컬 맛집·바 중심" },
   { id: "culture", emoji: "🏛️", label: "핵심 랜드마크", desc: "박물관·궁전·대표 명소 위주 코스" },
-  { id: "beauty", emoji: "💄", label: "뷰티·쇼핑", desc: "향수·편집샵·백화점·디저트 휴식" },
+  { id: "beauty", emoji: "🛍️", label: "쇼핑·트렌드", desc: "편집샵·백화점·향수·뷰티·카페 휴식" },
   { id: "photo", emoji: "📸", label: "감성·포토스팟", desc: "예쁜 골목·정원·전망대·카페" },
   { id: "chill", emoji: "🌿", label: "여유로운 산책", desc: "공원·서점·티룸·한적한 동네 산책" },
 ];
@@ -86,7 +86,7 @@ function scoreSpotForVibe(s: Spot, vibe: AutoPlanVibe, seed: number): number {
       break;
     case "beauty":
       if (s.category === "beauty") score += 38;
-      if (/향수|스킨케어|약국|편집샵|백화점|스파|부티크|perfume|pharmacy|spa|department|boutique/.test(t))
+      if (/향수|스킨케어|약국|편집샵|백화점|스파|부티크|플래그십|패션|빈티지|컨셉\s*스토어|서점|문구|리빙|perfume|pharmacy|spa|department|boutique|flagship|fashion|vintage|concept\s*store/.test(t))
         score += 18;
       if (s.category === "food" && /카페|디저트|애프터눈|티/.test(t)) score += 14;
       break;

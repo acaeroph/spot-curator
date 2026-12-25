@@ -213,8 +213,13 @@ export const THEME_CHIPS: ThemeChip[] = [
   },
   {
     id: "perfume",
-    label: "향수",
-    match: (s) => /향수|퍼퓸|코롱|perfume|parfum|조향|시향/.test(spotText(s)),
+    label: "향수·뷰티",
+    match: (s) => /향수|퍼퓸|코롱|perfume|parfum|조향|시향|화장품|스킨케어|약국|드럭스토어|올리브영|cosme/.test(spotText(s)),
+  },
+  {
+    id: "fashion",
+    label: "편집샵·패션",
+    match: (s) => /편집샵|플래그십|부티크|패션|컨셉\s*스토어|스트리트웨어|빈티지|백화점|아케이드|boutique|flagship|concept\s*store|vintage|department\s*store/.test(spotText(s)),
   },
   {
     id: "spa",
@@ -471,11 +476,28 @@ export function formatItineraryText(
 export function getSpotSubType(spot: Spot): { emoji: string; label: string } {
   const t = spotText(spot);
   if (spot.category === "beauty") {
-    if (/스파|마사지|사우나|목욕|페이셜|spa|bath/.test(t)) return { emoji: "🧖", label: "스파·웰니스" };
-    if (/향수|퍼퓸|코롱|캔들|조향|시향|perfume|parfum/.test(t)) return { emoji: "🧴", label: "향수·프래그런스" };
-    if (/약국|드럭스토어|스킨케어|세럼|크림|pharmacy/.test(t)) return { emoji: "🫧", label: "스킨케어·약국" };
-    if (/헤어|바버|살롱|hair|barber/.test(t)) return { emoji: "✂️", label: "헤어·그루밍" };
-    return { emoji: "💄", label: "뷰티" };
+    // Classify primarily by title + tags + subtitle so tips mentioning nearby spots (e.g. "인근 올리브영", "면세") never misclassify
+    const core = `${spot.title} ${spot.tags.join(" ")} ${spot.subtitle}`
+      .toLowerCase()
+      .replace(/가스파르/g, "");
+    if (/빈티지|앤틱|벼룩시장|바자르|아울렛|vintage|antique|flea|bazaar|souk|outlet/.test(core))
+      return { emoji: "💎", label: "빈티지·마켓" };
+    if (/서점|북숍|책방|문구|만년필|bookstore|bookshop|stationery|itoya|eslite|ler\s*devagar|daunt\s*books|hatchards|foyles/.test(core))
+      return { emoji: "📚", label: "서점·문구" };
+    if (/백화점|쇼핑몰|쇼핑센터|아케이드|department\s*store|shopping\s*mall|shopping\s*cent|galleria|galeries|arcade|rinascente|harrods|selfridges|parco|hyundai|iconsiam|emsphere|k11|bon\s*marché|samaritaine|bijenkorf|bolighus/.test(core))
+      return { emoji: "🏬", label: "백화점·몰" };
+    if (/편집샵|패션|부티크|플래그십|스트리트웨어|디자이너|가방|스니커즈|아이웨어|컨셉\s*스토어|트위드|fashion|boutique|flagship|concept\s*store|select\s*shop|streetwear|apparel|eyewear|dover\s*street|polène|sézane|kith|acne|loewe|merci|10\s*corso|aimé|vivienne|musinsa|matin\s*kim|mardi|gentlewoman|beams|human\s*made|freitag|ganni|voo\s*store/.test(core) && !/향수|퍼퓸|perfume|parfum|diptyque|byredo|nonfiction|tamburins|buly|조보이|아베스탄|올리브영|cosme|glossier|lush|korres|omorovicza|mecca|manufaktura/.test(spot.title.toLowerCase()))
+      return { emoji: "👗", label: "패션·편집샵" };
+    if (/스파|마사지|사우나|목욕|페이셜|온천|spa|bath|onsen/.test(core))
+      return { emoji: "🧖", label: "스파·웰니스" };
+    if (/향수|퍼퓸|코롱|캔들|조향|시향|perfume|parfum|fragrance|apothecary/.test(core))
+      return { emoji: "🧴", label: "향수·프래그런스" };
+    if (/약국|드럭스토어|스킨케어|세럼|화장품|코스메틱|올리브영|메이크업|뷰티|pharmacy|cosme|skincare|makeup|glossier|beauty/.test(core))
+      return { emoji: "💄", label: "뷰티·코스메틱" };
+    if (/헤어|바버|살롱|hair|barber/.test(core)) return { emoji: "✂️", label: "헤어·그루밍" };
+    if (/리빙|인테리어|가구|도자기|소품|홈웨어|라이프스타일|living|homeware|interior|ceramics|hay\s*house/.test(core))
+      return { emoji: "🏠", label: "리빙·라이프스타일" };
+    return { emoji: "🛍️", label: "쇼핑" };
   }
   if (spot.category === "food") {
     if (/애프터눈\s*티|크림\s*티|스콘|티\s*살롱|티\s*룸/.test(t)) return { emoji: "🫖", label: "애프터눈 티" };
